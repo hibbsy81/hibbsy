@@ -50,24 +50,26 @@ svg{width:100%;height:auto;display:block}text{fill:var(--mut);font-size:10.5px;f
 input{font:inherit;width:84px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}
 #tip{position:fixed;z-index:50;pointer-events:none;background:var(--tx);color:var(--bg);padding:8px 11px;border-radius:10px;font-size:12.5px;line-height:1.4;max-width:260px;box-shadow:0 8px 24px rgba(0,0,0,.25)}#tip em{opacity:.65;font-style:normal}
 .scroll{overflow-x:auto}
+.pbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.pb{background:var(--bg);border-radius:14px;padding:12px}.pb b{font-size:21px;letter-spacing:-.02em}.pb a{color:var(--mut);font-size:12px}
 .gear2{display:grid;grid-template-columns:1fr 1fr;gap:32px}.gear2 .gh{margin-top:6px}@media (max-width:700px){.gear2{grid-template-columns:1fr;gap:12px}}
 .spin{width:34px;height:34px;margin:0 auto 16px;border:3px solid var(--line);border-top-color:var(--run);border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
 </style></head><body>
 <div id="loading" style="text-align:center;padding:90px 0"><div class="spin"></div><p class="sub" id="lmsg">Connecting to Strava…</p></div>
 <div id="login" hidden style="text-align:center;padding:90px 0"><h1 style="margin:0">Cadence</h1><p class="sub" style="margin:8px 0 26px">Connect your Strava account to see your own training dashboard. Your data is only shown to you.</p><a class="btn" id="signin" href="#">Connect with Strava</a></div>
 <div id="app" hidden>
-<h1>Cadence</h1><p class="sub"><span id="range"></span> <button class="lnk" id="reset" hidden>Switch all back on</button></p>
+<h1>Cadence</h1><p class="sub"><span id="range"></span> · <span id="upd"></span> <button class="lnk" id="refresh">Refresh</button> <button class="lnk" id="reset" hidden>Switch all back on</button></p>
 <div class="bar2"><div class="seg" id="rangeSeg"><button data-range="90">3M</button><button data-range="180">6M</button><button data-range="365">1Y</button><button data-range="0">All</button></div>
-<div class="chips" id="sportChips"><button data-sport="run" style="--c:var(--run)"><i></i>Run</button><button data-sport="hike" style="--c:var(--hike)"><i></i>Hike</button><button data-sport="ride" style="--c:var(--ride)"><i></i>Ride</button></div></div>
+<div class="chips" id="sportChips"><button data-sport="run" style="--c:var(--run)"><i></i>Run</button><button data-sport="hike" style="--c:var(--hike)"><i></i>Hike</button><button data-sport="ride" style="--c:var(--ride)"><i></i>Ride</button><button data-sport="o" style="--c:var(--o)"><i></i>Other</button></div><div class="seg" id="unitSeg"><button data-unit="km">km</button><button data-unit="mi">mi</button></div></div>
 <div class="kpis" id="kpis"></div>
 <div class="cards">
-<div class="card wide"><h2>Weekly distance</h2><p class="note">Hover a week for the breakdown. Line is the 4-week average.<span id="wo"></span></p><svg id="weekly"></svg><div class="leg"><span><i style="background:var(--run)"></i>Running</span><span><i style="background:var(--hike)"></i>Hiking</span><span><i style="background:var(--ride)"></i>Cycling</span></div></div>
-<div class="card"><h2>Pace trend</h2><p class="note">Runs of 5 km+. Click a dot to switch that run off or on. Higher is faster.<span id="po"></span></p><svg id="pace"></svg></div>
+<div class="card wide"><h2>Weekly distance</h2><p class="note">Hover a week for the breakdown. Line is the 4-week average.<span id="wo"></span></p><svg id="weekly"></svg><div class="leg"><span><i style="background:var(--run)"></i>Running</span><span><i style="background:var(--hike)"></i>Hiking</span><span><i style="background:var(--ride)"></i>Cycling</span><span><i style="background:var(--o)"></i>Other</span></div></div>
+<div class="card"><h2>Pace trend</h2><p class="note">Runs over 5 km (3 mi). Click a dot to switch that run off or on. Higher is faster.<span id="po"></span></p><svg id="pace"></svg></div>
 <div class="card"><h2>Aerobic efficiency</h2><p class="note">Speed per heartbeat. Rising means fitter. Click a dot to toggle.<span id="eo"></span></p><svg id="eff"></svg></div>
-<div class="card"><h2>Pace vs distance</h2><p class="note">Every run of 5 km+. Click a dot to toggle.<span id="vo"></span></p><svg id="pvd"></svg></div>
-<div class="card"><h2>Year goal</h2><p class="note">Running km goal <input id="goal" type="number" min="1" value="1500"> <span id="proj"></span></p><svg id="gl"></svg></div>
+<div class="card"><h2>Pace vs distance</h2><p class="note">Every run over 5 km (3 mi). Click a dot to toggle.<span id="vo"></span></p><svg id="pvd"></svg></div>
+<div class="card"><h2>Year goal</h2><p class="note">Running goal (<span id="gu">km</span>) <input id="goal" type="number" min="1" value="1200"> <span id="proj"></span></p><svg id="gl"></svg></div>
+<div class="card wide"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>Personal bests</h2><button class="lnk" id="bestsBtn">Find my bests</button></div><p class="note" id="bestsNote">Looks inside your fastest runs for best efforts. This uses about a dozen Strava requests, so it only runs when you ask.</p><div id="bests"></div></div>
 <div class="card wide"><h2>Fitness and fatigue</h2><p class="note">Fitness (42-day load) vs fatigue (7-day load). <b id="form"></b></p><svg id="ff"></svg><div class="leg"><span><i style="background:var(--ride)"></i>Fitness</span><span><i style="background:var(--run)"></i>Fatigue</span></div></div>
-<div class="card wide"><h2>Gear</h2><div class="gear2"><div><div class="gh">Shoes</div><p class="note" style="margin:0 0 4px">Flagged at 700 km.</p><div id="shoes"><p class="note">Loading…</p></div></div><div><div class="gh">Bikes</div><div id="bikes"><p class="note">Loading…</p></div></div></div></div>
+<div class="card wide"><h2>Gear</h2><div class="gear2"><div><div class="gh">Shoes</div><p class="note" style="margin:0 0 4px">Flagged at 700 km (435 mi).</p><div id="shoes"><p class="note">Loading…</p></div></div><div><div class="gh">Bikes</div><div id="bikes"><p class="note">Loading…</p></div></div></div></div>
 <div class="card wide"><h2>Activity calendar</h2><p class="note">Daily distance over the last 52 weeks</p><div class="scroll"><svg id="cal" style="min-width:720px"></svg></div></div>
 </div>
 <p class="note" style="text-align:center;margin:22px 0"><a href="#" class="lnk" id="out">Sign out</a> · <a href="#" class="lnk" id="disc">Disconnect and delete my data</a> · Powered by Strava</p>
@@ -76,16 +78,18 @@ input{font:inherit;width:84px;padding:4px 10px;border-radius:10px;border:1px sol
 <script>
 if(navigator.standalone)document.documentElement.classList.add('standalone');
 const API='https://cadence-api.mike-69f.workers.dev';  // your deployed Worker address
-let SID='';try{const m=location.hash.match(/s=([\w-]+)/);if(m){localStorage.setItem('cadence-sid',m[1]);localStorage.removeItem('cadence-cache');localStorage.removeItem('cadence-gear');history.replaceState(null,'',location.pathname)}SID=localStorage.getItem('cadence-sid')||''}catch(e){}
+let SID='',ERR='';try{const em=location.hash.match(/e=(\w+)/);if(em){ERR=em[1];history.replaceState(null,'',location.pathname)}const m=location.hash.match(/s=([\w-]+)/);if(m){localStorage.setItem('cadence-sid',m[1]);localStorage.removeItem('cadence-cache');localStorage.removeItem('cadence-gear');localStorage.removeItem('cadence-bests');history.replaceState(null,'',location.pathname)}SID=localStorage.getItem('cadence-sid')||''}catch(e){}
 const get=u=>fetch(API+u,{headers:{authorization:'Bearer '+SID}});
 const $=id=>document.getElementById(id),DAY=864e5,cv=v=>`var(--${v})`;
 const fmt=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
 const mon=t=>new Date(t).toLocaleString('en-GB',{month:'short',timeZone:'UTC'}),dshort=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const sum=(a,f)=>a.reduce((x,y)=>x+f(y),0),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const K={Run:'run',TrailRun:'run',Hike:'hike',Walk:'hike',Ride:'ride',EBikeRide:'ride',VirtualRide:'ride',GravelRide:'ride',MountainBikeRide:'ride'};
+const K={Run:'run',TrailRun:'run',VirtualRun:'run',Hike:'hike',Walk:'hike',Ride:'ride',EBikeRide:'ride',VirtualRide:'ride',GravelRide:'ride',MountainBikeRide:'ride'};
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const st={range:store.get('cadence-range',365),sports:Object.assign({run:1,hike:1,ride:1},store.get('cadence-sports',{})),off:new Set(store.get('cadence-off',[])),more:60};
-const save=()=>{store.set('cadence-off',[...st.off]);store.set('cadence-range',st.range);store.set('cadence-sports',st.sports)};
+const st={range:store.get('cadence-range',365),sports:Object.assign({run:1,hike:1,ride:1,o:1},store.get('cadence-sports',{})),off:new Set(store.get('cadence-off',[])),mi:store.get('cadence-mi',false)};
+let goalKm=store.get('cadence-goal-set',1200),TS=0;
+const save=()=>{store.set('cadence-off',[...st.off]);store.set('cadence-range',st.range);store.set('cadence-sports',st.sports);store.set('cadence-mi',st.mi)};
+let U={};const units=()=>{U=st.mi?{k:.621371,l:'mi',p:1.609344,pl:'/mi',e:3.28084,el:'ft'}:{k:1,l:'km',p:1,pl:'/km',e:1,el:'m'}};units();const D=km=>km*U.k;
 const nice=v=>{const p=10**Math.floor(Math.log10(v||1)),m=v/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p};
 const ceilN=v=>4*([1,2,4,5,8,10,15,20,25,30,40,50,75,100].find(t=>t*4>=v)||Math.ceil(v/4));
 const trend=(a,n=5)=>a.map((p,i)=>{const q=a.slice(Math.max(0,i-n+1),i+1);return[p[0],sum(q,x=>x[1])/q.length]});
@@ -101,21 +105,21 @@ function plot(id,o){const W=700,H=220,L=46,R=10,T=10,B=H-24,{x0,x1,y0,y1}=o,X=t=
  if(o.none)s+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" style="font-size:13px">Nothing to show for this selection</text>`;
  const e=$(id);e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.innerHTML=s}
 let A=[],T0=0,GEAR=null;
-const dotTip=(a,extra)=>`<b>${esc(a.n)}</b><br>${dshort(a.t)} · ${a.km.toFixed(1)} km${extra?' · '+extra:''}<br><em>Click to switch ${st.off.has(a.key)?'on':'off'}</em>`;
+const dotTip=(a,extra)=>`<b>${esc(a.n)}</b><br>${dshort(a.t)} · ${D(a.km).toFixed(1)} ${U.l}${extra?' · '+extra:''}<br><em>${touch()?'Tap again':'Click'} to switch ${st.off.has(a.key)?'on':'off'}</em>`;
 function render(){
- const start=st.range?T0-st.range*DAY:A[0].t,cand=A.filter(a=>st.sports[a.ty]&&a.t>=start),act=cand.filter(a=>!st.off.has(a.key)),by=t=>act.filter(a=>a.ty===t),rn=by('run');
+ units();const start=st.range?T0-st.range*DAY:A[0].t,cand=A.filter(a=>st.sports[a.ty]&&a.t>=start),act=cand.filter(a=>!st.off.has(a.key)),by=t=>act.filter(a=>a.ty===t),rn=by('run');
  document.querySelectorAll('[data-range]').forEach(b=>b.classList.toggle('on',+b.dataset.range===st.range));
- document.querySelectorAll('[data-sport]').forEach(b=>b.classList.toggle('on',!!st.sports[b.dataset.sport]));
+ document.querySelectorAll('[data-sport]').forEach(b=>b.classList.toggle('on',!!st.sports[b.dataset.sport]));document.querySelectorAll('[data-unit]').forEach(b=>b.classList.toggle('on',(b.dataset.unit==='mi')===st.mi));$('gu').textContent=U.l;
  $('range').textContent=`${act.length} activities${cand.length>act.length?' · '+(cand.length-act.length)+' switched off':''} · ${st.range?'last '+(st.range>=365?'year':Math.round(st.range/30)+' months'):'all time'}`;
- $('kpis').innerHTML=[['run',rn.length,'runs'],['run',Math.round(sum(rn,a=>a.km))+' km','run distance'],['hike',Math.round(sum(by('hike'),a=>a.km))+' km','hiking'],['ride',Math.round(sum(by('ride'),a=>a.km))+' km','cycling'],['o',Math.round(sum(act,a=>a.mt)/3600)+' h','time moving'],['o',Math.round(sum(act,a=>a.e)).toLocaleString()+' m','climbing']].map(k=>`<div class="kpi"><i style="background:${cv(k[0])}"></i><div class="k">${k[1]}</div><div class="l">${k[2]}</div></div>`).join('');
+ $('kpis').innerHTML=[['run',rn.length,'runs'],['run',Math.round(D(sum(rn,a=>a.km)))+' '+U.l,'run distance'],['hike',Math.round(D(sum(by('hike'),a=>a.km)))+' '+U.l,'hiking'],['ride',Math.round(D(sum(by('ride'),a=>a.km)))+' '+U.l,'cycling'],['o',Math.round(sum(act,a=>a.mt)/3600)+' h','time moving'],['o',Math.round(sum(act,a=>a.e||0)*U.e).toLocaleString()+' '+U.el,'climbing']].map(k=>`<div class="kpi"><i style="background:${cv(k[0])}"></i><div class="k">${k[1]}</div><div class="l">${k[2]}</div></div>`).join('');
  // weekly
- const m0=t=>t-((new Date(t).getUTCDay()+6)%7)*DAY,nw=Math.min(104,Math.floor((m0(T0)-m0(start))/(7*DAY))+1),W0=m0(T0)-(nw-1)*7*DAY,wk=Array.from({length:nw},()=>({run:0,hike:0,ride:0}));
- act.forEach(a=>{const i=Math.floor((a.t-W0)/(7*DAY));if(i>=0&&i<nw)wk[i][a.ty]+=a.km});
- const tot=wk.map(w=>w.run+w.hike+w.ride),nz=tot.filter(v=>v>0).sort((a,b)=>a-b),q=f=>nz[Math.min(nz.length-1,Math.floor(f*nz.length))],mxT=Math.max(...tot,1);
+ const m0=t=>t-((new Date(t).getUTCDay()+6)%7)*DAY,nw=Math.min(520,Math.floor((m0(T0)-m0(start))/(7*DAY))+1),W0=m0(T0)-(nw-1)*7*DAY,wk=Array.from({length:nw},()=>({run:0,hike:0,ride:0,o:0}));
+ act.forEach(a=>{const i=Math.floor((a.t-W0)/(7*DAY));if(i>=0&&i<nw)wk[i][a.ty]+=D(a.km)});
+ const tot=wk.map(w=>w.run+w.hike+w.ride+w.o),nz=tot.filter(v=>v>0).sort((a,b)=>a-b),q=f=>nz[Math.min(nz.length-1,Math.floor(f*nz.length))],mxT=Math.max(...tot,1);
  const cap=nz.length>=6?ceilN(Math.min(mxT,Math.max(q(.75)+1.5*(q(.75)-q(.25)),q(.9)*1.1))):ceilN(mxT),nclip=tot.filter(v=>v>cap).length;
  const ma=tot.map((_,i)=>[W0+(i+.5)*7*DAY,Math.min(cap,sum(tot.slice(Math.max(0,i-3),i+1),x=>x)/Math.min(i+1,4))]);
- $('wo').textContent=nclip?` ${nclip} unusually big week${nclip>1?'s are':' is'} clipped at ${cap} km. Hover for the real total.`:'';
- plot('weekly',{x0:W0,x1:W0+nw*7*DAY,y0:0,y1:cap,n:nw,none:!act.length,bars:wk.map((w,i)=>{const k=tot[i]>cap?cap/tot[i]:1;return{x:W0+(i+.5)*7*DAY,clip:k<1,segs:[[w.run*k,cv('run')],[w.hike*k,cv('hike')],[w.ride*k,cv('ride')]],tip:`<b>Week of ${dshort(W0+i*7*DAY)}</b><br>${tot[i].toFixed(1)} km<br>Run ${w.run.toFixed(1)} · Hike ${w.hike.toFixed(1)} · Ride ${w.ride.toFixed(1)}`}}),lines:[{c:'var(--tx)',w:2,p:ma}]});
+ $('wo').textContent=nclip?` ${nclip} unusually big week${nclip>1?'s are':' is'} clipped at ${cap} ${U.l}. Hover for the real total.`:'';
+ plot('weekly',{x0:W0,x1:W0+nw*7*DAY,y0:0,y1:cap,n:nw,none:!act.length,bars:wk.map((w,i)=>{const k=tot[i]>cap?cap/tot[i]:1;return{x:W0+(i+.5)*7*DAY,clip:k<1,segs:[[w.run*k,cv('run')],[w.hike*k,cv('hike')],[w.ride*k,cv('ride')],[w.o*k,cv('o')]],tip:`<b>Week of ${dshort(W0+i*7*DAY)}</b><br>${tot[i].toFixed(1)} ${U.l}<br>Run ${w.run.toFixed(1)} · Hike ${w.hike.toFixed(1)} · Ride ${w.ride.toFixed(1)}${w.o?' · Other '+w.o.toFixed(1):''}`}}),lines:[{c:'var(--tx)',w:2,p:ma}]});
  // fitness
  const on=A.filter(a=>st.sports[a.ty]&&!st.off.has(a.key)),d0=A[0].t,load=new Map();on.forEach(a=>load.set(a.t,(load.get(a.t)||0)+(a.ss||a.mt/60*.6)));
  let c=0,f=0;const days=Math.round((T0-d0)/DAY),show=Math.max(st.range||days,90),C=[],F=[];
@@ -124,44 +128,47 @@ function render(){
  plot('ff',{x0:C[0][0],x1:T0,y0:0,y1:nice(Math.max(...C.map(p=>p[1]),...F.map(p=>p[1]),1)*1.05),none:!on.length,area:C,areaC:cv('ride'),lines:[{c:cv('ride'),p:C},{c:cv('run'),p:F}],
   cols:Array.from({length:nc},(_,i)=>{const j=Math.round(i/Math.max(nc-1,1)*(C.length-1));return{x:C[j][0],w:650/nc,tip:`<b>${dshort(C[j][0])}</b><br>Fitness ${C[j][1].toFixed(0)} · Fatigue ${F[j][1].toFixed(0)}<br>Form ${C[j][1]-F[j][1]>0?'+':''}${(C[j][1]-F[j][1]).toFixed(0)}`}})});
  // dot charts
- const fence=(v,k=3)=>{const s=v.slice().sort((a,b)=>a-b),g=f=>s[Math.min(s.length-1,Math.floor(f*s.length))],i=g(.75)-g(.25);return s.length<8?[-Infinity,Infinity]:[g(.25)-k*i,g(.75)+k*i]},inF=(v,r)=>v>=r[0]&&v<=r[1],note=(id,n)=>{$(id).textContent=n?` ${n} outlier${n>1?'s':''} hidden.`:''};
+ const fence=(v,k=3)=>{const s=v.slice().sort((a,b)=>a-b),g=f=>s[Math.min(s.length-1,Math.floor(f*s.length))],i=Math.max(g(.75)-g(.25),Math.abs(g(.5))*.05);return s.length<8?[-Infinity,Infinity]:[g(.25)-k*i,g(.75)+k*i]},inF=(v,r)=>v>=r[0]&&v<=r[1],note=(id,n)=>{$(id).textContent=n?` ${n} outlier${n>1?'s':''} hidden.`:''};
  const rc0=cand.filter(a=>a.ty==='run'&&a.km>=5&&a.mt/a.km<480),pc=a=>a.mt/a.km,effOf=a=>a.km*1000/(a.mt/60)/a.hr,rng=(v,pad)=>[Math.min(...v)-pad,Math.max(...v)+pad];
  const fp=fence(rc0.map(pc)),rc=rc0.filter(a=>inF(pc(a),fp));note('po',rc0.length-rc.length);
- const pd=rc.map(a=>({x:a.t,y:-pc(a),k:a.key,off:st.off.has(a.key),c:cv('run'),tip:dotTip(a,fmt(pc(a))+' /km')}));
- if(pd.length){const[y0,y1]=rng(pd.map(d=>d.y),6);plot('pace',{x0:start,x1:T0,y0,y1,yf:v=>fmt(-v),dots:pd,lines:[{c:'var(--tx)',p:trend(pd.filter(d=>!d.off).map(d=>[d.x,d.y]))}]})}else plot('pace',{x0:0,x1:1,y0:0,y1:1,none:1});
+ const pd=rc.map(a=>({x:a.t,y:-pc(a)*U.p,k:a.key,off:st.off.has(a.key),c:cv('run'),tip:dotTip(a,fmt(pc(a)*U.p)+' '+U.pl)}));
+ if(pd.length){const[y0,y1]=rng(pd.map(d=>d.y),6*U.p);plot('pace',{x0:start,x1:T0,y0,y1,yf:v=>fmt(-v),dots:pd,lines:[{c:'var(--tx)',p:trend(pd.filter(d=>!d.off).map(d=>[d.x,d.y]))}]})}else plot('pace',{x0:0,x1:1,y0:0,y1:1,none:1});
  const eh=rc.filter(a=>a.hr),fe=fence(eh.map(effOf)),ehIn=eh.filter(a=>inF(effOf(a),fe));note('eo',eh.length-ehIn.length);
  const ef=ehIn.map(a=>({x:a.t,y:effOf(a),k:a.key,off:st.off.has(a.key),c:cv('ride'),tip:dotTip(a,Math.round(a.hr)+' bpm')}));
  if(ef.length){const[y0,y1]=rng(ef.map(d=>d.y),.03);plot('eff',{x0:start,x1:T0,y0,y1,yf:v=>v.toFixed(2),dots:ef,lines:[{c:'var(--tx)',p:trend(ef.filter(d=>!d.off).map(d=>[d.x,d.y]))}]})}else plot('eff',{x0:0,x1:1,y0:0,y1:1,none:1});
- const fx=fence(rc.map(a=>a.km)),rv=rc.filter(a=>inF(a.km,fx));note('vo',rc0.length-rv.length);
- if(rv.length){const xs=rv.map(a=>a.km),xa=Math.floor(Math.min(...xs)),xb=Math.ceil(Math.max(...xs)),[y0,y1]=rng(rv.map(a=>-pc(a)),6),st5=nice((xb-xa)/6)||1;
-  plot('pvd',{x0:xa,x1:xb,y0,y1,yf:v=>fmt(-v),xt:Array.from({length:Math.floor((xb-xa)/st5)+1},(_,i)=>[xa+i*st5,(xa+i*st5)+' km']),dots:rv.map(a=>({x:a.km,y:-pc(a),k:a.key,off:st.off.has(a.key),c:cv('run'),tip:dotTip(a,fmt(pc(a))+' /km')}))})}else plot('pvd',{x0:0,x1:1,y0:0,y1:1,none:1});
+ const rv=rc;note('vo',rc0.length-rc.length);
+ if(rv.length){const xs=rv.map(a=>D(a.km)),xa=Math.floor(Math.min(...xs)),xb=Math.ceil(Math.max(...xs)),[y0,y1]=rng(rv.map(a=>-pc(a)*U.p),6*U.p),st5=nice((xb-xa)/6)||1;
+  plot('pvd',{x0:xa,x1:xb,y0,y1,yf:v=>fmt(-v),xt:Array.from({length:Math.floor((xb-xa)/st5)+1},(_,i)=>[xa+i*st5,(xa+i*st5)+' '+U.l]),dots:rv.map(a=>({x:D(a.km),y:-pc(a)*U.p,k:a.key,off:st.off.has(a.key),c:cv('run'),tip:dotTip(a,fmt(pc(a)*U.p)+' '+U.pl)}))})}else plot('pvd',{x0:0,x1:1,y0:0,y1:1,none:1});
  // goal
- const yr=new Date(T0).getUTCFullYear(),Y0=Date.UTC(yr,0,1),Y1=Date.UTC(yr,11,31),ry=A.filter(a=>a.ty==='run'&&!st.off.has(a.key)&&a.t>=Y0),byd=new Map();ry.forEach(a=>byd.set(a.t,(byd.get(a.t)||0)+a.km));
- let cum=0;const cp=[[Y0,0],...[...byd.keys()].sort((a,b)=>a-b).map(t=>[t,cum+=byd.get(t)]),[T0,cum]],prj=cum/((T0-Y0)/DAY+1)*365,g=+$('goal').value||1500;store.set('cadence-goal',g);
- $('proj').textContent=`· ${Math.round(cum)} km so far, on course for ${Math.round(prj)} km`;
+ const yr=new Date(T0).getUTCFullYear(),Y0=Date.UTC(yr,0,1),Y1=Date.UTC(yr,11,31),ry=A.filter(a=>a.ty==='run'&&!st.off.has(a.key)&&a.t>=Y0),byd=new Map();ry.forEach(a=>byd.set(a.t,(byd.get(a.t)||0)+D(a.km)));
+ let cum=0;const cp=[[Y0,0],...[...byd.keys()].sort((a,b)=>a-b).map(t=>[t,cum+=byd.get(t)]),[T0,cum]],prj=cum/((T0-Y0)/DAY+1)*365,g=goalKm*U.k;
+ $('proj').textContent=`· ${Math.round(cum)} ${U.l} so far, on course for ${Math.round(prj)} ${U.l}`;
  plot('gl',{x0:Y0,x1:Y1,y0:0,y1:nice(Math.max(g,prj,1)*1.05),lines:[{c:'var(--mut)',d:1,w:1.6,p:[[Y0,0],[Y1,g]]},{c:cv('hike'),d:1,p:[[T0,cum],[Y1,prj]]},{c:cv('run'),p:cp}]});
  // calendar
- const day=new Map();on.forEach(a=>day.set(a.t,(day.get(a.t)||0)+a.km));const c0=m0(T0)-51*7*DAY;let cs='',pm=-1;
+ const day=new Map();on.forEach(a=>{const o=day.get(a.t)||{km:0,n:0};o.km+=a.km;o.n++;day.set(a.t,o)});const c0=m0(T0)-51*7*DAY;let cs='',pm=-1;
  for(let w=0;w<52;w++){const wm=new Date(c0+w*7*DAY).getUTCMonth();if(wm!==pm){cs+=`<text x="${w*22+2}" y="10">${mon(c0+w*7*DAY)}</text>`;pm=wm}
-  for(let d=0;d<7;d++){const t=c0+(w*7+d)*DAY;if(t>T0)continue;const v=day.get(t)||0;cs+=`<rect data-tip="${dshort(t)}<br>${v?v.toFixed(1)+' km':'Rest day'}" x="${w*22+2}" y="${d*22+16}" width="18" height="18" rx="5" fill="${cv(v===0?'h0':v<4?'h1':v<9?'h2':'h3')}"/>`}}
+  for(let d=0;d<7;d++){const t=c0+(w*7+d)*DAY;if(t>T0)continue;const o=day.get(t),v=o?o.km:0;cs+=`<rect data-tip="${dshort(t)}<br>${o?o.n+' activit'+(o.n>1?'ies':'y')+' · '+D(v).toFixed(1)+' '+U.l:'Rest day'}" x="${w*22+2}" y="${d*22+16}" width="18" height="18" rx="5" fill="${cv(!o?'h0':v<4?'h1':v<9?'h2':'h3')}"/>`}}
  $('cal').setAttribute('viewBox','0 0 1146 172');$('cal').innerHTML=cs;
- $('reset').hidden=!st.off.size}
+ $('reset').hidden=!st.off.size;if(GEAR)drawGear(GEAR);showUpd();bestsDraw()}
 const isBike=g=>String(g.id).startsWith('b');
-function drawGear(gs){gs=gs.filter(g=>!g.retired&&!/retired/i.test((g.name||'')+' '+(g.nickname||'')));const list=(arr,shoe)=>{if(!arr.length)return'<p class="note">None to show.</p>';const mx=arr[0].distance/1000||1;return arr.map(g=>{const km=g.distance/1000,warn=shoe&&km>700;return`<div class="gr"><div class="t"><span>${esc(g.name||g.nickname||'Unnamed')}</span><b>${Math.round(km).toLocaleString()} km${warn?' · replace soon':''}</b></div><div class="bar"><b style="width:${km/mx*100}%;${warn?'background:var(--run)':''}"></b></div></div>`}).join('')};
+function drawGear(gs){GEAR=gs;gs=gs.filter(g=>!g.retired&&!/retired/i.test((g.name||'')+' '+(g.nickname||'')));const list=(arr,shoe)=>{if(!arr.length)return'<p class="note">None to show.</p>';const mx=arr[0].distance/1000||1;return arr.map(g=>{const km=g.distance/1000,warn=shoe&&km>700;return`<div class="gr"><div class="t"><span>${esc(g.name||g.nickname||'Unnamed')}</span><b>${Math.round(D(km)).toLocaleString()} ${U.l}${warn?' · replace soon':''}</b></div><div class="bar"><b style="width:${km/mx*100}%;${warn?'background:var(--run)':''}"></b></div></div>`}).join('')};
  $('bikes').innerHTML=list(gs.filter(isBike),false);$('shoes').innerHTML=list(gs.filter(g=>!isBike(g)),true)}
 async function loadGear(){
  const ids=[...new Set(A.map(a=>a.g).filter(Boolean))];
  const gs=(await Promise.all(ids.map(i=>get('/api/gear?id='+encodeURIComponent(i)).then(r=>r.ok?r.json():null).catch(()=>null)))).filter(Boolean).sort((a,b)=>b.distance-a.distance);
  store.set('cadence-gear',gs);drawGear(gs)}
 const toggle=k=>{st.off.has(k)?st.off.delete(k):st.off.add(k);save();$('tip').hidden=true;render()};
-document.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(t)return toggle(t.getAttribute('data-k'));
+let selK=null;const touch=()=>matchMedia('(hover:none)').matches;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(t){const k=t.getAttribute('data-k');if(touch()&&selK!==k){selK=k;return}selK=null;return toggle(k)}
  const r=e.target.closest('[data-range]');if(r){st.range=+r.dataset.range;save();return render()}
  const s=e.target.closest('[data-sport]');if(s){st.sports[s.dataset.sport]=st.sports[s.dataset.sport]?0:1;save();return render()}
+ const un=e.target.closest('[data-unit]');if(un){st.mi=un.dataset.unit==='mi';save();units();setGoal();return render()}
+ if(e.target.closest('#refresh'))return refresh();if(e.target.closest('#bestsBtn'))return findBests();
  if(e.target.closest('#reset')){st.off.clear();save();render()}});
-const tipEl=$('tip'),showTip=e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tipEl.hidden=true;return}tipEl.innerHTML=t.getAttribute('data-tip');tipEl.hidden=false;const r=tipEl.getBoundingClientRect(),x=Math.max(8,Math.min(e.clientX+14,innerWidth-r.width-8)),y=e.clientY+18+r.height>innerHeight?e.clientY-r.height-12:e.clientY+18;tipEl.style.left=x+'px';tipEl.style.top=y+'px'};
+const tipEl=$('tip'),showTip=e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tipEl.hidden=true;selK=null;return}tipEl.innerHTML=t.getAttribute('data-tip');tipEl.hidden=false;const r=tipEl.getBoundingClientRect(),x=Math.max(8,Math.min(e.clientX+14,innerWidth-r.width-8)),y=e.clientY+18+r.height>innerHeight?e.clientY-r.height-12:e.clientY+18;tipEl.style.left=x+'px';tipEl.style.top=y+'px'};
 document.addEventListener('pointermove',showTip);document.addEventListener('pointerdown',showTip);
-$('goal').value=store.get('cadence-goal',1500);$('goal').oninput=render;
-const leave=async(path,msg)=>{if(msg&&!confirm(msg))return;await get(path).catch(()=>{});try{['cadence-sid','cadence-cache','cadence-gear'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+const setGoal=()=>{$('goal').value=Math.round(goalKm*U.k)};setGoal();$('goal').oninput=()=>{const v=+$('goal').value;if(v>0){goalKm=v/U.k;store.set('cadence-goal-set',goalKm)}render()};
+const leave=async(path,msg)=>{if(msg&&!confirm(msg))return;await get(path).catch(()=>{});try{['cadence-sid','cadence-cache','cadence-gear','cadence-bests'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 $('out').onclick=e=>{e.preventDefault();leave('/api/logout')};
 $('disc').onclick=e=>{e.preventDefault();leave('/api/disconnect','Disconnect Cadence from Strava and delete the data stored for you?')};
 const show=v=>['loading','login','app'].forEach(i=>$(i).hidden=i!==v);
@@ -169,16 +176,36 @@ const msg=t=>{show('login');$('login').querySelector('p').textContent=t};
 function ingest(raw){const now=new Date();T0=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
  A=raw.map(a=>({...a,key:a.d,mt:a.t,ty:K[a.s]||'o',t:Date.UTC(+a.d.slice(0,4),+a.d.slice(5,7)-1,+a.d.slice(8,10))})).sort((a,b)=>a.t-b.t||(a.d<b.d?-1:1));
  if(!A.length){msg('No activities found on your Strava account yet.');return false}show('app');render();return true}
+const ERRS={denied:'Strava access wasn’t approved, so Cadence can’t show your data. Tap Connect with Strava to try again.',state:'That sign-in link expired. Please try again.',failed:'Signing in with Strava didn’t work. Please try again in a moment.'};
+const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
+const showUpd=()=>{$('upd').textContent=TS?'Updated '+ago(TS):''};setInterval(showUpd,6e4);
+const hms=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
+const BEST=[['1k','1 km'],['1 mile','1 mile'],['5k','5 km'],['10k','10 km'],['10 mile','10 miles'],['Half-Marathon','Half marathon']];
+function bestsDraw(){const b=store.get('cadence-bests',null);if(!b)return;const rows=BEST.filter(x=>b.r[x[0]]);
+ $('bests').innerHTML=rows.length?'<div class="pbs">'+rows.map(([n,l])=>{const x=b.r[n];return`<div class="pb"><div class="l">${l}</div><b>${hms(x.t)}</b><br><a href="https://www.strava.com/activities/${x.id}" target="_blank" rel="noopener">${dshort(Date.UTC(+x.d.slice(0,4),+x.d.slice(5,7)-1,+x.d.slice(8,10)))}</a></div>`}).join('')+'</div>':'';
+ $('bestsNote').textContent=rows.length?`Best efforts found inside your ${b.n} fastest and longest runs. Updated ${ago(b.t)}.`:'No best efforts were found in your fastest runs.';$('bestsBtn').textContent='Update'}
+async function findBests(){
+ const runs=A.filter(a=>a.ty==='run'&&a.id&&!st.off.has(a.key)&&a.km>=3&&a.mt/a.km<480),fast=runs.slice().sort((a,b)=>a.mt/a.km-b.mt/b.km).slice(0,9),long=runs.slice().sort((a,b)=>b.km-a.km).slice(0,3),ids=[...new Set([...fast,...long].map(a=>a.id))];
+ if(!ids.length){$('bestsNote').textContent='No runs to search yet.';return}
+ const btn=$('bestsBtn');btn.disabled=true;btn.textContent='Searching…';
+ const r=await get('/api/bests?ids='+ids.join(',')).catch(()=>null);btn.disabled=false;btn.textContent=store.get('cadence-bests',null)?'Update':'Find my bests';
+ if(!r||!r.ok){$('bestsNote').textContent=r&&r.status===429?'Strava is busy. Try again in a few minutes.':'Couldn’t load best efforts. Try again shortly.';return}
+ const out={};(await r.json()).forEach(v=>(v.be||[]).forEach(e=>{if(!out[e.n]||e.t<out[e.n].t)out[e.n]={t:e.t,id:v.id,d:v.date}}));
+ store.set('cadence-bests',{t:Date.now(),n:ids.length,r:out});bestsDraw()}
+async function pull(fresh,shown){
+ const r=await get('/api/activities'+(fresh?'?fresh=1':'')).catch(()=>null);
+ if(r&&r.status===401){try{['cadence-cache','cadence-gear','cadence-bests'].forEach(k=>localStorage.removeItem(k))}catch(e){}show('login');return false}
+ if(!r||!r.ok){if(!shown)msg(r?'Strava is busy right now. Please try again in a few minutes.':'Couldn’t reach the Cadence server. Check your connection and try again.');return false}
+ if(!shown)$('lmsg').textContent='Drawing your charts…';
+ const j=await r.json(),raw=Array.isArray(j)?j:j.a;TS=j.t||Date.now();
+ store.set('cadence-cache',{t:TS,a:raw.map(({pl,...x})=>x)});return ingest(raw)}
+async function refresh(){const b=$('refresh');b.disabled=true;b.textContent='Refreshing…';const ok=await pull(true,true);b.disabled=false;b.textContent='Refresh';if(ok)loadGear();else if(!$('app').hidden)$('upd').textContent='Couldn’t refresh. Try again shortly.'}
 async function main(){
  $('signin').href=API+'/auth/login';
- const cached=SID?store.get('cadence-cache',null):null;let shown=false,timers=[];
+ if(ERR&&!SID){msg(ERRS[ERR]||ERRS.failed);return}
+ const c=SID?store.get('cadence-cache',null):null,cached=c&&(Array.isArray(c)?c:c.a);TS=(c&&c.t)||0;let shown=false,timers=[];
  if(cached&&cached.length){shown=ingest(cached);const gc=store.get('cadence-gear',null);if(shown&&gc)drawGear(gc);if(shown)$('range').textContent+=' · updating…'}
  else timers=[setTimeout(()=>{$('lmsg').textContent='Loading your activities. The first load can take a few seconds…'},2500),setTimeout(()=>{$('lmsg').textContent='Still working. Strava can be slow to respond…'},9000)];
- const r=await get('/api/activities').catch(()=>null);timers.forEach(clearTimeout);
- if(r&&r.status===401){try{['cadence-cache','cadence-gear'].forEach(k=>localStorage.removeItem(k))}catch(e){}show('login');return}
- if(!r||!r.ok){if(!shown)msg(r?'Strava is busy right now. Please try again in a few minutes.':'Couldn’t reach the Cadence server. Check your connection and try again.');return}
- if(!shown)$('lmsg').textContent='Drawing your charts…';
- const raw=await r.json();store.set('cadence-cache',raw.map(({pl,...x})=>x));
- if(ingest(raw))loadGear()}
+ const ok=await pull(false,shown);timers.forEach(clearTimeout);if(ok)loadGear()}
 main();
 </script></body></html>
