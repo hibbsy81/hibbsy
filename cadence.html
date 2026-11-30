@@ -192,18 +192,22 @@ const ERRS={denied:'Strava access wasn’t approved, so Cadence can’t show you
 const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
 const showUpd=()=>{$('upd').textContent=TS?'Updated '+ago(TS):''};setInterval(showUpd,6e4);
 const hms=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
-const BEST=[['1k','1 km'],['5k','5 km'],['10k','10 km'],['10 mile','10 miles'],['Half-Marathon','Half marathon'],['Marathon','Marathon']];
-function bestsDraw(){const b=store.get('cadence-bests',null);if(!b)return;const found=BEST.filter(x=>b.r[x[0]]).length;
- $('bests').innerHTML='<div class="pbs">'+BEST.map(([n,l])=>{const x=b.r[n];return x?`<div class="pb"><div class="l">${l}</div><b>${hms(x.t)}</b><br><a href="https://www.strava.com/activities/${x.id}" target="_blank" rel="noopener">${dshort(Date.UTC(+x.d.slice(0,4),+x.d.slice(5,7)-1,+x.d.slice(8,10)))}</a></div>`:`<div class="pb" style="opacity:.55"><div class="l">${l}</div><b>—</b><br><span class="l">Not found yet</span></div>`}).join('')+'</div>';
- $('bestsNote').textContent=found?`Best efforts found inside your ${b.n} fastest and longest runs. Updated ${ago(b.t)}.`:'No best efforts were found in your fastest runs.';$('bestsBtn').textContent='Update'}
+const nk=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'').replace(/(\d)km$/,'$1k').replace(/(\d)miles$/,'$1mile');
+const BEST=[['1k','1 km'],['5k','5 km'],['10k','10 km'],['10mile','10 miles'],['halfmarathon','Half marathon'],['marathon','Marathon']];
+function bestsDraw(){const b=store.get('cadence-bests',null);if(!b)return;const r={};Object.entries(b.r||{}).forEach(([k,v])=>r[nk(k)]=v);const found=BEST.filter(x=>r[x[0]]).length;
+ $('bests').innerHTML='<div class="pbs">'+BEST.map(([n,l])=>{const x=r[n];return x?`<div class="pb"><div class="l">${l}</div><b>${hms(x.t)}</b><br><a href="https://www.strava.com/activities/${x.id}" target="_blank" rel="noopener">${dshort(Date.UTC(+x.d.slice(0,4),+x.d.slice(5,7)-1,+x.d.slice(8,10)))}</a></div>`:`<div class="pb" style="opacity:.55"><div class="l">${l}</div><b>—</b><br><span class="l">Not found yet</span></div>`}).join('')+'</div>';
+ let txt=found?`Best efforts found inside your ${b.n} fastest and longest runs. Updated ${ago(b.t)}.`:'No best efforts were found in your fastest runs.';
+ if(b.bad)txt+=` ${b.bad} of those runs couldn’t be read from Strava, so try Update again in a few minutes.`;
+ if(!r['1k']&&!r['5k']&&!r['10k']&&b.names&&b.names.length)txt+=` Strava named the efforts: ${b.names.join(', ')}.`;
+ $('bestsNote').textContent=txt;$('bestsBtn').textContent='Update'}
 async function findBests(){
  const runs=A.filter(a=>a.ty==='run'&&a.id&&!st.off.has(a.key)&&a.km>=3&&a.mt/a.km<480),fast=runs.slice().sort((a,b)=>a.mt/a.km-b.mt/b.km).slice(0,9),long=runs.slice().sort((a,b)=>b.km-a.km).slice(0,3),ids=[...new Set([...fast,...long].map(a=>a.id))];
  if(!ids.length){$('bestsNote').textContent='No runs to search yet.';return}
  const btn=$('bestsBtn');btn.disabled=true;btn.textContent='Searching…';
  const r=await get('/api/bests?ids='+ids.join(',')).catch(()=>null);btn.disabled=false;btn.textContent=store.get('cadence-bests',null)?'Update':'Find my bests';
  if(!r||!r.ok){$('bestsNote').textContent=r&&r.status===429?'Strava is busy. Try again in a few minutes.':'Couldn’t load best efforts. Try again shortly.';return}
- const out={};(await r.json()).forEach(v=>(v.be||[]).forEach(e=>{if(!out[e.n]||e.t<out[e.n].t)out[e.n]={t:e.t,id:v.id,d:v.date}}));
- store.set('cadence-bests',{t:Date.now(),n:ids.length,r:out});bestsDraw()}
+ const out={},names=new Set(),res=await r.json();res.forEach(v=>(v.be||[]).forEach(e=>{names.add(e.n);const k=nk(e.n);if(!out[k]||e.t<out[k].t)out[k]={t:e.t,id:v.id,d:v.date}}));
+ store.set('cadence-bests',{t:Date.now(),n:ids.length,r:out,names:[...names],bad:res.filter(v=>v.err).length});bestsDraw()}
 async function pull(fresh,shown){
  const r=await get('/api/activities'+(fresh?'?fresh=1':'')).catch(()=>null);
  if(r&&r.status===401){try{['cadence-cache','cadence-gear','cadence-bests'].forEach(k=>localStorage.removeItem(k))}catch(e){}show('login');return false}
