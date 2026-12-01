@@ -75,9 +75,13 @@ h1{font-family:"Bricolage Grotesque","Inter",-apple-system,BlinkMacSystemFont,"S
 .vs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:19px;font-weight:700;margin:12px 0 4px;letter-spacing:-.01em}
 .v{color:var(--mu);font-size:.75em;font-weight:600}
 .meta{font-size:13px;color:var(--mu)}
-.ch{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.ch{display:flex;align-items:flex-end;gap:7px;margin-top:12px}
+.chs{display:flex;flex-wrap:wrap;gap:7px;flex:1;min-width:0}
+/* Badges wrap as whole boxes (labels never split) in the space left of the calendar icon, so the icon always shares a row with the last badge. */
+.chs .b{white-space:nowrap}
+.ch .cal{flex:none}
 .b{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;background:var(--bc,#21402f);color:var(--bt,#fff);border:1px solid rgba(255,255,255,.1)}
-.b img{height:16px;max-width:44px;object-fit:contain}
+.b img{height:16px;max-width:44px;object-fit:contain;flex:none}
 .b.none{background:var(--card2);color:var(--mu);font-weight:600}
 .b.tbc{background:transparent;color:var(--mu);border:1px dashed var(--mu);font-weight:600}
 .live{color:#ff6b5e;font-weight:700}
@@ -234,6 +238,9 @@ function chanList(f){
   let marked=false;
   return {list:list.map(c=>GENERIC.test(c)?(marked=true,c+" (TBC)"):c),marked};
 }
+function chanRow(f,ref,now){
+  return '<div class="ch"><div class="chs">'+chanHtml(f)+'</div>'+calBtn(f,ref,now)+'</div>';
+}
 function chanHtml(f){
   const unconf=chanUnconf(f),{list,marked}=chanList(f);
   return f.ch.length?list.map(badge).join("")+(unconf&&!marked?'<span class="b tbc">TBC</span>':""):'<span class="b none">'+(unconf?"Channel TBC":esc(f.note||"No UK broadcast"))+'</span>';
@@ -330,7 +337,7 @@ function hero(f,now){
   return '<section class="hero'+(gender(f)?' g'+gender(f):'')+'" style="'+cvars(f)+'" aria-label="Next match"><div class="hk">'+(status(f,now)==="live"?"LIVE NOW":"NEXT UP")+' · '+names(f)+'</div>'+
     '<div class="hrow"><div class="hcount">'+label(f,now)+'</div>'+matchCrests(f,52)+'</div>'+
     '<div class="hsub"><time datetime="'+esc(f.iso)+'">'+(f.tbc?"Time TBC":clock(f))+'</time> · '+esc(f.comp)+'</div>'+
-    '<div class="hvs">'+versus(f)+'</div>'+sesHtml(f)+'<div class="ch">'+chanHtml(f)+calBtn(f,"h",now)+'</div></section>';
+    '<div class="hvs">'+versus(f)+'</div>'+sesHtml(f)+chanRow(f,"h",now)+'</section>';
 }
 // Update the list in place: only text and attributes that changed are touched, so logos are never reloaded
 // (rebuilding every card made the logos flash white when something like the time zone changed).
@@ -382,7 +389,7 @@ function render(){
     const head=mk!==last?'<h2 class="month">'+mk+'</h2>':"";last=mk;
     const note=f.ch.length&&f.note&&!/confirm/i.test(f.note)?'<div class="meta">'+esc(f.note)+'</div>':"";
     return head+'<article class="card'+(gender(f)?' g'+gender(f):'')+'" style="'+cvars(f)+'"><div class="top">'+matchCrests(f,40)+'<div class="who"><div class="tag">'+names(f)+'</div><div class="comp">'+esc(f.comp)+'</div></div><time class="when" datetime="'+esc(f.iso)+'"><b>'+label(f,now)+'</b><span>'+(f.tbc?"Time TBC":clock(f))+'</span></time></div>'+
-      '<div class="vs">'+versus(f)+'</div>'+sesHtml(f)+'<div class="meta rel" data-i="'+i+'">'+relText(f,now)+'</div>'+note+'<div class="ch">'+chanHtml(f)+calBtn(f,i,now)+'</div></article>';
+      '<div class="vs">'+versus(f)+'</div>'+sesHtml(f)+'<div class="meta rel" data-i="'+i+'">'+relText(f,now)+'</div>'+note+chanRow(f,i,now)+'</article>';
   }).join(""));
 }
 function pressed(){document.querySelectorAll("#chips [data-k]").forEach(b=>{const k=b.dataset.k;
