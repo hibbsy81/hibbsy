@@ -75,10 +75,12 @@ h1{font-family:"Bricolage Grotesque","Inter",-apple-system,BlinkMacSystemFont,"S
 .vs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:19px;font-weight:700;margin:12px 0 4px;letter-spacing:-.01em}
 .v{color:var(--mu);font-size:.75em;font-weight:600}
 .meta{font-size:13px;color:var(--mu)}
-.ch{display:flex;align-items:flex-end;gap:7px;margin-top:12px}
-.chs{display:flex;flex-wrap:wrap;gap:7px;flex:1;min-width:0}
-/* Badges wrap as whole boxes (labels never split) in the space left of the calendar icon, so the icon always shares a row with the last badge. */
-.chs .b{white-space:nowrap}
+.ch{display:flex;flex-wrap:wrap;align-items:flex-end;gap:7px;margin-top:12px}
+/* Badges sit on the same line whenever they fit. The last badge and the calendar icon travel as one unit, so the icon is never left on a row of its own. */
+.ch .b{white-space:nowrap}
+.chl{display:flex;align-items:flex-end;gap:7px;flex:1 1 auto;min-width:0}
+.chl .b{flex:0 1 auto;min-width:0}
+.chl .cal{margin-left:auto}
 .ch .cal{flex:none}
 .b{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;background:var(--bc,#21402f);color:var(--bt,#fff);border:1px solid rgba(255,255,255,.1)}
 .b img{height:16px;max-width:44px;object-fit:contain;flex:none}
@@ -239,11 +241,12 @@ function chanList(f){
   return {list:list.map(c=>GENERIC.test(c)?(marked=true,c+" (TBC)"):c),marked};
 }
 function chanRow(f,ref,now){
-  return '<div class="ch"><div class="chs">'+chanHtml(f)+'</div>'+calBtn(f,ref,now)+'</div>';
+  const b=chanBadges(f),last=b.pop();
+  return '<div class="ch">'+b.join("")+'<div class="chl">'+last+calBtn(f,ref,now)+'</div></div>';
 }
-function chanHtml(f){
+function chanBadges(f){
   const unconf=chanUnconf(f),{list,marked}=chanList(f);
-  return f.ch.length?list.map(badge).join("")+(unconf&&!marked?'<span class="b tbc">TBC</span>':""):'<span class="b none">'+(unconf?"Channel TBC":esc(f.note||"No UK broadcast"))+'</span>';
+  return f.ch.length?list.map(badge).concat(unconf&&!marked?['<span class="b tbc">TBC</span>']:[]):['<span class="b none">'+(unconf?"Channel TBC":esc(f.note||"No UK broadcast"))+'</span>'];
 }
 const slug=n=>String(n).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 const versus=f=>f.a?esc(f.h)+' <span class="v">v</span> '+esc(f.a):esc(f.h);   // F1 sessions have only the grand prix name
