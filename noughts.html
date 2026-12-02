@@ -114,8 +114,11 @@ h1 { margin: calc(-1 * var(--pad)) 0 calc(-1 * var(--gap)); padding-right: 64px;
 .gridlines path { fill: none; stroke: var(--grid); stroke-width: 5; stroke-linecap: round; }
 .strike { display: none; z-index: 2; }
 .strike.on { display: block; }
-.strike line { stroke: var(--p); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: .92; }
-.strike.on line { animation: draw .45s .3s ease-out both; }
+.strike path { fill: none; stroke: var(--p); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.strike .s1 { stroke-width: 7; opacity: .95; }
+.strike .s2 { stroke-width: 4; opacity: .8; }
+.strike.on .s1 { animation: draw .3s .3s cubic-bezier(.45, .05, .35, 1) both; }
+.strike.on .s2 { animation: draw .24s .64s cubic-bezier(.45, .05, .35, 1) both; }
 .cell {
 	position: relative; border: 0; border-radius: 24px; background: transparent;
 	cursor: pointer; padding: 0; min-width: 0; aspect-ratio: 1; overflow: hidden;
@@ -183,7 +186,7 @@ h1 { margin: calc(-1 * var(--pad)) 0 calc(-1 * var(--gap)); padding-right: 64px;
 	.status { min-height: 24px; font-size: 17px; }
 }
 @media (max-width: 360px) { .tile .n { font-size: 28px; } }
-@media (prefers-reduced-motion: reduce) { .bg i { animation: none; } .strike.on line { animation: none; } .cell, .btn, .tile { transition: none; } .cell.pop svg * { animation: none; } .panel { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bg i { animation: none; } .strike.on path { animation: none; } .cell, .btn, .tile { transition: none; } .cell.pop svg * { animation: none; } .panel { animation: none; } }
 @media (display-mode: standalone) { nav.menu { display: none; } h1 { padding-right: 0; } }
 </style>
 <script src="menu.js?v=17" defer></script>
@@ -321,7 +324,7 @@ h1 { margin: calc(-1 * var(--pad)) 0 calc(-1 * var(--gap)); padding-right: 64px;
 	function build() {
 		var html = '<svg class="gridlines" viewBox="0 0 300 300" aria-hidden="true"><path d="M100 10V290M200 10V290M10 100H290M10 200H290"/></svg>';
 		for (var i = 0; i < 9; i++) html += '<button class="cell" type="button" data-i="' + i + '"></button>';
-		html += '<svg class="strike" id="strike" viewBox="0 0 300 300" aria-hidden="true"><line pathLength="1" x1="0" y1="0" x2="0" y2="0"/></svg>';
+		html += '<svg class="strike" id="strike" viewBox="0 0 300 300" aria-hidden="true"><defs><filter id="rough" filterUnits="userSpaceOnUse" x="0" y="0" width="300" height="300"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter></defs><g filter="url(#rough)"><path class="s1" pathLength="1" d="M0 0"/><path class="s2" pathLength="1" d="M0 0"/></g></svg>';
 		$('board').innerHTML = html;
 	}
 
@@ -458,10 +461,23 @@ h1 { margin: calc(-1 * var(--pad)) 0 calc(-1 * var(--gap)); padding-right: 64px;
 		if (over && winLine) {
 			var a = winLine[0], z = winLine[2];
 			var ax = (a % 3) * 100 + 50, ay = Math.floor(a / 3) * 100 + 50, zx = (z % 3) * 100 + 50, zy = Math.floor(z / 3) * 100 + 50;
-			var len = Math.sqrt((zx - ax) * (zx - ax) + (zy - ay) * (zy - ay)), ux = (zx - ax) / len, uy = (zy - ay) / len, ext = 16;
-			var ln = st.firstChild;
-			ln.setAttribute('x1', ax - ux * ext); ln.setAttribute('y1', ay - uy * ext);
-			ln.setAttribute('x2', zx + ux * ext); ln.setAttribute('y2', zy + uy * ext);
+			var len = Math.sqrt((zx - ax) * (zx - ax) + (zy - ay) * (zy - ay)), ux = (zx - ax) / len, uy = (zy - ay) / len, nx = -uy, ny = ux;
+			var rr = function (lo, hi) { return lo + Math.random() * (hi - lo); };
+			// a slightly bowed, imperfect stroke from p to q (n = sideways wobble)
+			var pen = function (px, py, qx, qy, wob) {
+				var dx = qx - px, dy = qy - py, b1 = rr(-wob, wob), b2 = rr(-wob, wob);
+				return 'M' + px.toFixed(1) + ' ' + py.toFixed(1) + ' C' +
+					(px + dx / 3 + nx * b1).toFixed(1) + ' ' + (py + dy / 3 + ny * b1).toFixed(1) + ' ' +
+					(px + dx * 2 / 3 + nx * b2).toFixed(1) + ' ' + (py + dy * 2 / 3 + ny * b2).toFixed(1) + ' ' +
+					qx.toFixed(1) + ' ' + qy.toFixed(1);
+			};
+			var e0 = rr(10, 20), e1 = rr(10, 20), s0 = rr(-4, 4), s1 = rr(-4, 4);
+			var p0x = ax - ux * e0 + nx * s0, p0y = ay - uy * e0 + ny * s0, p3x = zx + ux * e1 + nx * s1, p3y = zy + uy * e1 + ny * s1;
+			st.querySelector('.s1').setAttribute('d', pen(p0x, p0y, p3x, p3y, 6));
+			// second pass: a shorter, thinner scribble that starts a little way in and runs back along it
+			var t0 = rr(14, 26), t1 = rr(0, 8);
+			st.querySelector('.s2').setAttribute('d', pen(p0x + ux * t0 + nx * rr(-5, 5), p0y + uy * t0 + ny * rr(-5, 5), p3x - ux * t1 + nx * rr(-5, 5), p3y - uy * t1 + ny * rr(-5, 5), 5));
+			st.querySelector('feTurbulence').setAttribute('seed', Math.floor(rr(1, 200)));
 			st.setAttribute('class', 'strike on ' + board[a].toLowerCase());
 		} else {
 			st.setAttribute('class', 'strike');
@@ -494,6 +510,7 @@ h1 { margin: calc(-1 * var(--pad)) 0 calc(-1 * var(--gap)); padding-right: 64px;
 	});
 
 	$('again').addEventListener('click', function () {
+		disarm();
 		// swap who starts, but only when the last game was finished or begun
 		if (over || board.some(Boolean)) starter = other(starter);
 		save();
@@ -501,6 +518,7 @@ h1 { margin: calc(-1 * var(--pad)) 0 calc(-1 * var(--gap)); padding-right: 64px;
 	});
 
 	var armed = false, armTimer;
+	function disarm() { clearTimeout(armTimer); armed = false; $('reset').textContent = 'Reset scores'; $('reset').classList.remove('confirm'); }
 	$('reset').addEventListener('click', function () {
 		var b = $('reset');
 		if (!armed) {
@@ -528,7 +546,7 @@ h1 { margin: calc(-1 * var(--pad)) 0 calc(-1 * var(--gap)); padding-right: 64px;
 	});
 
 	/* Options sheet */
-	function openSheet() { syncOptions(); $('sheet').hidden = false; $('done').focus(); }
+	function openSheet() { disarm(); syncOptions(); $('sheet').hidden = false; $('done').focus(); }
 	function closeSheet() { $('sheet').hidden = true; $('opts').focus(); }
 	$('opts').addEventListener('click', openSheet);
 	$('done').addEventListener('click', closeSheet);
@@ -599,7 +617,7 @@ h1 { margin: calc(-1 * var(--pad)) 0 calc(-1 * var(--gap)); padding-right: 64px;
 				emit(r.right, r.top + r.height * .7, 70, 11, cols);
 			}
 			if (!raf) raf = requestAnimationFrame(tick);
-		}, 420);
+		}, 850);
 	}
 
 	/* ---------- Drifting background marks ---------- */
