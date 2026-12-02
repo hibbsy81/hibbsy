@@ -1,62 +1,49 @@
 {
- "updated": "30 Nov 2026, 19:26",
- "updated_iso": "2026-11-30T19:26:44.200384+00:00",
+ "updated": "2 Dec 2026, 02:54",
+ "updated_iso": "2026-12-02T02:54:39.047587+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-11-30T19:26:44.200384+00:00",
+   "last_ok_iso": "2026-12-02T02:54:39.047587+00:00",
    "from": "man-city-on-tv.html",
    "count": 13
   },
   "mw": {
-   "last_ok_iso": "2026-11-30T19:26:44.200384+00:00",
+   "last_ok_iso": "2026-12-02T02:54:39.047587+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 3
   },
   "aw": {
-   "last_ok_iso": "2026-11-30T19:26:44.200384+00:00",
+   "last_ok_iso": "2026-12-02T02:54:39.047587+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 3
   },
   "mu": {
-   "last_ok_iso": "2026-11-30T19:26:44.200384+00:00",
+   "last_ok_iso": "2026-12-02T02:54:39.047587+00:00",
    "from": "man-utd-women-on-tv.html",
    "count": 2
   },
   "cw": {
-   "last_ok_iso": "2026-11-30T19:26:44.200384+00:00",
+   "last_ok_iso": "2026-12-02T02:54:39.047587+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 3
   },
   "li": {
-   "last_ok_iso": "2026-11-30T19:26:44.200384+00:00",
+   "last_ok_iso": "2026-12-02T02:54:39.047587+00:00",
    "from": "england-women-on-tv.html",
-   "count": 2
+   "count": 1
   },
   "en": {
-   "last_ok_iso": "2026-11-30T19:26:44.200384+00:00",
+   "last_ok_iso": "2026-12-02T02:54:39.047587+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-11-30T19:26:44.200384+00:00",
+   "last_ok_iso": "2026-12-02T02:54:39.047587+00:00",
    "from": "api.jolpi.ca",
    "count": 2
   }
  },
  "fixtures": [
-  {
-   "t": "li",
-   "iso": "2026-12-01T17:00:00+00:00",
-   "comp": "FIFA Women's World Cup 2027 Play-Off 1st Leg",
-   "h": "Ukraine",
-   "a": "England",
-   "ch": [
-    "ITV1",
-    "ITVX"
-   ],
-   "note": "",
-   "tbc": false
-  },
   {
    "t": "mc",
    "iso": "2026-12-02T19:30:00+00:00",
@@ -180,9 +167,11 @@
    "h": "Crystal Palace",
    "a": "Man City",
    "ch": [
-    "Sky Sports"
+    "Sky Sports Main Event",
+    "Sky Sports Football",
+    "Sky One"
    ],
-   "note": "Channel to be confirmed",
+   "note": "",
    "tbc": false
   },
   {
