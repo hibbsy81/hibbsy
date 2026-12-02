@@ -29,6 +29,7 @@
 	--accent: #2F8F9D;
 	--nought: #E08A3C;
 	--danger: #D93A3A;
+	--grid: color-mix(in srgb, var(--ink) 24%, transparent);
 	--font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
 	--menu-ink: var(--ink);
@@ -75,7 +76,8 @@ button, input { font: inherit; color: inherit; }
 button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-main { max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+main { position: relative; z-index: 1; max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.logo { width: 34px; height: 34px; flex: none; margin-right: 12px; border-radius: 9px; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
 h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-items: center; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
 
 .scores { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: stretch; }
@@ -102,21 +104,25 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 .status { text-align: center; font-size: 18px; font-weight: 700; min-height: 28px; letter-spacing: -0.01em; }
 
 .board {
-	display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+	position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
 	/* as wide as fits, but never so tall that the buttons are pushed below the fold */
 	width: min(100%, max(230px, calc(100dvh - 350px))); margin-inline: auto;
 }
+.gridlines, .strike { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gridlines path { fill: none; stroke: var(--grid); stroke-width: 5; stroke-linecap: round; }
+.strike { display: none; z-index: 2; }
+.strike.on { display: block; }
+.strike line { stroke: var(--p); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: .92; }
+.strike.on line { animation: draw .45s .3s ease-out both; }
 .cell {
-	position: relative; border: 1px solid var(--line); border-radius: 20px; background: var(--surface);
+	position: relative; border: 0; border-radius: 24px; background: transparent;
 	cursor: pointer; padding: 0; min-width: 0; aspect-ratio: 1; overflow: hidden;
-	box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 22px rgba(0,0,0,.06);
-	transition: transform .25s cubic-bezier(.34,1.56,.64,1), background-color .2s ease, border-color .2s ease;
+	transition: transform .25s cubic-bezier(.34,1.56,.64,1), background-color .2s ease;
 }
-@media (hover: hover) { .cell:not(:disabled):not(.filled):hover { background: color-mix(in srgb, var(--p, var(--accent)) 8%, var(--surface)); } }
+@media (hover: hover) { .cell:not(:disabled):not(.filled):hover { background: color-mix(in srgb, var(--p, var(--accent)) 9%, transparent); } }
 .cell:active:not(:disabled):not(.filled) { transform: scale(.94); }
 .cell:disabled { cursor: default; }
-.cell.dim { opacity: .45; }
-.cell.win { border-color: var(--p); background: color-mix(in srgb, var(--p) 14%, var(--surface)); }
+.cell.dim { opacity: .4; }
 .cell svg { position: absolute; inset: 21%; width: 58%; height: 58%; overflow: visible; }
 .cell svg * { fill: none; stroke: var(--p); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 .cell.pop svg * { animation: draw .35s ease-out both; }
@@ -155,6 +161,17 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 .seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .seg button { flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-soft); font-weight: 600; font-size: 14px; cursor: pointer; padding: 0 4px; }
 .seg button[aria-checked="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.22); }
+.dots { display: flex; gap: 5px; margin-top: 2px; }
+.dots:empty { display: none; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 16%, transparent); transition: background-color .3s ease, transform .3s ease; }
+.dots i.on { background: var(--p); transform: scale(1.15); }
+
+/* Drifting crosses and noughts behind everything */
+.bg { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+.bg i { position: absolute; display: block; opacity: .08; will-change: transform; transform: rotate(var(--r0)); animation: drift var(--dur) ease-in-out var(--delay) infinite alternate; }
+.bg svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 9; stroke-linecap: round; }
+@keyframes drift { from { transform: translate(0, 0) rotate(var(--r0)); } to { transform: translate(var(--dx), var(--dy)) rotate(var(--r1)); } }
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; }
 .note { margin: 0; font-size: 13px; color: var(--ink-soft); }
 
 @media (max-height: 820px) {
@@ -164,21 +181,22 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 	.tile .n { font-size: 30px; }
 	.status { min-height: 24px; font-size: 17px; }
 }
-@media (max-width: 360px) { .tile .n { font-size: 28px; } .board { gap: 8px; } }
-@media (prefers-reduced-motion: reduce) { .cell, .btn, .tile { transition: none; } .cell.pop svg * { animation: none; } .panel { animation: none; } }
+@media (max-width: 360px) { .tile .n { font-size: 28px; } }
+@media (prefers-reduced-motion: reduce) { .bg i { animation: none; } .strike.on line { animation: none; } .cell, .btn, .tile { transition: none; } .cell.pop svg * { animation: none; } .panel { animation: none; } }
 @media (display-mode: standalone) { nav.menu { display: none; } h1 { padding-right: 0; } }
 </style>
 <script src="menu.js?v=17" defer></script>
 </head>
 <body>
 <main>
-	<h1>Noughts &amp; Crosses</h1>
+	<h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#12303a"/><g transform="translate(-0.5 0)" fill="none" stroke-width="5.5" stroke-linecap="round"><path d="M10 22L28 42M28 22L10 42" stroke="#5CC0CF"/><circle cx="45" cy="32" r="10" stroke="#F2A662"/></g></svg>Noughts &amp; Crosses</h1>
 
 	<section class="scores" aria-label="Scores">
 		<div class="tile x" id="tileX">
 			<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"><path d="M20 20L80 80"/><path d="M80 20L20 80"/></g></svg>
 			<input id="nameX" type="text" maxlength="12" value="Player 1" aria-label="Name of the crosses player" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
 			<span class="n" id="sX">0</span>
+			<span class="dots" id="dX" aria-hidden="true"></span>
 		</div>
 		<div class="tile draws">
 			<span class="cap">Draws</span>
@@ -188,6 +206,7 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 			<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="31" fill="none" stroke="currentColor" stroke-width="14"/></svg>
 			<input id="nameO" type="text" maxlength="12" value="Player 2" aria-label="Name of the noughts player" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
 			<span class="n" id="sO">0</span>
+			<span class="dots" id="dO" aria-hidden="true"></span>
 		</div>
 	</section>
 
@@ -299,8 +318,9 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 
 	/* ---------- Game logic ---------- */
 	function build() {
-		var html = '';
+		var html = '<svg class="gridlines" viewBox="0 0 300 300" aria-hidden="true"><path d="M100 10V290M200 10V290M10 100H290M10 200H290"/></svg>';
 		for (var i = 0; i < 9; i++) html += '<button class="cell" type="button" data-i="' + i + '"></button>';
+		html += '<svg class="strike" id="strike" viewBox="0 0 300 300" aria-hidden="true"><line pathLength="1" x1="0" y1="0" x2="0" y2="0"/></svg>';
 		$('board').innerHTML = html;
 	}
 
@@ -385,6 +405,7 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 			over = true; winLine = w.line; cur()[w.p]++;
 			save();
 			if (seriesDone()) sfxSeries(); else sfxWin();
+			if (!(vsComputer() && w.p === 'O')) celebrate(w.p, seriesDone());
 			if (navigator.vibrate) { try { navigator.vibrate(60); } catch (x) {} }
 		} else if (!empties(board).length) {
 			over = true; cur().D++;
@@ -400,7 +421,7 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 	/* ---------- Drawing the page ---------- */
 	function statusText() {
 		var s = cur();
-		var tally = opts.series ? ' (' + s.X + '–' + s.O + ')' : '';
+		var tally = '';
 		if (over) {
 			if (!winLine) return "It's a draw" + tally;
 			var p = board[winLine[0]];
@@ -412,7 +433,7 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 	}
 
 	function render(justPlayed) {
-		var cells = $('board').children;
+		var cells = $('board').querySelectorAll('.cell');
 		var locked = vsComputer() && turn === 'O';
 		for (var i = 0; i < 9; i++) {
 			var c = cells[i], v = board[i];
@@ -429,6 +450,21 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 		$('sX').textContent = s.X;
 		$('sO').textContent = s.O;
 		$('sD').textContent = s.D;
+		var dots = function (won) { var h = ''; for (var d = 0; d < opts.series; d++) h += '<i' + (d < won ? ' class="on"' : '') + '></i>'; return h; };
+		$('dX').innerHTML = opts.series ? dots(s.X) : '';
+		$('dO').innerHTML = opts.series ? dots(s.O) : '';
+		var st = $('strike');
+		if (over && winLine) {
+			var a = winLine[0], z = winLine[2];
+			var ax = (a % 3) * 100 + 50, ay = Math.floor(a / 3) * 100 + 50, zx = (z % 3) * 100 + 50, zy = Math.floor(z / 3) * 100 + 50;
+			var len = Math.sqrt((zx - ax) * (zx - ax) + (zy - ay) * (zy - ay)), ux = (zx - ax) / len, uy = (zy - ay) / len, ext = 16;
+			var ln = st.firstChild;
+			ln.setAttribute('x1', ax - ux * ext); ln.setAttribute('y1', ay - uy * ext);
+			ln.setAttribute('x2', zx + ux * ext); ln.setAttribute('y2', zy + uy * ext);
+			st.setAttribute('class', 'strike on ' + board[a].toLowerCase());
+		} else {
+			st.setAttribute('class', 'strike');
+		}
 		$('tileX').classList.toggle('turn', !over && turn === 'X');
 		$('tileO').classList.toggle('turn', !over && turn === 'O');
 		$('status').textContent = statusText();
@@ -520,6 +556,65 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 	['gesturestart', 'gesturechange', 'gestureend'].forEach(function (g) {
 		document.addEventListener(g, function (e) { e.preventDefault(); });
 	});
+
+	/* ---------- Confetti ---------- */
+	var cv = document.createElement('canvas'), cx = cv.getContext('2d'), parts = [], raf = null;
+	cv.id = 'confetti'; cv.setAttribute('aria-hidden', 'true');
+	document.body.appendChild(cv);
+	var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+	function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+	function emit(x, y, n, power, cols) {
+		for (var i = 0; i < n; i++) {
+			var ang = Math.random() * Math.PI * 2, sp = 2.5 + Math.random() * power;
+			parts.push({ x: x, y: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 3, w: 5 + Math.random() * 6, h: 3 + Math.random() * 5,
+				r: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 0, max: 80 + Math.random() * 70, c: cols[Math.floor(Math.random() * cols.length)] });
+		}
+	}
+	function tick() {
+		var dpr = window.devicePixelRatio || 1;
+		cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		cx.clearRect(0, 0, cv.width, cv.height);
+		parts = parts.filter(function (q) { return q.life < q.max; });
+		parts.forEach(function (q) {
+			q.vy += .17; q.vx *= .99; q.x += q.vx; q.y += q.vy; q.r += q.vr; q.life++;
+			cx.globalAlpha = Math.min(1, (q.max - q.life) / 30);
+			cx.save(); cx.translate(q.x, q.y); cx.rotate(q.r); cx.fillStyle = q.c; cx.fillRect(-q.w / 2, -q.h / 2, q.w, q.h); cx.restore();
+		});
+		raf = parts.length ? requestAnimationFrame(tick) : null;
+		if (!raf) cx.clearRect(0, 0, cv.width, cv.height);
+	}
+	function celebrate(p, big) {
+		if (calm) return;
+		setTimeout(function () {
+			if (!over || !winLine) return;
+			var dpr = window.devicePixelRatio || 1;
+			cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+			var base = cssVar(p === 'X' ? '--accent' : '--nought');
+			var cols = [base, base, base, '#ffffff', p === 'X' ? '#9fe3ee' : '#ffd0a3'];
+			var r = $('board').getBoundingClientRect();
+			emit(r.left + r.width / 2, r.top + r.height / 2, big ? 110 : 80, big ? 11 : 8, cols);
+			if (big) {
+				emit(r.left, r.top + r.height * .7, 70, 11, cols);
+				emit(r.right, r.top + r.height * .7, 70, 11, cols);
+			}
+			if (!raf) raf = requestAnimationFrame(tick);
+		}, 420);
+	}
+
+	/* ---------- Drifting background marks ---------- */
+	(function () {
+		var bg = document.createElement('div'); bg.className = 'bg'; bg.setAttribute('aria-hidden', 'true');
+		var X = '<svg viewBox="0 0 100 100"><path d="M18 18L82 82M82 18L18 82"/></svg>', O = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="33"/></svg>';
+		var rnd = function (a, b) { return a + Math.random() * (b - a); };
+		for (var i = 0; i < 14; i++) {
+			var el = document.createElement('i'), size = rnd(54, 150);
+			el.innerHTML = i % 2 ? O : X;
+			el.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + rnd(-4, 96) + '%;top:' + rnd(-4, 96) + '%;color:var(' + (i % 2 ? '--nought' : '--accent') + ');' +
+				'--r0:' + rnd(-25, 25) + 'deg;--r1:' + rnd(-40, 40) + 'deg;--dx:' + rnd(-70, 70) + 'px;--dy:' + rnd(-90, 90) + 'px;--dur:' + rnd(26, 52) + 's;--delay:-' + rnd(0, 40) + 's';
+			bg.appendChild(el);
+		}
+		document.body.insertBefore(bg, document.body.firstChild);
+	})();
 
 	$('nameX').value = names.X;
 	syncNames();
