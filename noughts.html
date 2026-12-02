@@ -163,8 +163,7 @@ h1 { margin: calc(-1 * var(--pad)) 0 calc(-1 * var(--gap)); padding-right: 64px;
 .seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .seg button { flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-soft); font-weight: 600; font-size: 14px; cursor: pointer; padding: 0 4px; }
 .seg button[aria-checked="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.22); }
-.dots { display: flex; gap: 5px; margin-top: 2px; }
-.dots:empty { display: none; }
+.dots { display: flex; gap: 5px; margin-top: 2px; min-height: 8px; }   /* space is always reserved, so the tiles never change height */
 .dots i { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 16%, transparent); transition: background-color .3s ease, transform .3s ease; }
 .dots i.on { background: var(--p); transform: scale(1.15); }
 
