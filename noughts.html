@@ -127,8 +127,8 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 .btn:active { transform: scale(.97); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 @media (prefers-color-scheme: dark) { .btn.primary { color: #06161a; } }
-.btn.quiet { flex: none; background: transparent; box-shadow: none; color: var(--ink-soft); font-size: 14px; }
-.btn.quiet.confirm { background: #D93A3A; border-color: #D93A3A; color: #fff; font-weight: 700; }
+.btn.quiet { flex: 0 0 132px; background: transparent; box-shadow: none; color: var(--ink-soft); font-size: 14px; }
+.btn.quiet.confirm { border-color: #D93A3A; box-shadow: 0 0 0 1px #D93A3A; color: #D93A3A; font-weight: 600; }
 .hint { text-align: center; font-size: 13px; color: var(--ink-soft); margin: 0; }
 
 @media (max-width: 360px) { .tile .n { font-size: 28px; } .board { gap: 8px; } }
@@ -273,7 +273,7 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 	$('reset').addEventListener('click', function () {
 		var b = $('reset');
 		if (!armed) {
-			armed = true; b.textContent = 'Tap again to confirm'; b.classList.add('confirm');
+			armed = true; b.textContent = 'Confirm'; b.classList.add('confirm');
 			armTimer = setTimeout(function () { armed = false; b.textContent = 'Reset scores'; b.classList.remove('confirm'); }, 3500);
 			return;
 		}
