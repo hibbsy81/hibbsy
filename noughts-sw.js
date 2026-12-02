@@ -1,7 +1,7 @@
 /* Noughts & Crosses service worker. Only touches this game's own files, so the rest of the site is never cached or intercepted.
    Network first, so updates show straight away when online; falls back to the saved copy offline.
    Bump CACHE to force every device to refresh. */
-var CACHE = 'noughts-v1';
+var CACHE = 'noughts-v2';
 var FILES = ['noughts.html', 'noughts.webmanifest', 'noughts-favicon.svg', 'noughts-icon-192.png', 'noughts-icon-512.png', 'noughts-icon-maskable-512.png', 'noughts-apple-touch-icon.png', 'menu.js', 'menu.css'];
 
 self.addEventListener('install', function (e) {
