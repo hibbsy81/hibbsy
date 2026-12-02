@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Noughts &amp; Crosses</title>
-<meta name="description" content="Noughts and crosses for two players on one screen.">
+<meta name="description" content="Noughts and crosses for two players on one screen, or against the computer.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#EAF0F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F11" media="(prefers-color-scheme: dark)">
@@ -28,6 +28,7 @@
 	--line: rgba(0, 0, 0, 0.09);
 	--accent: #2F8F9D;
 	--nought: #E08A3C;
+	--danger: #D93A3A;
 	--font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
 	--menu-ink: var(--ink);
@@ -46,6 +47,7 @@
 		--line: rgba(255, 255, 255, 0.10);
 		--accent: #5CC0CF;
 		--nought: #F2A662;
+		--danger: #F06A6A;
 
 		--menu-glass: rgba(24, 31, 35, 0.78);
 		--menu-line: rgba(255, 255, 255, 0.10);
@@ -54,6 +56,7 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
 body {
 	margin: 0;
 	min-height: 100vh;
@@ -90,16 +93,18 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 	padding: 2px 0; border-radius: 8px; text-overflow: ellipsis;
 }
 .tile input:focus { outline: none; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.tile input:read-only { pointer-events: none; }
 .tile .n { font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .tile .cap { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
 .x { --p: var(--accent); }
 .o { --p: var(--nought); }
 
 .status { text-align: center; font-size: 18px; font-weight: 700; min-height: 28px; letter-spacing: -0.01em; }
-.status.over { color: var(--ink); }
 
 .board {
-	display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%;
+	display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+	/* as wide as fits, but never so tall that the buttons are pushed below the fold */
+	width: min(100%, max(230px, calc(100dvh - 350px))); margin-inline: auto;
 }
 .cell {
 	position: relative; border: 1px solid var(--line); border-radius: 20px; background: var(--surface);
@@ -120,19 +125,47 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 
 .row { display: flex; gap: 10px; }
 .btn {
-	flex: 1; min-height: 50px; padding: 10px 16px; border-radius: 14px; font-weight: 600; font-size: 15px; cursor: pointer;
+	flex: 1; min-height: 50px; padding: 10px 10px; border-radius: 14px; font-weight: 600; font-size: 15px; cursor: pointer;
 	background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(0,0,0,.05);
 	transition: transform .2s ease, background-color .15s ease;
 }
 .btn:active { transform: scale(.97); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 @media (prefers-color-scheme: dark) { .btn.primary { color: #06161a; } }
-.btn.quiet { flex: 0 0 132px; background: transparent; box-shadow: none; color: var(--ink-soft); font-size: 14px; }
-.btn.quiet.confirm { border-color: #D93A3A; box-shadow: 0 0 0 1px #D93A3A; color: #D93A3A; font-weight: 600; }
+.btn.quiet { flex: 0 0 118px; background: transparent; box-shadow: none; color: var(--ink-soft); font-size: 14px; padding-inline: 6px; }
+.btn.quiet.confirm { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); color: var(--danger); font-weight: 600; }
+.btn.icon { flex: 0 0 50px; padding: 0; display: grid; place-items: center; }
+.btn.icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .hint { text-align: center; font-size: 13px; color: var(--ink-soft); margin: 0; }
 
+/* Options sheet */
+.sheet {
+	position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center;
+	background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.panel {
+	width: 100%; max-width: 420px; background: var(--surface); border-radius: 24px 24px 0 0;
+	padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 16px;
+	animation: up .3s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.panel h2 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+.grp { display: flex; flex-direction: column; gap: 6px; }
+.grp .cap { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.seg button { flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-soft); font-weight: 600; font-size: 14px; cursor: pointer; padding: 0 4px; }
+.seg button[aria-checked="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.22); }
+.note { margin: 0; font-size: 13px; color: var(--ink-soft); }
+
+@media (max-height: 820px) {
+	body { padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+	main { gap: 14px; }
+	.hint { display: none; }
+	.tile .n { font-size: 30px; }
+	.status { min-height: 24px; font-size: 17px; }
+}
 @media (max-width: 360px) { .tile .n { font-size: 28px; } .board { gap: 8px; } }
-@media (prefers-reduced-motion: reduce) { .cell, .btn, .tile { transition: none; } .cell.pop svg * { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cell, .btn, .tile { transition: none; } .cell.pop svg * { animation: none; } .panel { animation: none; } }
 @media (display-mode: standalone) { nav.menu { display: none; } h1 { padding-right: 0; } }
 </style>
 <script src="menu.js?v=17" defer></script>
@@ -164,10 +197,44 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 
 	<div class="row">
 		<button class="btn primary" id="again" type="button">New game</button>
+		<button class="btn icon" id="opts" type="button" aria-label="Options" aria-haspopup="dialog">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>
+		</button>
 		<button class="btn quiet" id="reset" type="button">Reset scores</button>
 	</div>
-	<p class="hint">Pass the phone back and forth. Tap a name to change it. The starting player swaps each game.</p>
+	<p class="hint">Pass the phone back and forth, or play the computer in Options. Tap a name to change it.</p>
 </main>
+
+<div class="sheet" id="sheet" hidden>
+	<div class="panel" role="dialog" aria-modal="true" aria-labelledby="optTitle">
+		<h2 id="optTitle">Options</h2>
+		<div class="grp">
+			<span class="cap" id="capMode">Play against</span>
+			<div class="seg" role="radiogroup" aria-labelledby="capMode">
+				<button type="button" role="radio" data-opt="mode" data-val="friend">Friend</button>
+				<button type="button" role="radio" data-opt="mode" data-val="easy">Easy computer</button>
+				<button type="button" role="radio" data-opt="mode" data-val="hard">Hard computer</button>
+			</div>
+		</div>
+		<div class="grp">
+			<span class="cap" id="capSeries">Series</span>
+			<div class="seg" role="radiogroup" aria-labelledby="capSeries">
+				<button type="button" role="radio" data-opt="series" data-val="0">Off</button>
+				<button type="button" role="radio" data-opt="series" data-val="3">First to 3</button>
+				<button type="button" role="radio" data-opt="series" data-val="5">First to 5</button>
+			</div>
+		</div>
+		<div class="grp">
+			<span class="cap" id="capSound">Sound</span>
+			<div class="seg" role="radiogroup" aria-labelledby="capSound">
+				<button type="button" role="radio" data-opt="sound" data-val="on">On</button>
+				<button type="button" role="radio" data-opt="sound" data-val="off">Off</button>
+			</div>
+		</div>
+		<p class="note">Changing the opponent or the series starts the scores again. The hard computer can't be beaten, only drawn against.</p>
+		<button class="btn primary" id="done" type="button" style="flex:none">Done</button>
+	</div>
+</div>
 
 <script>
 (function () {
@@ -176,45 +243,177 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 	var X_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M18 18L82 82"/><path pathLength="1" d="M82 18L18 82"/></svg>';
 	var O_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle pathLength="1" cx="50" cy="50" r="33" transform="rotate(-90 50 50)"/></svg>';
 	var $ = function (id) { return document.getElementById(id); };
+	var zero = function () { return { X: 0, O: 0, D: 0 }; };
 
 	var saved = {};
 	try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 	var names = saved.names || { X: 'Player 1', O: 'Player 2' };
-	var score = saved.score || { X: 0, O: 0, D: 0 };
+	var score = saved.score || zero();       // running totals when no series is set
+	var ser = saved.ser || zero();           // scores within the current series
 	var starter = saved.starter === 'O' ? 'O' : 'X';
-	var board, turn, over, winLine;
+	var opts = {
+		mode: ['friend', 'easy', 'hard'].indexOf(saved.mode) > -1 ? saved.mode : 'friend',
+		series: [0, 3, 5].indexOf(saved.series) > -1 ? saved.series : 0,
+		sound: saved.sound !== false
+	};
+	var board, turn, over, winLine, thinkTimer = null;
 
 	function save() {
-		try { localStorage.setItem(KEY, JSON.stringify({ names: names, score: score, starter: starter })); } catch (e) {}
+		try {
+			localStorage.setItem(KEY, JSON.stringify({ names: names, score: score, ser: ser, starter: starter, mode: opts.mode, series: opts.series, sound: opts.sound }));
+		} catch (e) {}
 	}
-	function nm(p) { return (names[p] || '').trim() || (p === 'X' ? 'Player 1' : 'Player 2'); }
+	function vsComputer() { return opts.mode !== 'friend'; }
+	function cur() { return opts.series ? ser : score; }
+	function seriesDone() { return opts.series > 0 && (ser.X >= opts.series || ser.O >= opts.series); }
+	function other(p) { return p === 'X' ? 'O' : 'X'; }
+	function nm(p) {
+		if (p === 'O' && vsComputer()) return 'Computer';
+		return (names[p] || '').trim() || (p === 'X' ? 'Player 1' : 'Player 2');
+	}
 
+	/* ---------- Sound (made with the Web Audio API, no files needed) ---------- */
+	var actx = null;
+	function audio() {
+		if (!opts.sound) return null;
+		try {
+			if (!actx) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; actx = new C(); }
+			if (actx.state === 'suspended') actx.resume();
+			return actx;
+		} catch (e) { return null; }
+	}
+	function tone(freq, at, dur, type, vol) {
+		var a = audio(); if (!a) return;
+		var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at;
+		o.type = type || 'sine'; o.frequency.value = freq;
+		g.gain.setValueAtTime(0.0001, t);
+		g.gain.exponentialRampToValueAtTime(vol || 0.14, t + 0.012);
+		g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+		o.connect(g); g.connect(a.destination);
+		o.start(t); o.stop(t + dur + 0.03);
+	}
+	function sfxMove(p) { tone(p === 'X' ? 660 : 494, 0, 0.1, 'triangle', 0.16); }
+	function sfxWin() { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.14 + i * 0.1, 0.18, 'triangle', 0.14); }); }
+	function sfxSeries() { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.14 + i * 0.11, 0.22, 'triangle', 0.15); }); }
+	function sfxDraw() { tone(330, 0.12, 0.16, 'sine', 0.14); tone(262, 0.28, 0.24, 'sine', 0.14); }
+
+	/* ---------- Game logic ---------- */
 	function build() {
 		var html = '';
-		for (var i = 0; i < 9; i++) {
-			html += '<button class="cell" type="button" data-i="' + i + '"></button>';
-		}
+		for (var i = 0; i < 9; i++) html += '<button class="cell" type="button" data-i="' + i + '"></button>';
 		$('board').innerHTML = html;
 	}
 
 	function start() {
+		clearTimeout(thinkTimer); thinkTimer = null;
+		if (seriesDone()) ser = zero();     // a finished series begins again
 		board = [null, null, null, null, null, null, null, null, null];
 		turn = starter;
 		over = false;
 		winLine = null;
 		render();
+		schedule();
 	}
 
-	function winner() {
+	function lineWin(b) {
 		for (var k = 0; k < LINES.length; k++) {
 			var l = LINES[k];
-			if (board[l[0]] && board[l[0]] === board[l[1]] && board[l[1]] === board[l[2]]) return { p: board[l[0]], line: l };
+			if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[1]] === b[l[2]]) return { p: b[l[0]], line: l };
 		}
 		return null;
+	}
+	function empties(b) { var e = []; for (var i = 0; i < 9; i++) if (!b[i]) e.push(i); return e; }
+
+	/* ---------- Computer player (always plays noughts) ---------- */
+	function smartMove(b, p) {      // a move that completes three in a row for p, or -1
+		for (var k = 0; k < LINES.length; k++) {
+			var l = LINES[k], cnt = 0, gap = -1;
+			for (var j = 0; j < 3; j++) { if (b[l[j]] === p) cnt++; else if (!b[l[j]]) gap = l[j]; }
+			if (cnt === 2 && gap > -1) return gap;
+		}
+		return -1;
+	}
+	function minimax(b, p, depth) {
+		var w = lineWin(b);
+		if (w) return w.p === 'O' ? 10 - depth : depth - 10;
+		var e = empties(b);
+		if (!e.length) return 0;
+		var best = p === 'O' ? -99 : 99;
+		for (var i = 0; i < e.length; i++) {
+			b[e[i]] = p;
+			var v = minimax(b, other(p), depth + 1);
+			b[e[i]] = null;
+			best = p === 'O' ? Math.max(best, v) : Math.min(best, v);
+		}
+		return best;
+	}
+	function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+	function computerChoice() {
+		var e = empties(board);
+		if (opts.mode === 'easy') {
+			if (Math.random() < 0.35) {
+				var m = smartMove(board, 'O'); if (m < 0) m = smartMove(board, 'X');
+				if (m > -1) return m;
+			}
+			return pick(e);
+		}
+		var bestV = -99, bestMoves = [];
+		e.forEach(function (i) {
+			board[i] = 'O';
+			var v = minimax(board, 'X', 1);
+			board[i] = null;
+			if (v > bestV) { bestV = v; bestMoves = [i]; } else if (v === bestV) bestMoves.push(i);
+		});
+		return pick(bestMoves);
+	}
+	function schedule() {
+		if (over || !vsComputer() || turn !== 'O') return;
+		clearTimeout(thinkTimer);
+		thinkTimer = setTimeout(function () {
+			thinkTimer = null;
+			if (!over && turn === 'O') play(computerChoice());
+		}, 450 + Math.random() * 300);
+	}
+
+	function play(i) {
+		if (over || board[i]) return;
+		var mover = turn;
+		board[i] = mover;
+		sfxMove(mover);
+		var w = lineWin(board);
+		if (w) {
+			over = true; winLine = w.line; cur()[w.p]++;
+			save();
+			if (seriesDone()) sfxSeries(); else sfxWin();
+			if (navigator.vibrate) { try { navigator.vibrate(60); } catch (x) {} }
+		} else if (!empties(board).length) {
+			over = true; cur().D++;
+			save();
+			sfxDraw();
+		} else {
+			turn = other(turn);
+		}
+		render(i);
+		schedule();
+	}
+
+	/* ---------- Drawing the page ---------- */
+	function statusText() {
+		var s = cur();
+		var tally = opts.series ? ' (' + s.X + '–' + s.O + ')' : '';
+		if (over) {
+			if (!winLine) return "It's a draw" + tally;
+			var p = board[winLine[0]];
+			if (seriesDone()) return nm(p) + ' wins the series ' + s[p] + '–' + s[other(p)] + '!';
+			return nm(p) + ' wins!' + tally;
+		}
+		var t = vsComputer() && turn === 'O' ? 'Computer is thinking…' : nm(turn) + "'s turn (" + (turn === 'X' ? 'crosses' : 'noughts') + ')';
+		return t + (opts.series ? ' · first to ' + opts.series : '');
 	}
 
 	function render(justPlayed) {
 		var cells = $('board').children;
+		var locked = vsComputer() && turn === 'O';
 		for (var i = 0; i < 9; i++) {
 			var c = cells[i], v = board[i];
 			var inWin = winLine && winLine.indexOf(i) !== -1;
@@ -223,48 +422,43 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 			if (v && c.dataset.v !== v) { c.innerHTML = v === 'X' ? X_SVG : O_SVG; }
 			if (!v) c.innerHTML = '';
 			c.dataset.v = v || '';
-			c.disabled = over || !!v;
+			c.disabled = over || !!v || locked;
 			c.setAttribute('aria-label', 'Square ' + (i + 1) + (v ? ', ' + (v === 'X' ? 'cross' : 'nought') : ', empty'));
 		}
-		$('sX').textContent = score.X;
-		$('sO').textContent = score.O;
-		$('sD').textContent = score.D;
+		var s = cur();
+		$('sX').textContent = s.X;
+		$('sO').textContent = s.O;
+		$('sD').textContent = s.D;
 		$('tileX').classList.toggle('turn', !over && turn === 'X');
 		$('tileO').classList.toggle('turn', !over && turn === 'O');
-		var st = $('status');
-		st.classList.toggle('over', over);
-		if (over) {
-			st.textContent = winLine ? nm(board[winLine[0]]) + ' wins!' : "It's a draw";
-		} else {
-			st.textContent = nm(turn) + "'s turn (" + (turn === 'X' ? 'crosses' : 'noughts') + ')';
-		}
-		$('again').textContent = over ? 'Play again' : 'New game';
+		$('status').textContent = statusText();
+		$('again').textContent = over ? (seriesDone() ? 'New series' : 'Play again') : 'New game';
 		$('again').classList.toggle('primary', over);
 	}
 
+	function syncNames() {
+		var el = $('nameO');
+		if (vsComputer()) { el.value = 'Computer'; el.readOnly = true; }
+		else { el.value = names.O; el.readOnly = false; }
+	}
+	function syncOptions() {
+		document.querySelectorAll('[data-opt]').forEach(function (b) {
+			var o = b.dataset.opt, on = o === 'sound' ? (b.dataset.val === (opts.sound ? 'on' : 'off')) : (b.dataset.val === String(opts[o]));
+			b.setAttribute('aria-checked', on ? 'true' : 'false');
+		});
+	}
+
+	/* ---------- Events ---------- */
 	$('board').addEventListener('click', function (e) {
 		var c = e.target.closest('.cell');
-		if (!c || over) return;
-		var i = +c.dataset.i;
-		if (board[i]) return;
-		board[i] = turn;
-		var w = winner();
-		if (w) {
-			over = true; winLine = w.line; score[w.p]++;
-			save();
-			if (navigator.vibrate) { try { navigator.vibrate(60); } catch (x) {} }
-		} else if (board.every(Boolean)) {
-			over = true; score.D++;
-			save();
-		} else {
-			turn = turn === 'X' ? 'O' : 'X';
-		}
-		render(i);
+		if (!c || over || (vsComputer() && turn === 'O')) return;
+		audio();                       // unlocks sound on the first tap (needed on iPhone)
+		play(+c.dataset.i);
 	});
 
 	$('again').addEventListener('click', function () {
-		// swap who starts, but only when the last game was finished
-		if (over || board.some(Boolean)) starter = starter === 'X' ? 'O' : 'X';
+		// swap who starts, but only when the last game was finished or begun
+		if (over || board.some(Boolean)) starter = other(starter);
 		save();
 		start();
 	});
@@ -279,7 +473,7 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 		}
 		clearTimeout(armTimer);
 		armed = false; b.textContent = 'Reset scores'; b.classList.remove('confirm');
-		score = { X: 0, O: 0, D: 0 };
+		if (opts.series) ser = zero(); else score = zero();
 		starter = 'X';
 		save();
 		start();
@@ -287,15 +481,39 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 
 	['X', 'O'].forEach(function (p) {
 		var el = $('name' + p);
-		el.value = names[p];
 		el.addEventListener('input', function () {
+			if (el.readOnly) return;
 			names[p] = el.value;
 			save();
-			$('status').textContent = over
-				? (winLine ? nm(board[winLine[0]]) + ' wins!' : "It's a draw")
-				: nm(turn) + "'s turn (" + (turn === 'X' ? 'crosses' : 'noughts') + ')';
+			$('status').textContent = statusText();
 		});
 		el.addEventListener('keydown', function (e) { if (e.key === 'Enter') el.blur(); });
+	});
+
+	/* Options sheet */
+	function openSheet() { syncOptions(); $('sheet').hidden = false; $('done').focus(); }
+	function closeSheet() { $('sheet').hidden = true; $('opts').focus(); }
+	$('opts').addEventListener('click', openSheet);
+	$('done').addEventListener('click', closeSheet);
+	$('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) closeSheet(); });
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('sheet').hidden) closeSheet(); });
+	$('sheet').addEventListener('click', function (e) {
+		var b = e.target.closest('[data-opt]');
+		if (!b) return;
+		var o = b.dataset.opt, v = b.dataset.val;
+		if (o === 'sound') {
+			opts.sound = v === 'on';
+			if (opts.sound) { audio(); tone(660, 0, 0.1, 'triangle', 0.16); }
+		} else {
+			var nv = o === 'series' ? +v : v;
+			if (opts[o] === nv) return;
+			opts[o] = nv;
+			score = zero(); ser = zero(); starter = 'X';     // a new opponent or series means fresh scores
+			syncNames();
+			start();
+		}
+		save();
+		syncOptions();
 	});
 
 	/* iOS Safari ignores user-scalable=no, so block its pinch gesture directly */
@@ -303,6 +521,9 @@ h1 { margin: 0; padding-right: 64px; min-height: 46px; display: flex; align-item
 		document.addEventListener(g, function (e) { e.preventDefault(); });
 	});
 
+	$('nameX').value = names.X;
+	syncNames();
+	syncOptions();
 	build();
 	start();
 
