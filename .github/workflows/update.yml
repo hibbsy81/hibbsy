@@ -6,6 +6,9 @@ on:
 permissions:
   contents: write
   issues: write
+concurrency:
+  group: repo-writes
+  cancel-in-progress: false
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -15,6 +18,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests beautifulsoup4
+      - name: Check the parser still reads the saved sample pages
+        id: tests
+        continue-on-error: true          # reported at the end; the update still runs
+        run: python -m unittest discover -s tests
       - name: Update fixtures
         id: update
         continue-on-error: true          # a problem must not stop the good data being saved below
@@ -24,7 +31,7 @@ jobs:
           git config user.name "fixtures-bot"
           git config user.email "fixtures-bot@users.noreply.github.com"
           git add fixtures.json sports.html
-          git diff --staged --quiet || (git commit -m "Update fixtures" && git push)
+          git diff --staged --quiet || (git commit -m "Update fixtures" && git pull --rebase && git push)
       - name: Check for missing logos
         continue-on-error: true          # never fails the run; it opens or updates a "Logos needed" issue
         env:
@@ -32,7 +39,7 @@ jobs:
           GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
         run: python scripts/check_logos.py
       - name: Flag problems
-        if: steps.update.outcome == 'failure'
+        if: steps.update.outcome == 'failure' || steps.tests.outcome == 'failure'
         run: |
-          echo "::error::The fixtures update had problems (see the 'Update fixtures' step above). Good data was still saved."
+          echo "::error::The fixtures update had problems (see the 'Update fixtures' and 'Check the parser' steps above). Good data was still saved."
           exit 1
