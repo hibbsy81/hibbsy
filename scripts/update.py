@@ -144,6 +144,13 @@ def page_text(slug):
         raise _pages[slug]
     return _pages[slug]
 
+DIAG = {}      # team key -> what looked wrong with its own page this run (checked in main)
+
+def blocks(text):
+    """How many 'time, then A v B' rows a listing page has: a rough check that the page layout is still the one the parser expects."""
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    return sum(1 for i in range(len(lines) - 1) if TIME.match(lines[i]) and MATCH.match(lines[i + 1]))
+
 NONE_LISTED = "No Upcoming TV Fixtures"   # what the site prints when a team has nothing coming up
 
 def fetch_team(key):
@@ -155,6 +162,8 @@ def fetch_team(key):
         try:
             text = page_text(slug)
             got = parse(text, key)
+            if n == 0 and slug not in SHARED and NONE_LISTED not in text and blocks(text) == 0:
+                DIAG[key] = f"{slug} loaded but has no fixture rows the parser recognises (has the site layout changed?)"
         except Exception as e:
             failed += 1
             print(f"{key}: {slug} failed ({e})", file=sys.stderr); continue
@@ -279,6 +288,11 @@ def main():
                 problems.append(f"{key}: no usable fixtures (had {upcoming_before} upcoming)")
             else:
                 print(f"::warning::fixtures: {key} had no usable fixtures this run (had {upcoming_before} upcoming); will flag it if it happens again")
+        if key in DIAG and not got and not ok and not any(p.startswith(key + ":") for p in problems):
+            if persistent(key):
+                problems.append(f"{key}: {DIAG[key]}")
+            else:
+                print(f"::warning::fixtures: {key}: {DIAG[key]}; will flag it if it happens again")
         if key == "f1" and not ok:
             if persistent("f1"):
                 problems.append("f1: the calendar could not be read")
