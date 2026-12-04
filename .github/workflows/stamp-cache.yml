@@ -1,0 +1,30 @@
+name: Stamp cache version
+# When the page's files change, give sports-sw.js a new cache name so installed copies refresh by themselves.
+on:
+  push:
+    paths:
+      - sports.html
+      - menu.js
+      - menu.css
+      - sports.webmanifest
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: repo-writes
+  cancel-in-progress: false
+jobs:
+  stamp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/stamp_sw.py
+      - name: Commit if changed
+        run: |
+          git config user.name "fixtures-bot"
+          git config user.email "fixtures-bot@users.noreply.github.com"
+          git add sports-sw.js
+          git diff --staged --quiet || (git commit -m "Update cache name" && git pull --rebase && git push)
