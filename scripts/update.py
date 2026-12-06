@@ -204,15 +204,34 @@ def f1_iso(date, time_):
     utc = dt.datetime.fromisoformat(f"{date}T{time_}".replace("Z", "+00:00"))
     return utc.astimezone(LON).isoformat()
 
+def f1_races(year):
+    """The year's race list, trying up to three times so a blip does not cost a whole run. Raises with a readable reason."""
+    last = None
+    for attempt in range(3):
+        wait = PAUSE - (time.time() - _last[0])
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            r = requests.get(F1_API.format(year), timeout=30, headers={"User-Agent": UA})
+            _last[0] = time.time()
+            if r.status_code in (429, 500, 502, 503, 504):
+                raise RuntimeError(f"HTTP {r.status_code}")
+            r.raise_for_status()
+            try:
+                return r.json()["MRData"]["RaceTable"]["Races"]
+            except Exception:
+                raise RuntimeError("unexpected reply: " + (r.text or "")[:80].replace("\n", " "))
+        except Exception as e:
+            _last[0] = time.time()
+            last = e
+            if attempt < 2:
+                print(f"f1: {year}: {e}; trying again", file=sys.stderr)
+                time.sleep(RETRY_PAUSE[attempt])
+    raise last
+
 def f1_year(year):
-    wait = PAUSE - (time.time() - _last[0])
-    if wait > 0:
-        time.sleep(wait)
-    r = requests.get(F1_API.format(year), timeout=30, headers={"User-Agent": UA})
-    _last[0] = time.time()
-    r.raise_for_status()
     out = []
-    for race in r.json()["MRData"]["RaceTable"]["Races"]:
+    for race in f1_races(year):
         gp = race.get("raceName") or "Grand Prix"
         sprint = any(race.get(k) for k in ("Sprint", "SprintQualifying", "SprintShootout"))
         country = ((race.get("Circuit") or {}).get("Location") or {}).get("country", "")
@@ -275,8 +294,8 @@ def main():
     except Exception: prev = {}
     old, old_health = prev.get("fixtures", []), prev.get("health", {})
     now = dt.datetime.now(LON)
-    persistent = lambda k: not (old_health.get(k, {}).get("last_ok_iso")) or \
-        now - dt.datetime.fromisoformat(old_health[k]["last_ok_iso"]) > dt.timedelta(hours=18)   # last good read was before the previous run too
+    persistent = lambda k, h=18: not (old_health.get(k, {}).get("last_ok_iso")) or \
+        now - dt.datetime.fromisoformat(old_health[k]["last_ok_iso"]) > dt.timedelta(hours=h)   # last good read was before the previous run too
     recent = lambda f: dt.datetime.fromisoformat(f["iso"]) > now - dt.timedelta(hours=3)
     load_robots()
     new, health, problems = [], {}, []
@@ -303,8 +322,10 @@ def main():
             else:
                 print(f"::warning::fixtures: {key}: {DIAG[key]}; will flag it if it happens again")
         if key == "f1" and not ok:
-            if persistent("f1"):
+            if persistent("f1", 18 if upcoming_before else 72):   # in the off-season a failed read matters less, so give it three days
                 problems.append("f1: the calendar could not be read")
+            else:
+                print("::warning::fixtures: f1: the calendar could not be read this time; will flag it if it keeps happening")
         if got or ok:                     # F1 and quiet spells can legitimately have nothing listed
             new += got or [f for f in kept if dt.datetime.fromisoformat(f["iso"]) <= now]   # keep a match that has just finished
             health[key] = {"last_ok_iso": now.isoformat(), "from": src, "count": len(got)}
