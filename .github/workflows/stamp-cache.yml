@@ -21,10 +21,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scripts/stamp_sw.py
-      - name: Commit if changed
+      - name: Stamp and commit
         run: |
           git config user.name "fixtures-bot"
           git config user.email "fixtures-bot@users.noreply.github.com"
-          git add sports-sw.js
-          git diff --staged --quiet || (git commit -m "Update cache name" && git pull --rebase && git push)
+          for attempt in 1 2 3; do
+            git fetch --quiet origin main
+            git reset --quiet --hard origin/main
+            python scripts/stamp_sw.py
+            git add sports-sw.js
+            if git diff --staged --quiet; then echo "Nothing to commit"; exit 0; fi
+            git commit --quiet -m "Update cache name"
+            if git push --quiet; then exit 0; fi
+            echo "Push failed (attempt $attempt), trying again"
+            sleep 5
+          done
+          exit 1
