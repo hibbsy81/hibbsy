@@ -261,7 +261,16 @@ def refresh_fallback(updated, updated_iso, fixtures, now):
     elif new != html:
         open("sports.html", "w", encoding="utf-8").write(new)
 
+def embed_only():
+    """Rewrite only the fallback copy inside sports.html from the existing fixtures.json (no network).
+    The workflow uses this to re-apply this run's data on top of a newer sports.html if someone else saved a change meanwhile."""
+    d = json.load(open("fixtures.json"))
+    refresh_fallback(d["updated"], d["updated_iso"], d["fixtures"], dt.datetime.fromisoformat(d["updated_iso"]))
+
 def main():
+    if "--embed-only" in sys.argv:
+        embed_only()
+        return
     try: prev = json.load(open("fixtures.json"))
     except Exception: prev = {}
     old, old_health = prev.get("fixtures", []), prev.get("health", {})
