@@ -91,6 +91,28 @@ class Formula1(unittest.TestCase):
         self.assertEqual([f["comp"] for f in fx], ["Formula 1, Sprint Qualifying", "Formula 1, Qualifying", "Formula 1, Sprint", "Formula 1, Race"])
         self.assertTrue(all(f["cc"] == "br" and f["sp"] and f["ch"] == ["Sky Sports F1"] for f in fx))   # practice is left out
 
+class EmbedOnly(unittest.TestCase):
+    def test_rewrites_only_the_fallback_line(self):
+        import tempfile, shutil, re
+        tmp, cwd = tempfile.mkdtemp(), os.getcwd()
+        try:
+            shutil.copy(os.path.join(HERE, "..", "sports.html"), tmp)
+            os.chdir(tmp)
+            now = dt.datetime.now(update.LON)
+            soon = {"t": "mc", "iso": (now + dt.timedelta(days=2)).isoformat(), "comp": "x", "h": "Man City", "a": "Fulham", "ch": [], "note": "", "tbc": False}
+            later = dict(soon, iso=(now + dt.timedelta(days=60)).isoformat())
+            json.dump({"updated": "now", "updated_iso": now.isoformat(), "health": {}, "fixtures": [soon, later]}, open("fixtures.json", "w"))
+            before = open("sports.html", encoding="utf-8").read()
+            update.embed_only()
+            after = open("sports.html", encoding="utf-8").read()
+            strip = lambda h: re.sub(r"^const EMBED=.*;$", "", h, flags=re.M)
+            self.assertEqual(strip(before), strip(after))        # nothing but the fallback line changed
+            snap = json.loads(re.search(r"^const EMBED=(.*);$", after, re.M).group(1))
+            self.assertEqual(len(snap["fixtures"]), 1)           # only the next three weeks
+        finally:
+            os.chdir(cwd)
+            shutil.rmtree(tmp)
+
 class CacheStamp(unittest.TestCase):
     def test_fingerprint_ignores_the_fixtures_copy(self):
         import stamp_sw, tempfile, shutil
