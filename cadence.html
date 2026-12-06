@@ -65,7 +65,7 @@ input{font:inherit;width:84px;padding:4px 10px;border-radius:10px;border:1px sol
 <div class="card wide"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h2>Monthly running target</h2><span class="note" style="margin:0">Target (<span id="mu">km</span>) <input id="mgoal" type="number" min="1" value="100"></span></div>
 <div style="display:flex;align-items:baseline;gap:10px;margin:8px 0 6px;flex-wrap:wrap"><span class="k" id="mkm"></span><span class="l" id="mof"></span></div>
 <div class="bar" style="height:12px;position:relative"><b id="mbar" style="background:var(--run)"></b><i id="mexp" style="position:absolute;top:0;bottom:0;width:2px;background:var(--tx);opacity:.45"></i></div>
-<p class="note" id="mtxt" style="margin:8px 0 12px"></p><p class="note" style="margin:0 0 2px">Last six months. The dashed line is your target. Months that hit it get a green bar and a trophy. The tick on the bar above is where you should be today.</p><svg id="mhist"></svg></div>
+<p class="note" id="mtxt" style="margin:8px 0 12px"></p><svg id="mhist"></svg></div>
 <div class="card wide"><h2>Weekly distance</h2><p class="note">Hover a week for the breakdown. Line is the 4-week average.<span id="wo"></span></p><svg id="weekly"></svg><div class="leg"><span><i style="background:var(--run)"></i>Running</span><span><i style="background:var(--hike)"></i>Hiking</span><span><i style="background:var(--ride)"></i>Cycling</span><span><i style="background:var(--o)"></i>Other</span></div></div>
 <div class="card"><h2>Pace trend</h2><p class="note">Runs over 5 km (3 mi). Click a dot to switch that run off or on. Higher is faster.<span id="po"></span></p><svg id="pace"></svg></div>
 <div class="card"><h2>Aerobic efficiency</h2><p class="note">Speed per heartbeat. Rising means fitter. Click a dot to toggle.<span id="eo"></span></p><svg id="eff"></svg></div>
@@ -93,12 +93,12 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
 const st={range:store.get('cadence-range',365),sports:Object.assign({run:1,hike:1,ride:1,o:1},store.get('cadence-sports',{})),off:new Set(store.get('cadence-off',[])),mi:store.get('cadence-mi',false)};
 let goalKm=store.get('cadence-goal-set',1200),mGoalKm=store.get('cadence-mgoal',100),TS=0;
 const save=()=>{store.set('cadence-off',[...st.off]);store.set('cadence-range',st.range);store.set('cadence-sports',st.sports);store.set('cadence-mi',st.mi)};
-let U={};const units=()=>{U=st.mi?{k:.621371,l:'mi',p:1.609344,pl:'/mi',e:3.28084,el:'ft'}:{k:1,l:'km',p:1,pl:'/km',e:1,el:'m'}};units();const D=km=>km*U.k;
+let U={};const units=()=>{U=st.mi?{k:.621371,l:'mi',p:1.609344,pl:'/mi',e:3.28084,el:'ft'}:{k:1,l:'km',p:1,pl:'/km',e:1,el:'m'}};units();const D=km=>km*U.k,SM=()=>matchMedia('(max-width:599px)').matches;
 const nice=v=>{const p=10**Math.floor(Math.log10(v||1)),m=v/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p};
 const ceilN=v=>4*([1,2,4,5,8,10,15,20,25,30,40,50,75,100].find(t=>t*4>=v)||Math.ceil(v/4));
 const trend=(a,n=5)=>a.map((p,i)=>{const q=a.slice(Math.max(0,i-n+1),i+1);return[p[0],sum(q,x=>x[1])/q.length]});
 function monthTicks(x0,x1){const o=[];for(let d=new Date(x0);;){d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1));if(+d>x1)break;o.push([+d,mon(d)+(d.getUTCMonth()===0?" ’"+String(d.getUTCFullYear()).slice(2):'')])}const n=Math.ceil(o.length/9)||1;return o.filter((_,i)=>i%n===0)}
-function plot(id,o){const W=700,H=o.h||220,L=46,R=10,T=10,B=H-24,{x0,x1,y0,y1}=o,X=t=>L+(t-x0)/(x1-x0||1)*(W-L-R),Y=v=>B-(v-y0)/(y1-y0||1)*(B-T);let s='';
+function plot(id,o){const W=o.w||700,H=o.h||220,L=46,R=10,T=10,B=H-24,{x0,x1,y0,y1}=o,X=t=>L+(t-x0)/(x1-x0||1)*(W-L-R),Y=v=>B-(v-y0)/(y1-y0||1)*(B-T);let s='';
  for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4;s+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-7}" y="${Y(v)+3}" text-anchor="end">${(o.yf||Math.round)(v)}</text>`}
  (o.xt||monthTicks(x0,x1)).forEach(([v,l])=>s+=`<text x="${X(v)}" y="${H-6}" text-anchor="middle">${l}</text>`);
  if(o.area&&o.area.length)s+=`<path d="M${X(o.area[0][0])},${B} ${o.area.map(p=>'L'+X(p[0])+','+Y(p[1])).join(' ')} L${X(o.area[o.area.length-1][0])},${B}Z" fill="${o.areaC}" opacity=".13"/>`;
@@ -150,7 +150,7 @@ const my=new Date(T0).getUTCFullYear(),mm=new Date(T0).getUTCMonth(),dom=new Dat
  $('mbar').style.width=Math.min(100,mk/mT*100)+'%';$('mbar').style.background=mk>=mT?cv('hike'):cv('run');$('mexp').style.left=Math.min(100,dom/dim*100)+'%';
  $('mtxt').textContent=mk>=mT?`Target hit! ${(mk-mT).toFixed(1)} ${U.l} over with ${pl(left)} still to go.`:`${pl(left)} left, including today. You need ${((mT-mk)/left).toFixed(1)} ${U.l} a day to get there. You are ${mk>=exp?'ahead of':'behind'} the pace line by ${Math.abs(mk-exp).toFixed(1)} ${U.l} and on course for ${Math.round(proj)} ${U.l}.`;
  const mh=Array.from({length:6},(_,i)=>{const d=new Date(Date.UTC(my,mm-5+i,1));return{t:+d,km:mSum(d.getUTCFullYear(),d.getUTCMonth())}});
- plot('mhist',{h:150,x0:0,x1:6,y0:0,y1:ceilN(Math.max(mT,...mh.map(h=>h.km),1)*1.4),n:6,xt:mh.map((h,i)=>[i+.5,mon(h.t)]),bars:mh.map((h,i)=>({x:i+.5,trophy:h.km>=mT,segs:[[h.km,h.km>=mT?cv('hike'):cv('run')]],tip:`<b>${new Date(h.t).toLocaleString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})}</b><br>${h.km.toFixed(1)} ${U.l}${h.km>=mT?' · target hit':''}`})),lines:[{c:'var(--mut)',d:1,w:1.6,p:[[0,mT],[6,mT]]}]});
+ plot('mhist',{w:SM()?380:700,h:SM()?210:150,x0:0,x1:6,y0:0,y1:ceilN(Math.max(mT,...mh.map(h=>h.km),1)*1.4),n:6,xt:mh.map((h,i)=>[i+.5,mon(h.t)]),bars:mh.map((h,i)=>({x:i+.5,trophy:h.km>=mT,segs:[[h.km,h.km>=mT?cv('hike'):cv('run')]],tip:`<b>${new Date(h.t).toLocaleString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})}</b><br>${h.km.toFixed(1)} ${U.l}${h.km>=mT?' · target hit':''}`})),lines:[{c:'var(--mut)',d:1,w:1.6,p:[[0,mT],[6,mT]]}]});
  // goal
  const yr=new Date(T0).getUTCFullYear(),Y0=Date.UTC(yr,0,1),Y1=Date.UTC(yr,11,31),ry=A.filter(a=>a.ty==='run'&&!st.off.has(a.key)&&a.t>=Y0),byd=new Map();ry.forEach(a=>byd.set(a.t,(byd.get(a.t)||0)+D(a.km)));
  let cum=0;const cp=[[Y0,0],...[...byd.keys()].sort((a,b)=>a-b).map(t=>[t,cum+=byd.get(t)]),[T0,cum]],prj=cum/((T0-Y0)/DAY+1)*365,g=goalKm*U.k;
@@ -223,5 +223,6 @@ async function main(){
  if(cached&&cached.length){shown=ingest(cached);const gc=store.get('cadence-gear',null);if(shown&&gc)drawGear(gc);if(shown)$('range').textContent+=' · updating…'}
  else timers=[setTimeout(()=>{$('lmsg').textContent='Loading your activities. The first load can take a few seconds…'},2500),setTimeout(()=>{$('lmsg').textContent='Still working. Strava can be slow to respond…'},9000)];
  const ok=await pull(false,shown);timers.forEach(clearTimeout);if(ok)loadGear()}
+try{const mq=matchMedia('(max-width:599px)');mq.addEventListener&&mq.addEventListener('change',()=>{if(A.length)render()})}catch(e){}
 main();
 </script></body></html>
