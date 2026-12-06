@@ -1,89 +1,49 @@
 {
- "updated": "5 Dec 2026, 01:02",
- "updated_iso": "2026-12-05T01:02:56.469739+00:00",
+ "updated": "6 Dec 2026, 00:12",
+ "updated_iso": "2026-12-06T00:12:16.974406+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-05T01:02:56.469739+00:00",
+   "last_ok_iso": "2026-12-06T00:12:16.974406+00:00",
    "from": "man-city-on-tv.html",
-   "count": 12
+   "count": 11
   },
   "mw": {
-   "last_ok_iso": "2026-12-05T01:02:56.469739+00:00",
+   "last_ok_iso": "2026-12-06T00:12:16.974406+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 3
   },
   "aw": {
-   "last_ok_iso": "2026-12-05T01:02:56.469739+00:00",
+   "last_ok_iso": "2026-12-06T00:12:16.974406+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 3
   },
   "mu": {
-   "last_ok_iso": "2026-12-05T01:02:56.469739+00:00",
+   "last_ok_iso": "2026-12-06T00:12:16.974406+00:00",
    "from": "man-utd-women-on-tv.html",
    "count": 2
   },
   "cw": {
-   "last_ok_iso": "2026-12-05T01:02:56.469739+00:00",
+   "last_ok_iso": "2026-12-06T00:12:16.974406+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 3
   },
   "li": {
-   "last_ok_iso": "2026-12-05T01:02:56.469739+00:00",
-   "from": "england-women-on-tv.html",
-   "count": 1
+   "last_ok_iso": "2026-12-05T15:44:39.416015+00:00",
+   "from": null,
+   "count": 0
   },
   "en": {
-   "last_ok_iso": "2026-12-05T01:02:56.469739+00:00",
+   "last_ok_iso": "2026-12-06T00:12:16.974406+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-05T01:02:56.469739+00:00",
-   "from": "api.jolpi.ca",
-   "count": 2
+   "last_ok_iso": "2026-12-05T15:44:39.416015+00:00",
+   "from": null,
+   "count": 1
   }
  },
  "fixtures": [
-  {
-   "t": "f1",
-   "iso": "2026-12-05T14:00:00+00:00",
-   "comp": "Formula 1, Qualifying",
-   "h": "Abu Dhabi Grand Prix",
-   "a": "",
-   "cc": "ae",
-   "sp": false,
-   "ch": [
-    "Sky Sports F1"
-   ],
-   "note": "",
-   "tbc": false
-  },
-  {
-   "t": "li",
-   "iso": "2026-12-05T17:30:00+00:00",
-   "comp": "FIFA Women's World Cup 2027 Play-Off 2nd Leg",
-   "h": "England",
-   "a": "Ukraine",
-   "ch": [
-    "ITV1",
-    "ITVX"
-   ],
-   "note": "",
-   "tbc": false
-  },
-  {
-   "t": "mc",
-   "iso": "2026-12-05T20:00:00+00:00",
-   "comp": "Premier League",
-   "h": "Brentford",
-   "a": "Man City",
-   "ch": [
-    "Sky Sports Main Event",
-    "Sky Sports Premier League"
-   ],
-   "note": "",
-   "tbc": false
-  },
   {
    "t": "f1",
    "iso": "2026-12-06T13:00:00+00:00",
