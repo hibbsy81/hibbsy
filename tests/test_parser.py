@@ -74,6 +74,7 @@ class LayoutCheck(unittest.TestCase):
 class Formula1(unittest.TestCase):
     def test_sessions_flags_and_sprint_marker(self):
         class R:
+            status_code, text = 200, ""
             def raise_for_status(self): pass
             def json(self):
                 s = lambda d, t: {"date": d, "time": t}
@@ -137,6 +138,31 @@ class CacheStamp(unittest.TestCase):
         finally:
             os.chdir(cwd)
             shutil.rmtree(tmp)
+
+class Formula1Retry(unittest.TestCase):
+    def test_a_blip_is_retried(self):
+        replies = []
+        class R:
+            def __init__(self, code): self.status_code, self.text = code, "busy"
+            def raise_for_status(self): pass
+            def json(self): return {"MRData": {"RaceTable": {"Races": []}}}
+        def fake_get(*a, **k):
+            replies.append(1)
+            return R(503 if len(replies) < 3 else 200)          # two busy replies, then fine
+        original, update.requests.get = update.requests.get, fake_get
+        saved = (update.PAUSE, update.RETRY_PAUSE)
+        update.PAUSE, update.RETRY_PAUSE = 0, [0, 0]
+        try:
+            self.assertEqual(update.f1_races(2026), [])
+            self.assertEqual(len(replies), 3)
+            replies.clear()
+            update.requests.get = lambda *a, **k: R(503)        # always busy: gives up with a readable reason
+            with self.assertRaises(RuntimeError) as cm:
+                update.f1_races(2026)
+            self.assertIn("503", str(cm.exception))
+        finally:
+            update.requests.get = original
+            update.PAUSE, update.RETRY_PAUSE = saved
 
 if __name__ == "__main__":
     unittest.main()
