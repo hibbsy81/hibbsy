@@ -1,39 +1,39 @@
 {
- "updated": "7 Dec 2026, 19:47",
- "updated_iso": "2026-12-07T19:47:11.159116+00:00",
+ "updated": "8 Dec 2026, 18:39",
+ "updated_iso": "2026-12-08T18:39:24.770679+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-07T19:47:11.159116+00:00",
+   "last_ok_iso": "2026-12-08T18:39:24.770679+00:00",
    "from": "man-city-on-tv.html",
    "count": 11
   },
   "mw": {
-   "last_ok_iso": "2026-12-07T19:47:11.159116+00:00",
+   "last_ok_iso": "2026-12-08T18:39:24.770679+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 3
   },
   "aw": {
-   "last_ok_iso": "2026-12-07T19:47:11.159116+00:00",
+   "last_ok_iso": "2026-12-08T18:39:24.770679+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 3
   },
   "mu": {
-   "last_ok_iso": "2026-12-07T19:47:11.159116+00:00",
+   "last_ok_iso": "2026-12-08T18:39:24.770679+00:00",
    "from": "man-utd-women-on-tv.html",
-   "count": 2
+   "count": 3
   },
   "cw": {
-   "last_ok_iso": "2026-12-07T19:47:11.159116+00:00",
+   "last_ok_iso": "2026-12-08T18:39:24.770679+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 3
   },
   "li": {
-   "last_ok_iso": "2026-12-07T19:47:11.159116+00:00",
+   "last_ok_iso": "2026-12-08T18:39:24.770679+00:00",
    "from": "england-women-on-tv.html",
    "count": 0
   },
   "en": {
-   "last_ok_iso": "2026-12-07T19:47:11.159116+00:00",
+   "last_ok_iso": "2026-12-08T18:39:24.770679+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
@@ -132,6 +132,16 @@
     "Sky Sports Football"
    ],
    "note": "",
+   "tbc": false
+  },
+  {
+   "t": "mu",
+   "iso": "2026-12-16T19:00:00+00:00",
+   "comp": "Women's Players Cup Group Stage",
+   "h": "Newcastle United",
+   "a": "Man Utd",
+   "ch": [],
+   "note": "Channel to be confirmed",
    "tbc": false
   },
   {
