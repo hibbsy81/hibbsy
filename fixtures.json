@@ -1,39 +1,39 @@
 {
- "updated": "8 Dec 2026, 18:43",
- "updated_iso": "2026-12-08T18:43:55.241207+00:00",
+ "updated": "9 Dec 2026, 06:40",
+ "updated_iso": "2026-12-09T06:40:14.780972+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-08T18:43:55.241207+00:00",
+   "last_ok_iso": "2026-12-09T06:40:14.780972+00:00",
    "from": "man-city-on-tv.html",
-   "count": 11
+   "count": 10
   },
   "mw": {
-   "last_ok_iso": "2026-12-08T18:43:55.241207+00:00",
+   "last_ok_iso": "2026-12-09T06:40:14.780972+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 3
   },
   "aw": {
-   "last_ok_iso": "2026-12-08T18:43:55.241207+00:00",
+   "last_ok_iso": "2026-12-09T06:40:14.780972+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 3
   },
   "mu": {
-   "last_ok_iso": "2026-12-08T18:43:55.241207+00:00",
+   "last_ok_iso": "2026-12-09T06:40:14.780972+00:00",
    "from": "man-utd-women-on-tv.html",
    "count": 3
   },
   "cw": {
-   "last_ok_iso": "2026-12-08T18:43:55.241207+00:00",
+   "last_ok_iso": "2026-12-09T06:40:14.780972+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 3
   },
   "li": {
-   "last_ok_iso": "2026-12-08T18:43:55.241207+00:00",
+   "last_ok_iso": "2026-12-09T06:40:14.780972+00:00",
    "from": "england-women-on-tv.html",
    "count": 0
   },
   "en": {
-   "last_ok_iso": "2026-12-08T18:43:55.241207+00:00",
+   "last_ok_iso": "2026-12-09T06:40:14.780972+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
@@ -44,18 +44,6 @@
   }
  },
  "fixtures": [
-  {
-   "t": "mc",
-   "iso": "2026-12-08T20:00:00+00:00",
-   "comp": "UEFA Champions League League Phase",
-   "h": "Barcelona",
-   "a": "Man City",
-   "ch": [
-    "Amazon Prime Video"
-   ],
-   "note": "",
-   "tbc": false
-  },
   {
    "t": "aw",
    "iso": "2026-12-11T19:00:00+00:00",
