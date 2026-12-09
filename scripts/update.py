@@ -246,12 +246,15 @@ def f1_year(year):
                             "ch": list(F1_CHANNELS), "note": "", "tbc": False})
     return out
 
+F1_REASON = [""]    # why the calendar could not be read, for the alert message
+
 def fetch_f1():
     """-> (fixtures, source, ok). ok is True when this year's calendar was read, even if no sessions are left."""
     year = dt.datetime.now(LON).year
     try:
         out = f1_year(year)
     except Exception as e:
+        F1_REASON[0] = f"{year} calendar: {e}"
         print(f"f1: {year} calendar failed ({e})", file=sys.stderr)
         return [], None, False
     try:
@@ -322,10 +325,10 @@ def main():
             else:
                 print(f"::warning::fixtures: {key}: {DIAG[key]}; will flag it if it happens again")
         if key == "f1" and not ok:
-            if persistent("f1", 18 if upcoming_before else 72):   # in the off-season a failed read matters less, so give it three days
-                problems.append("f1: the calendar could not be read")
+            if persistent("f1", 18 if upcoming_before else 336):   # in the off-season a failed read matters little, so give it two weeks
+                problems.append(f"f1: the calendar could not be read ({F1_REASON[0] or 'no reason recorded'})")
             else:
-                print("::warning::fixtures: f1: the calendar could not be read this time; will flag it if it keeps happening")
+                print(f"::warning::fixtures: f1: the calendar could not be read this time ({F1_REASON[0] or 'no reason recorded'}); will flag it if it keeps happening")
         if got or ok:                     # F1 and quiet spells can legitimately have nothing listed
             new += got or [f for f in kept if dt.datetime.fromisoformat(f["iso"]) <= now]   # keep a match that has just finished
             health[key] = {"last_ok_iso": now.isoformat(), "from": src, "count": len(got)}
