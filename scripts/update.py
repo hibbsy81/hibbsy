@@ -259,54 +259,6 @@ def f1_year(year):
                             "ch": list(F1_CHANNELS), "note": "", "tbc": False})
     return out
 
-F1_URL = "https://api.jolpi.ca/ergast/f1/{}/{}.json"
-
-def api_get(url):
-    """One Jolpica request (paced, three tries). Returns the reply's MRData section."""
-    last = None
-    for attempt in range(3):
-        wait = PAUSE - (time.time() - _last[0])
-        if wait > 0:
-            time.sleep(wait)
-        try:
-            r = requests.get(url, timeout=30, headers={"User-Agent": UA})
-            _last[0] = time.time()
-            if r.status_code in (429, 500, 502, 503, 504):
-                raise RuntimeError(f"HTTP {r.status_code}")
-            r.raise_for_status()
-            return r.json()["MRData"]
-        except Exception as e:
-            _last[0] = time.time()
-            last = e
-            if attempt < 2:
-                print(f"f1: {url}: {e}; trying again", file=sys.stderr)
-                time.sleep(RETRY_PAUSE[attempt])
-    raise last
-
-def f1_info(year):
-    """Championship leaders and the last race's winner, for the strip at the top of the F1 listings.
-    Uses this year's season, or last year's while the new one has no results yet. Returns None if neither has any."""
-    for y in (year, year - 1):
-        lists = api_get(F1_URL.format(y, "driverstandings"))["StandingsTable"]["StandingsLists"]
-        if not lists or not lists[0].get("DriverStandings"):
-            continue
-        d = lists[0]["DriverStandings"][0]
-        cl = api_get(F1_URL.format(y, "constructorstandings"))["StandingsTable"]["StandingsLists"]
-        c = cl[0]["ConstructorStandings"][0] if cl and cl[0].get("ConstructorStandings") else None
-        races = api_get(F1_URL.format(y, "last/results"))["RaceTable"]["Races"]
-        info = {"season": y,
-                "driver": {"name": (d["Driver"].get("givenName", "") + " " + d["Driver"].get("familyName", "")).strip(),
-                           "team": (d.get("Constructors") or [{}])[-1].get("name", ""), "points": d.get("points", "")}}
-        if c:
-            info["teams"] = {"name": c["Constructor"].get("name", ""), "points": c.get("points", "")}
-        if races and races[0].get("Results"):
-            w = races[0]["Results"][0]
-            info["last"] = {"race": races[0].get("raceName", ""), "date": races[0].get("date", ""),
-                            "winner": (w["Driver"].get("givenName", "") + " " + w["Driver"].get("familyName", "")).strip(),
-                            "team": (w.get("Constructor") or {}).get("name", "")}
-        return info
-    return None
-
 F1_REASON = [""]    # why the calendar could not be read, for the alert message
 
 def fetch_f1():
@@ -409,13 +361,8 @@ def main():
             new += kept
             health[key] = {"last_ok_iso": old_health.get(key, {}).get("last_ok_iso"), "from": None, "count": len(kept)}
     new.sort(key=lambda f: f["iso"])
-    try:                                                   # standings strip: a failure here never fails the run
-        info = f1_info(now.year) or prev.get("f1_info")
-    except Exception as e:
-        print(f"::warning::fixtures: f1 standings could not be read ({e}); keeping the previous ones")
-        info = prev.get("f1_info")
     updated, updated_iso = now.strftime("%-d %b %Y, %H:%M"), now.isoformat()
-    json.dump({"updated": updated, "updated_iso": updated_iso, "health": health, "f1_info": info, "fixtures": new},
+    json.dump({"updated": updated, "updated_iso": updated_iso, "health": health, "fixtures": new},
               open("fixtures.json", "w"), indent=1, ensure_ascii=False)
     refresh_fallback(updated, updated_iso, new, now)
     # A non-zero exit makes the GitHub Action show as failed (and email you). fixtures.json is still saved and committed first.
