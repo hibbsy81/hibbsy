@@ -309,7 +309,9 @@ def fetch_f1():
     out = sorted((f for f in out if dt.datetime.fromisoformat(f["iso"]) > start), key=lambda f: f["iso"])
     if out:                                           # always include the next race weekend, however far off
         end = max(end, dt.datetime.fromisoformat(out[0]["iso"]) + dt.timedelta(days=4))
-    out = [f for f in out if dt.datetime.fromisoformat(f["iso"]) <= end]   # recent and upcoming only
+    # Recent and upcoming only. Placeholder race days (tbc) are one card per race, so the whole season is kept;
+    # real sessions (about four per race) are limited to the window.
+    out = [f for f in out if f["tbc"] or dt.datetime.fromisoformat(f["iso"]) <= end]
     print(f"f1: {len(out)} sessions in the next {F1_DAYS} days from the Jolpica calendar")
     return out, "api.jolpi.ca", True
 
