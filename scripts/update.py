@@ -198,41 +198,17 @@ F1_FLAGS = {"australia": "au", "china": "cn", "japan": "jp", "bahrain": "bh", "s
 F1_DAYS = 60          # only list sessions up to this many days ahead, so a whole season does not flood the page
                       # (the next race weekend is always listed, even when it is further away than this)
 
-# Placeholder race days, used only while the API has no races for that season.
-# (Grand Prix, race date, flag code, sprint weekend)
-F1_FALLBACK = {2027: [
-    ("Bahrain Grand Prix", "2027-03-14", "bh", True),
-    ("Saudi Arabian Grand Prix", "2027-03-21", "sa", False),
-    ("Australian Grand Prix", "2027-04-04", "au", True),
-    ("Japanese Grand Prix", "2027-04-11", "jp", True),
-    ("Chinese Grand Prix", "2027-04-18", "cn", False),
-    ("Miami Grand Prix", "2027-05-02", "us", False),
-    ("Canadian Grand Prix", "2027-05-23", "ca", True),
-    ("Monaco Grand Prix", "2027-06-06", "mc", True),
-    ("Portuguese Grand Prix", "2027-06-20", "pt", False),
-    ("British Grand Prix", "2027-07-04", "gb", True),
-    ("Austrian Grand Prix", "2027-07-11", "at", False),
-    ("Belgian Grand Prix", "2027-07-25", "be", False),
-    ("Hungarian Grand Prix", "2027-08-01", "hu", False),
-    ("Italian Grand Prix", "2027-09-05", "it", True),
-    ("Spanish Grand Prix", "2027-09-12", "es", False),
-    ("Azerbaijan Grand Prix", "2027-09-26", "az", False),
-    ("Turkish Grand Prix", "2027-10-03", "tr", False),
-    ("Singapore Grand Prix", "2027-10-10", "sg", False),
-    ("United States Grand Prix", "2027-10-24", "us", False),
-    ("Mexico City Grand Prix", "2027-10-31", "mx", False),
-    ("São Paulo Grand Prix", "2027-11-07", "br", True),
-    ("Las Vegas Grand Prix", "2027-11-20", "us", False),
-    ("Qatar Grand Prix", "2027-12-05", "qa", True),
-    ("Abu Dhabi Grand Prix", "2027-12-12", "ae", True),
-]}
-
+# Placeholder race days, used only while the API has no races for that season. They live in f1-fallback.json
+# ({"2027": [{"gp": "...", "date": "YYYY-MM-DD", "cc": "flag code", "sprint": true/false}, ...]}) so they can be edited without touching this script.
 def f1_fallback(year):
     """Race-day placeholders ("time TBC") for a season the API has no races for yet."""
-    return [{"t": "f1", "iso": dt.datetime.fromisoformat(d + "T12:00:00").replace(tzinfo=LON).isoformat(),
-             "comp": "Formula 1, Race", "h": gp, "a": "", "cc": cc, "sp": sp,
-             "ch": list(F1_CHANNELS), "note": "", "tbc": True}
-            for gp, d, cc, sp in F1_FALLBACK.get(year, [])]
+    try:
+        rows = json.load(open("f1-fallback.json", encoding="utf-8")).get(str(year), [])
+    except Exception:
+        rows = []
+    return [{"t": "f1", "iso": dt.datetime.fromisoformat(r["date"] + "T12:00:00").replace(tzinfo=LON).isoformat(),
+             "comp": "Formula 1, Race", "h": r["gp"], "a": "", "cc": r.get("cc", ""), "sp": bool(r.get("sprint")),
+             "ch": list(F1_CHANNELS), "note": "Session times to follow", "tbc": True} for r in rows]
 
 def f1_iso(date, time_):
     """API date + UTC time -> London-time ISO string, or None when no time is published yet."""
@@ -282,6 +258,54 @@ def f1_year(year):
                 out.append({"t": "f1", "iso": iso, "comp": "Formula 1, " + label, "h": gp, "a": "", "cc": cc, "sp": sprint,
                             "ch": list(F1_CHANNELS), "note": "", "tbc": False})
     return out
+
+F1_URL = "https://api.jolpi.ca/ergast/f1/{}/{}.json"
+
+def api_get(url):
+    """One Jolpica request (paced, three tries). Returns the reply's MRData section."""
+    last = None
+    for attempt in range(3):
+        wait = PAUSE - (time.time() - _last[0])
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            r = requests.get(url, timeout=30, headers={"User-Agent": UA})
+            _last[0] = time.time()
+            if r.status_code in (429, 500, 502, 503, 504):
+                raise RuntimeError(f"HTTP {r.status_code}")
+            r.raise_for_status()
+            return r.json()["MRData"]
+        except Exception as e:
+            _last[0] = time.time()
+            last = e
+            if attempt < 2:
+                print(f"f1: {url}: {e}; trying again", file=sys.stderr)
+                time.sleep(RETRY_PAUSE[attempt])
+    raise last
+
+def f1_info(year):
+    """Championship leaders and the last race's winner, for the strip at the top of the F1 listings.
+    Uses this year's season, or last year's while the new one has no results yet. Returns None if neither has any."""
+    for y in (year, year - 1):
+        lists = api_get(F1_URL.format(y, "driverstandings"))["StandingsTable"]["StandingsLists"]
+        if not lists or not lists[0].get("DriverStandings"):
+            continue
+        d = lists[0]["DriverStandings"][0]
+        cl = api_get(F1_URL.format(y, "constructorstandings"))["StandingsTable"]["StandingsLists"]
+        c = cl[0]["ConstructorStandings"][0] if cl and cl[0].get("ConstructorStandings") else None
+        races = api_get(F1_URL.format(y, "last/results"))["RaceTable"]["Races"]
+        info = {"season": y,
+                "driver": {"name": (d["Driver"].get("givenName", "") + " " + d["Driver"].get("familyName", "")).strip(),
+                           "team": (d.get("Constructors") or [{}])[-1].get("name", ""), "points": d.get("points", "")}}
+        if c:
+            info["teams"] = {"name": c["Constructor"].get("name", ""), "points": c.get("points", "")}
+        if races and races[0].get("Results"):
+            w = races[0]["Results"][0]
+            info["last"] = {"race": races[0].get("raceName", ""), "date": races[0].get("date", ""),
+                            "winner": (w["Driver"].get("givenName", "") + " " + w["Driver"].get("familyName", "")).strip(),
+                            "team": (w.get("Constructor") or {}).get("name", "")}
+        return info
+    return None
 
 F1_REASON = [""]    # why the calendar could not be read, for the alert message
 
@@ -385,8 +409,13 @@ def main():
             new += kept
             health[key] = {"last_ok_iso": old_health.get(key, {}).get("last_ok_iso"), "from": None, "count": len(kept)}
     new.sort(key=lambda f: f["iso"])
+    try:                                                   # standings strip: a failure here never fails the run
+        info = f1_info(now.year) or prev.get("f1_info")
+    except Exception as e:
+        print(f"::warning::fixtures: f1 standings could not be read ({e}); keeping the previous ones")
+        info = prev.get("f1_info")
     updated, updated_iso = now.strftime("%-d %b %Y, %H:%M"), now.isoformat()
-    json.dump({"updated": updated, "updated_iso": updated_iso, "health": health, "fixtures": new},
+    json.dump({"updated": updated, "updated_iso": updated_iso, "health": health, "f1_info": info, "fixtures": new},
               open("fixtures.json", "w"), indent=1, ensure_ascii=False)
     refresh_fallback(updated, updated_iso, new, now)
     # A non-zero exit makes the GitHub Action show as failed (and email you). fixtures.json is still saved and committed first.
