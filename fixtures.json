@@ -1,62 +1,49 @@
 {
- "updated": "12 Dec 2026, 17:59",
- "updated_iso": "2026-12-12T17:59:56.453661+00:00",
+ "updated": "12 Dec 2026, 22:20",
+ "updated_iso": "2026-12-12T22:20:07.753441+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
+   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
    "from": "man-city-on-tv.html",
-   "count": 11
+   "count": 10
   },
   "mw": {
-   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
+   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 3
   },
   "aw": {
-   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
+   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 2
   },
   "mu": {
-   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
+   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
    "from": "man-utd-women-on-tv.html",
    "count": 3
   },
   "cw": {
-   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
+   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 2
   },
   "li": {
-   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
+   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
    "from": "england-women-on-tv.html",
    "count": 9
   },
   "en": {
-   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
+   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
+   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
    "from": "api.jolpi.ca",
    "count": 24
   }
  },
  "fixtures": [
-  {
-   "t": "mc",
-   "iso": "2026-12-12T17:30:00+00:00",
-   "comp": "Premier League",
-   "h": "Man City",
-   "a": "Chelsea",
-   "ch": [
-    "Sky Sports Main Event",
-    "Sky Sports Premier League"
-   ],
-   "note": "",
-   "tbc": false
-  },
   {
    "t": "mw",
    "iso": "2026-12-13T12:00:00+00:00",
