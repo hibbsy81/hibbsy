@@ -195,7 +195,44 @@ F1_FLAGS = {"australia": "au", "china": "cn", "japan": "jp", "bahrain": "bh", "s
             "united kingdom": "gb", "great britain": "gb", "belgium": "be", "hungary": "hu", "netherlands": "nl",
             "italy": "it", "azerbaijan": "az", "singapore": "sg", "mexico": "mx", "brazil": "br", "qatar": "qa",
             "uae": "ae", "united arab emirates": "ae", "portugal": "pt", "france": "fr", "turkey": "tr"}
-F1_DAYS = 365          # only list sessions up to this many days ahead, so a whole season does not flood the page
+F1_DAYS = 60          # only list sessions up to this many days ahead, so a whole season does not flood the page
+                      # (the next race weekend is always listed, even when it is further away than this)
+
+# Placeholder race days, used only while the API has no races for that season.
+# (Grand Prix, race date, flag code, sprint weekend)
+F1_FALLBACK = {2027: [
+    ("Bahrain Grand Prix", "2027-03-14", "bh", True),
+    ("Saudi Arabian Grand Prix", "2027-03-21", "sa", False),
+    ("Australian Grand Prix", "2027-04-04", "au", True),
+    ("Japanese Grand Prix", "2027-04-11", "jp", True),
+    ("Chinese Grand Prix", "2027-04-18", "cn", False),
+    ("Miami Grand Prix", "2027-05-02", "us", False),
+    ("Canadian Grand Prix", "2027-05-23", "ca", True),
+    ("Monaco Grand Prix", "2027-06-06", "mc", True),
+    ("Portuguese Grand Prix", "2027-06-20", "pt", False),
+    ("British Grand Prix", "2027-07-04", "gb", True),
+    ("Austrian Grand Prix", "2027-07-11", "at", False),
+    ("Belgian Grand Prix", "2027-07-25", "be", False),
+    ("Hungarian Grand Prix", "2027-08-01", "hu", False),
+    ("Italian Grand Prix", "2027-09-05", "it", True),
+    ("Spanish Grand Prix", "2027-09-12", "es", False),
+    ("Azerbaijan Grand Prix", "2027-09-26", "az", False),
+    ("Turkish Grand Prix", "2027-10-03", "tr", False),
+    ("Singapore Grand Prix", "2027-10-10", "sg", False),
+    ("United States Grand Prix", "2027-10-24", "us", False),
+    ("Mexico City Grand Prix", "2027-10-31", "mx", False),
+    ("São Paulo Grand Prix", "2027-11-07", "br", True),
+    ("Las Vegas Grand Prix", "2027-11-20", "us", False),
+    ("Qatar Grand Prix", "2027-12-05", "qa", True),
+    ("Abu Dhabi Grand Prix", "2027-12-12", "ae", True),
+]}
+
+def f1_fallback(year):
+    """Race-day placeholders ("time TBC") for a season the API has no races for yet."""
+    return [{"t": "f1", "iso": dt.datetime.fromisoformat(d + "T12:00:00").replace(tzinfo=LON).isoformat(),
+             "comp": "Formula 1, Race", "h": gp, "a": "", "cc": cc, "sp": sp,
+             "ch": list(F1_CHANNELS), "note": "", "tbc": True}
+            for gp, d, cc, sp in F1_FALLBACK.get(year, [])]
 
 def f1_iso(date, time_):
     """API date + UTC time -> London-time ISO string, or None when no time is published yet."""
@@ -252,18 +289,27 @@ def fetch_f1():
     """-> (fixtures, source, ok). ok is True when this year's calendar was read, even if no sessions are left."""
     year = dt.datetime.now(LON).year
     try:
-        out = f1_year(year)
+        out = f1_year(year) or f1_fallback(year)      # this year's calendar (placeholders if the API has none yet)
     except Exception as e:
         F1_REASON[0] = f"{year} calendar: {e}"
         print(f"f1: {year} calendar failed ({e})", file=sys.stderr)
         return [], None, False
     try:
-        out += f1_year(year + 1)                      # next season, once its calendar has times
+        nxt = f1_year(year + 1)                       # next season, once its calendar has times
     except Exception as e:
+        nxt = []
         print(f"f1: {year + 1} calendar not available yet ({e})", file=sys.stderr)
+    if not nxt:
+        nxt = f1_fallback(year + 1)                   # placeholders until the API has the season
+        if nxt:
+            print(f"f1: using {len(nxt)} placeholder race days for {year + 1} (the API has no races for it yet)")
+    out += nxt
     now = dt.datetime.now(LON)
     start, end = now - dt.timedelta(hours=3), now + dt.timedelta(days=F1_DAYS)
-    out = [f for f in out if start < dt.datetime.fromisoformat(f["iso"]) <= end]   # recent and upcoming only
+    out = sorted((f for f in out if dt.datetime.fromisoformat(f["iso"]) > start), key=lambda f: f["iso"])
+    if out:                                           # always include the next race weekend, however far off
+        end = max(end, dt.datetime.fromisoformat(out[0]["iso"]) + dt.timedelta(days=4))
+    out = [f for f in out if dt.datetime.fromisoformat(f["iso"]) <= end]   # recent and upcoming only
     print(f"f1: {len(out)} sessions in the next {F1_DAYS} days from the Jolpica calendar")
     return out, "api.jolpi.ca", True
 
