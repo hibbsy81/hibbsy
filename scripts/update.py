@@ -195,7 +195,7 @@ F1_FLAGS = {"australia": "au", "china": "cn", "japan": "jp", "bahrain": "bh", "s
             "united kingdom": "gb", "great britain": "gb", "belgium": "be", "hungary": "hu", "netherlands": "nl",
             "italy": "it", "azerbaijan": "az", "singapore": "sg", "mexico": "mx", "brazil": "br", "qatar": "qa",
             "uae": "ae", "united arab emirates": "ae", "portugal": "pt", "france": "fr", "turkey": "tr"}
-F1_DAYS = 60          # only list sessions up to this many days ahead, so a whole season does not flood the page
+F1_DAYS = 365          # only list sessions up to this many days ahead, so a whole season does not flood the page
 
 def f1_iso(date, time_):
     """API date + UTC time -> London-time ISO string, or None when no time is published yet."""
