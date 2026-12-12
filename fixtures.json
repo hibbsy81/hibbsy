@@ -1,64 +1,46 @@
 {
- "updated": "12 Dec 2026, 17:46",
- "updated_iso": "2026-12-12T17:46:43.117015+00:00",
+ "updated": "12 Dec 2026, 17:59",
+ "updated_iso": "2026-12-12T17:59:56.453661+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-12T17:46:43.117015+00:00",
+   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
    "from": "man-city-on-tv.html",
    "count": 11
   },
   "mw": {
-   "last_ok_iso": "2026-12-12T17:46:43.117015+00:00",
+   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 3
   },
   "aw": {
-   "last_ok_iso": "2026-12-12T17:46:43.117015+00:00",
+   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 2
   },
   "mu": {
-   "last_ok_iso": "2026-12-12T17:46:43.117015+00:00",
+   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
    "from": "man-utd-women-on-tv.html",
    "count": 3
   },
   "cw": {
-   "last_ok_iso": "2026-12-12T17:46:43.117015+00:00",
+   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 2
   },
   "li": {
-   "last_ok_iso": "2026-12-12T17:46:43.117015+00:00",
+   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
    "from": "england-women-on-tv.html",
    "count": 9
   },
   "en": {
-   "last_ok_iso": "2026-12-12T17:46:43.117015+00:00",
+   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-12T17:46:43.117015+00:00",
+   "last_ok_iso": "2026-12-12T17:59:56.453661+00:00",
    "from": "api.jolpi.ca",
    "count": 24
-  }
- },
- "f1_info": {
-  "season": 2026,
-  "driver": {
-   "name": "Andrea Kimi Antonelli",
-   "team": "Mercedes",
-   "points": "442"
-  },
-  "teams": {
-   "name": "Mercedes",
-   "points": "736"
-  },
-  "last": {
-   "race": "Abu Dhabi Grand Prix",
-   "date": "2026-12-06",
-   "winner": "Max Verstappen",
-   "team": "Red Bull"
   }
  },
  "fixtures": [
