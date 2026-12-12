@@ -97,12 +97,6 @@ h1{font-family:"Bricolage Grotesque","Inter",-apple-system,BlinkMacSystemFont,"S
 .hcount{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .hsub{font-size:14px;color:var(--mu);margin-bottom:10px}
 .hvs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:20px;font-weight:700;letter-spacing:-.01em}
-.f1info{position:relative;overflow:hidden;margin:16px 0 0;padding:12px 14px 12px 18px;border:1px solid var(--bd);border-radius:14px;background:var(--card);font-size:14px;line-height:1.5}
-.f1info[hidden]{display:none}
-.f1info::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#E10600}
-.f1info .hk{margin-bottom:4px}
-.f1info b{font-weight:700}
-.f1info .mu{color:var(--mu)}
 .upd{color:var(--mu);font-size:12px;text-align:center;margin:24px 0 0;opacity:.85}
 .upd.warn{color:#f5b74a;opacity:1}
 /* Team buttons: equal-width grid, two columns on phones, four on computer-sized screens. */
@@ -143,7 +137,6 @@ h1{font-family:"Bricolage Grotesque","Inter",-apple-system,BlinkMacSystemFont,"S
 <div class="chips" id="chips" role="group" aria-label="Filter by team"></div>
 <div class="tzbar" id="tzbar" role="group" aria-label="Time zone" hidden></div>
 <div class="stale" id="stale" role="status"></div>
-<div class="f1info" id="f1info" hidden></div>
 <div id="list" aria-live="polite"></div>
 <p class="upd" id="upd"></p>
 </main>
@@ -383,26 +376,9 @@ function emptyMsg(){
     :"New fixtures appear as the TV listings are published.";
   return "No upcoming "+(ks.every(k=>k==="f1")?"races":"fixtures")+" for "+nm+" right now.<span>"+note+"</span>";
 }
-// Formula 1 standings strip: championship leaders and the last race's winner (from fixtures.json), shown only when the F1 filter is selected.
-let f1Sig="";
-function f1Strip(){
-  const el=document.getElementById("f1info"),i=lastJ&&lastJ.f1_info;
-  const show=!!(i&&i.driver&&sel.has("f1"));
-  if(!show){el.hidden=true;f1Sig="";return;}
-  const dFmt=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
-  const pts=p=>p?" · "+esc(p)+" pts":"";
-  let h='<div class="hk">FORMULA 1 · '+esc(i.season)+' STANDINGS'+(i.last&&i.last.race?' AFTER '+esc(i.last.race.toUpperCase()):'')+'</div>'+
-    '<div>Drivers: <b>'+esc(i.driver.name)+'</b>'+(i.driver.team?' <span class="mu">('+esc(i.driver.team)+')</span>':'')+pts(i.driver.points)+'</div>';
-  if(i.teams&&i.teams.name)h+='<div>Constructors: <b>'+esc(i.teams.name)+'</b>'+pts(i.teams.points)+'</div>';
-  if(i.last&&i.last.winner){const d=i.last.date?new Date(i.last.date+"T12:00:00Z"):null;
-    h+='<div>Last race: <b>'+esc(i.last.winner)+'</b>'+(i.last.team?' <span class="mu">('+esc(i.last.team)+')</span>':'')+(d&&!isNaN(d)?' <span class="mu">· '+dFmt.format(d)+'</span>':'')+'</div>';}
-  if(h!==f1Sig){f1Sig=h;el.innerHTML=h;}
-  el.hidden=false;
-}
 function render(){
   if(!ready)return;
   const now=new Date();
-  f1Strip();
   const all=mergeDupes(F.filter(f=>f.d>now-3*36e5&&(sel.size===0||sel.has(f.t))).sort((a,b)=>a.d-b.d),now);
   heroF=all.find(f=>status(f,now)!=="ft")||null;
   shown=all.filter(f=>f!==heroF);
