@@ -1,46 +1,46 @@
 {
- "updated": "12 Dec 2026, 17:33",
- "updated_iso": "2026-12-12T17:33:30.221097+00:00",
+ "updated": "12 Dec 2026, 17:38",
+ "updated_iso": "2026-12-12T17:38:15.636805+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-12T17:33:30.221097+00:00",
+   "last_ok_iso": "2026-12-12T17:38:15.636805+00:00",
    "from": "man-city-on-tv.html",
    "count": 11
   },
   "mw": {
-   "last_ok_iso": "2026-12-12T17:33:30.221097+00:00",
+   "last_ok_iso": "2026-12-12T17:38:15.636805+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 3
   },
   "aw": {
-   "last_ok_iso": "2026-12-12T17:33:30.221097+00:00",
+   "last_ok_iso": "2026-12-12T17:38:15.636805+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 2
   },
   "mu": {
-   "last_ok_iso": "2026-12-12T17:33:30.221097+00:00",
+   "last_ok_iso": "2026-12-12T17:38:15.636805+00:00",
    "from": "man-utd-women-on-tv.html",
    "count": 3
   },
   "cw": {
-   "last_ok_iso": "2026-12-12T17:33:30.221097+00:00",
+   "last_ok_iso": "2026-12-12T17:38:15.636805+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 2
   },
   "li": {
-   "last_ok_iso": "2026-12-12T17:33:30.221097+00:00",
+   "last_ok_iso": "2026-12-12T17:38:15.636805+00:00",
    "from": "england-women-on-tv.html",
    "count": 9
   },
   "en": {
-   "last_ok_iso": "2026-12-12T17:33:30.221097+00:00",
+   "last_ok_iso": "2026-12-12T17:38:15.636805+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-12T17:33:30.221097+00:00",
+   "last_ok_iso": "2026-12-12T17:38:15.636805+00:00",
    "from": "api.jolpi.ca",
-   "count": 1
+   "count": 24
   }
  },
  "fixtures": [
@@ -351,6 +351,20 @@
    "tbc": true
   },
   {
+   "t": "f1",
+   "iso": "2027-03-21T12:00:00+00:00",
+   "comp": "Formula 1, Race",
+   "h": "Saudi Arabian Grand Prix",
+   "a": "",
+   "cc": "sa",
+   "sp": false,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
    "t": "en",
    "iso": "2027-03-27T17:00:00+00:00",
    "comp": "UEFA Nations League Quarter-Final 1st Leg",
@@ -377,6 +391,34 @@
    "tbc": false
   },
   {
+   "t": "f1",
+   "iso": "2027-04-04T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "Australian Grand Prix",
+   "a": "",
+   "cc": "au",
+   "sp": true,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-04-11T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "Japanese Grand Prix",
+   "a": "",
+   "cc": "jp",
+   "sp": true,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
    "t": "li",
    "iso": "2027-04-18T12:00:00+01:00",
    "comp": "UEFA Women's Nations League Group Stage",
@@ -390,6 +432,20 @@
    "tbc": true
   },
   {
+   "t": "f1",
+   "iso": "2027-04-18T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "Chinese Grand Prix",
+   "a": "",
+   "cc": "cn",
+   "sp": false,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
    "t": "li",
    "iso": "2027-04-23T12:00:00+01:00",
    "comp": "UEFA Women's Nations League Group Stage",
@@ -400,6 +456,48 @@
     "ITVX"
    ],
    "note": "Kick-off time and channel to be confirmed",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-05-02T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "Miami Grand Prix",
+   "a": "",
+   "cc": "us",
+   "sp": false,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-05-23T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "Canadian Grand Prix",
+   "a": "",
+   "cc": "ca",
+   "sp": true,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-06-06T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "Monaco Grand Prix",
+   "a": "",
+   "cc": "mc",
+   "sp": true,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
    "tbc": true
   },
   {
@@ -429,6 +527,20 @@
    "tbc": true
   },
   {
+   "t": "f1",
+   "iso": "2027-06-20T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "Portuguese Grand Prix",
+   "a": "",
+   "cc": "pt",
+   "sp": false,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
    "t": "li",
    "iso": "2027-06-25T20:00:00+01:00",
    "comp": "FIFA Women's World Cup 2027 Group B",
@@ -449,6 +561,20 @@
    "tbc": false
   },
   {
+   "t": "f1",
+   "iso": "2027-07-04T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "British Grand Prix",
+   "a": "",
+   "cc": "gb",
+   "sp": true,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
    "t": "li",
    "iso": "2027-07-05T20:00:00+01:00",
    "comp": "FIFA Women's World Cup 2027 Group B",
@@ -457,6 +583,202 @@
    "ch": [],
    "note": "Channel to be confirmed",
    "tbc": false
+  },
+  {
+   "t": "f1",
+   "iso": "2027-07-11T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "Austrian Grand Prix",
+   "a": "",
+   "cc": "at",
+   "sp": false,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-07-25T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "Belgian Grand Prix",
+   "a": "",
+   "cc": "be",
+   "sp": false,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-08-01T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "Hungarian Grand Prix",
+   "a": "",
+   "cc": "hu",
+   "sp": false,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-09-05T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "Italian Grand Prix",
+   "a": "",
+   "cc": "it",
+   "sp": true,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-09-12T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "Spanish Grand Prix",
+   "a": "",
+   "cc": "es",
+   "sp": false,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-09-26T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "Azerbaijan Grand Prix",
+   "a": "",
+   "cc": "az",
+   "sp": false,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-10-03T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "Turkish Grand Prix",
+   "a": "",
+   "cc": "tr",
+   "sp": false,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-10-10T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "Singapore Grand Prix",
+   "a": "",
+   "cc": "sg",
+   "sp": false,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-10-24T12:00:00+01:00",
+   "comp": "Formula 1, Race",
+   "h": "United States Grand Prix",
+   "a": "",
+   "cc": "us",
+   "sp": false,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-10-31T12:00:00+00:00",
+   "comp": "Formula 1, Race",
+   "h": "Mexico City Grand Prix",
+   "a": "",
+   "cc": "mx",
+   "sp": false,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-11-07T12:00:00+00:00",
+   "comp": "Formula 1, Race",
+   "h": "São Paulo Grand Prix",
+   "a": "",
+   "cc": "br",
+   "sp": true,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-11-20T12:00:00+00:00",
+   "comp": "Formula 1, Race",
+   "h": "Las Vegas Grand Prix",
+   "a": "",
+   "cc": "us",
+   "sp": false,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-12-05T12:00:00+00:00",
+   "comp": "Formula 1, Race",
+   "h": "Qatar Grand Prix",
+   "a": "",
+   "cc": "qa",
+   "sp": true,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
+  },
+  {
+   "t": "f1",
+   "iso": "2027-12-12T12:00:00+00:00",
+   "comp": "Formula 1, Race",
+   "h": "Abu Dhabi Grand Prix",
+   "a": "",
+   "cc": "ae",
+   "sp": true,
+   "ch": [
+    "Sky Sports F1"
+   ],
+   "note": "",
+   "tbc": true
   }
  ]
 }
