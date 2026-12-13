@@ -91,7 +91,7 @@ const sum=(a,f)=>a.reduce((x,y)=>x+f(y),0),esc=s=>String(s).replace(/[&<>"]/g,c=
 const K={Run:'run',TrailRun:'run',VirtualRun:'run',Hike:'hike',Walk:'hike',Ride:'ride',EBikeRide:'ride',VirtualRide:'ride',GravelRide:'ride',MountainBikeRide:'ride'};
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const st={range:store.get('cadence-range',365),sports:Object.assign({run:1,hike:1,ride:1,o:1},store.get('cadence-sports',{})),off:new Set(store.get('cadence-off',[])),mi:store.get('cadence-mi',false)};
-let goalKm=store.get('cadence-goal-set',1200),mGoalKm=store.get('cadence-mgoal',100),TS=0;
+let goalKm=store.get('cadence-goal-set',1200),mGoalKm=store.get('cadence-mgoal',100),TS=0,RAW=[],FULL=0,busy=false;
 const save=()=>{store.set('cadence-off',[...st.off]);store.set('cadence-range',st.range);store.set('cadence-sports',st.sports);store.set('cadence-mi',st.mi)};
 let U={};const units=()=>{U=st.mi?{k:.621371,l:'mi',p:1.609344,pl:'/mi',e:3.28084,el:'ft'}:{k:1,l:'km',p:1,pl:'/km',e:1,el:'m'}};units();const D=km=>km*U.k,SM=()=>matchMedia('(max-width:599px)').matches;
 const nice=v=>{const p=10**Math.floor(Math.log10(v||1)),m=v/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p};
@@ -185,7 +185,7 @@ $('out').onclick=e=>{e.preventDefault();leave('/api/logout')};
 $('disc').onclick=e=>{e.preventDefault();leave('/api/disconnect','Disconnect Cadence from Strava and delete the data stored for you?')};
 const show=v=>['loading','login','app'].forEach(i=>$(i).hidden=i!==v);
 const msg=t=>{show('login');$('login').querySelector('p').textContent=t};
-function ingest(raw){const now=new Date();T0=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+function ingest(raw){RAW=raw;const now=new Date();T0=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
  A=raw.map(a=>({...a,key:a.d,mt:a.t,ty:K[a.s]||'o',t:Date.UTC(+a.d.slice(0,4),+a.d.slice(5,7)-1,+a.d.slice(8,10))})).sort((a,b)=>a.t-b.t||(a.d<b.d?-1:1));
  if(!A.length){msg('No activities found on your Strava account yet.');return false}show('app');render();return true}
 const ERRS={denied:'Strava access wasn’t approved, so Cadence can’t show your data. Tap Connect with Strava to try again.',state:'That sign-in link expired. Please try again.',failed:'Signing in with Strava didn’t work. Please try again in a moment.'};
@@ -208,21 +208,35 @@ async function findBests(){
  if(!r||!r.ok){$('bestsNote').textContent=r&&r.status===429?'Strava is busy. Try again in a few minutes.':'Couldn’t load best efforts. Try again shortly.';return}
  const out={},names=new Set(),res=await r.json();res.forEach(v=>(v.be||[]).forEach(e=>{names.add(e.n);const k=nk(e.n);if(!out[k]||e.t<out[k].t)out[k]={t:e.t,id:v.id,d:v.date}}));
  store.set('cadence-bests',{t:Date.now(),n:ids.length,r:out,names:[...names],bad:res.filter(v=>v.err).length});bestsDraw()}
-async function pull(fresh,shown){
- const r=await get('/api/activities'+(fresh?'?fresh=1':'')).catch(()=>null);
- if(r&&r.status===401){try{['cadence-cache','cadence-gear','cadence-bests'].forEach(k=>localStorage.removeItem(k))}catch(e){}show('login');return false}
- if(!r||!r.ok){if(!shown)msg(r?'Strava is busy right now. Please try again in a few minutes.':'Couldn’t reach the Cadence server. Check your connection and try again.');return false}
+const merge=(o,n)=>{const m=new Map();o.forEach(x=>m.set(x.id,x));n.forEach(x=>m.set(x.id,x));return[...m.values()]};
+// mode: 'full' (everything), 'fresh' (everything, skipping the server's 30 minute copy) or 'inc' (only activities newer than the ones we hold)
+async function pull(mode,shown){
+ let url='/api/activities';
+ if(mode==='fresh')url+='?fresh=1';
+ if(mode==='inc'){const newest=A.reduce((m,a)=>a.d>m?a.d:m,'');url+='?since='+Math.floor(Date.parse(newest+'Z')/1000-86400)}
+ const r=await get(url).catch(()=>null);
+ if(r&&r.status===401){try{['cadence-cache','cadence-gear','cadence-bests'].forEach(k=>localStorage.removeItem(k))}catch(e){}show('login');return null}
+ if(!r||!r.ok){if(!shown)msg(r?'Strava is busy right now. Please try again in a few minutes.':'Couldn’t reach the Cadence server. Check your connection and try again.');return null}
  if(!shown)$('lmsg').textContent='Drawing your charts…';
- const j=await r.json(),raw=Array.isArray(j)?j:j.a;TS=j.t||Date.now();
- store.set('cadence-cache',{t:TS,a:raw.map(({pl,...x})=>x)});return ingest(raw)}
-async function refresh(){const b=$('refresh');b.disabled=true;b.textContent='Refreshing…';const ok=await pull(true,true);b.disabled=false;b.textContent='Refresh';if(ok)loadGear();else if(!$('app').hidden)$('upd').textContent='Couldn’t refresh. Try again shortly.'}
+ const j=await r.json();let raw,n;
+ if(mode==='inc'){if(j.t)TS=j.t;n=(j.a||[]).length;raw=n?merge(RAW,j.a):RAW}
+ else{raw=Array.isArray(j)?j:j.a;TS=j.t||Date.now();FULL=Date.now();n=raw.length}
+ store.set('cadence-cache',{t:TS,full:FULL,a:raw.map(({pl,...x})=>x)});
+ if(mode!=='inc'||n)ingest(raw);return n}
+const needFull=()=>Date.now()-FULL>864e5||!RAW.length||!RAW.every(x=>x.id);
+// quiet background check: when you come back to the page, and every 10 minutes while it is open
+async function auto(){if(busy||document.hidden||$('app').hidden||!TS||Date.now()-TS<5*6e4)return;busy=true;
+ const full=needFull();$('upd').textContent='Checking for new activities…';
+ const n=await pull(full?'full':'inc',true);busy=false;showUpd();if(n!==null&&(full||n>0))loadGear()}
+async function refresh(){if(busy)return;busy=true;const b=$('refresh');b.disabled=true;b.textContent='Refreshing…';const n=await pull('fresh',true);busy=false;b.disabled=false;b.textContent='Refresh';if(n!==null)loadGear();else if(!$('app').hidden)$('upd').textContent='Couldn’t refresh. Try again shortly.'}
 async function main(){
  $('signin').href=API+'/auth/login';
  if(ERR&&!SID){msg(ERRS[ERR]||ERRS.failed);return}
- const c=SID?store.get('cadence-cache',null):null,cached=c&&(Array.isArray(c)?c:c.a);TS=(c&&c.t)||0;let shown=false,timers=[];
+ const c=SID?store.get('cadence-cache',null):null,cached=c&&(Array.isArray(c)?c:c.a);TS=(c&&c.t)||0;FULL=(c&&c.full)||0;let shown=false,timers=[];
  if(cached&&cached.length){shown=ingest(cached);const gc=store.get('cadence-gear',null);if(shown&&gc)drawGear(gc);if(shown)$('range').textContent+=' · updating…'}
  else timers=[setTimeout(()=>{$('lmsg').textContent='Loading your activities. The first load can take a few seconds…'},2500),setTimeout(()=>{$('lmsg').textContent='Still working. Strava can be slow to respond…'},9000)];
- const ok=await pull(false,shown);timers.forEach(clearTimeout);if(ok)loadGear()}
+ const full=!shown||needFull();busy=true;const n=await pull(full?'full':'inc',shown);busy=false;timers.forEach(clearTimeout);showUpd();if(n!==null&&(full||n>0))loadGear()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)auto()});addEventListener('pageshow',()=>auto());addEventListener('focus',()=>auto());setInterval(auto,10*6e4);
 try{const mq=matchMedia('(max-width:599px)');mq.addEventListener&&mq.addEventListener('change',()=>{if(A.length)render()})}catch(e){}
 main();
 </script></body></html>
