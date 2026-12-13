@@ -1,0 +1,148 @@
+{
+ "2027": [
+  {
+   "gp": "Bahrain Grand Prix",
+   "date": "2027-03-14",
+   "cc": "bh",
+   "sprint": true
+  },
+  {
+   "gp": "Saudi Arabian Grand Prix",
+   "date": "2027-03-21",
+   "cc": "sa",
+   "sprint": false
+  },
+  {
+   "gp": "Australian Grand Prix",
+   "date": "2027-04-04",
+   "cc": "au",
+   "sprint": true
+  },
+  {
+   "gp": "Japanese Grand Prix",
+   "date": "2027-04-11",
+   "cc": "jp",
+   "sprint": true
+  },
+  {
+   "gp": "Chinese Grand Prix",
+   "date": "2027-04-18",
+   "cc": "cn",
+   "sprint": false
+  },
+  {
+   "gp": "Miami Grand Prix",
+   "date": "2027-05-02",
+   "cc": "us",
+   "sprint": false
+  },
+  {
+   "gp": "Canadian Grand Prix",
+   "date": "2027-05-23",
+   "cc": "ca",
+   "sprint": true
+  },
+  {
+   "gp": "Monaco Grand Prix",
+   "date": "2027-06-06",
+   "cc": "mc",
+   "sprint": true
+  },
+  {
+   "gp": "Portuguese Grand Prix",
+   "date": "2027-06-20",
+   "cc": "pt",
+   "sprint": false
+  },
+  {
+   "gp": "British Grand Prix",
+   "date": "2027-07-04",
+   "cc": "gb",
+   "sprint": true
+  },
+  {
+   "gp": "Austrian Grand Prix",
+   "date": "2027-07-11",
+   "cc": "at",
+   "sprint": false
+  },
+  {
+   "gp": "Belgian Grand Prix",
+   "date": "2027-07-25",
+   "cc": "be",
+   "sprint": false
+  },
+  {
+   "gp": "Hungarian Grand Prix",
+   "date": "2027-08-01",
+   "cc": "hu",
+   "sprint": false
+  },
+  {
+   "gp": "Italian Grand Prix",
+   "date": "2027-09-05",
+   "cc": "it",
+   "sprint": true
+  },
+  {
+   "gp": "Spanish Grand Prix",
+   "date": "2027-09-12",
+   "cc": "es",
+   "sprint": false
+  },
+  {
+   "gp": "Azerbaijan Grand Prix",
+   "date": "2027-09-26",
+   "cc": "az",
+   "sprint": false
+  },
+  {
+   "gp": "Turkish Grand Prix",
+   "date": "2027-10-03",
+   "cc": "tr",
+   "sprint": false
+  },
+  {
+   "gp": "Singapore Grand Prix",
+   "date": "2027-10-10",
+   "cc": "sg",
+   "sprint": false
+  },
+  {
+   "gp": "United States Grand Prix",
+   "date": "2027-10-24",
+   "cc": "us",
+   "sprint": false
+  },
+  {
+   "gp": "Mexico City Grand Prix",
+   "date": "2027-10-31",
+   "cc": "mx",
+   "sprint": false
+  },
+  {
+   "gp": "São Paulo Grand Prix",
+   "date": "2027-11-07",
+   "cc": "br",
+   "sprint": true
+  },
+  {
+   "gp": "Las Vegas Grand Prix",
+   "date": "2027-11-20",
+   "cc": "us",
+   "sprint": false
+  },
+  {
+   "gp": "Qatar Grand Prix",
+   "date": "2027-12-05",
+   "cc": "qa",
+   "sprint": true
+  },
+  {
+   "gp": "Abu Dhabi Grand Prix",
+   "date": "2027-12-12",
+   "cc": "ae",
+   "sprint": true
+  }
+ ]
+}

@@ -196,6 +196,19 @@ F1_FLAGS = {"australia": "au", "china": "cn", "japan": "jp", "bahrain": "bh", "s
             "italy": "it", "azerbaijan": "az", "singapore": "sg", "mexico": "mx", "brazil": "br", "qatar": "qa",
             "uae": "ae", "united arab emirates": "ae", "portugal": "pt", "france": "fr", "turkey": "tr"}
 F1_DAYS = 60          # only list sessions up to this many days ahead, so a whole season does not flood the page
+                      # (the next race weekend is always listed, even when it is further away than this)
+
+# Placeholder race days, used only while the API has no races for that season. They live in f1-fallback.json
+# ({"2027": [{"gp": "...", "date": "YYYY-MM-DD", "cc": "flag code", "sprint": true/false}, ...]}) so they can be edited without touching this script.
+def f1_fallback(year):
+    """Race-day placeholders ("time TBC") for a season the API has no races for yet."""
+    try:
+        rows = json.load(open("f1-fallback.json", encoding="utf-8")).get(str(year), [])
+    except Exception:
+        rows = []
+    return [{"t": "f1", "iso": dt.datetime.fromisoformat(r["date"] + "T12:00:00").replace(tzinfo=LON).isoformat(),
+             "comp": "Formula 1, Race", "h": r["gp"], "a": "", "cc": r.get("cc", ""), "sp": bool(r.get("sprint")),
+             "ch": list(F1_CHANNELS), "note": "Session times to follow", "tbc": True} for r in rows]
 
 def f1_iso(date, time_):
     """API date + UTC time -> London-time ISO string, or None when no time is published yet."""
@@ -252,18 +265,29 @@ def fetch_f1():
     """-> (fixtures, source, ok). ok is True when this year's calendar was read, even if no sessions are left."""
     year = dt.datetime.now(LON).year
     try:
-        out = f1_year(year)
+        out = f1_year(year) or f1_fallback(year)      # this year's calendar (placeholders if the API has none yet)
     except Exception as e:
         F1_REASON[0] = f"{year} calendar: {e}"
         print(f"f1: {year} calendar failed ({e})", file=sys.stderr)
         return [], None, False
     try:
-        out += f1_year(year + 1)                      # next season, once its calendar has times
+        nxt = f1_year(year + 1)                       # next season, once its calendar has times
     except Exception as e:
+        nxt = []
         print(f"f1: {year + 1} calendar not available yet ({e})", file=sys.stderr)
+    if not nxt:
+        nxt = f1_fallback(year + 1)                   # placeholders until the API has the season
+        if nxt:
+            print(f"f1: using {len(nxt)} placeholder race days for {year + 1} (the API has no races for it yet)")
+    out += nxt
     now = dt.datetime.now(LON)
     start, end = now - dt.timedelta(hours=3), now + dt.timedelta(days=F1_DAYS)
-    out = [f for f in out if start < dt.datetime.fromisoformat(f["iso"]) <= end]   # recent and upcoming only
+    out = sorted((f for f in out if dt.datetime.fromisoformat(f["iso"]) > start), key=lambda f: f["iso"])
+    if out:                                           # always include the next race weekend, however far off
+        end = max(end, dt.datetime.fromisoformat(out[0]["iso"]) + dt.timedelta(days=4))
+    # Recent and upcoming only. Placeholder race days (tbc) are one card per race, so the whole season is kept;
+    # real sessions (about four per race) are limited to the window.
+    out = [f for f in out if f["tbc"] or dt.datetime.fromisoformat(f["iso"]) <= end]
     print(f"f1: {len(out)} sessions in the next {F1_DAYS} days from the Jolpica calendar")
     return out, "api.jolpi.ca", True
 
