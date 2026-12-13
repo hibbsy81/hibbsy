@@ -117,6 +117,9 @@ h1{font-family:"Bricolage Grotesque","Inter",-apple-system,BlinkMacSystemFont,"S
 /* Computer (interim layout, 4 columns): All across the top, then F1, Man City, Lionesses, England Men, then the four WSL teams. */
 @media (min-width:700px){.chips{grid-template-columns:repeat(4,1fr);grid-template-rows:none;grid-auto-flow:row;gap:10px;margin:0 auto 6px}.chip[data-k]{grid-column:auto;grid-row:auto}.chip.all{grid-column:1/-1}.chip.ind{display:flex}.chip.g{display:none}}
 @media (max-width:359px){.chip{font-size:13px;gap:6px;padding-right:8px}.chip .crest{--s:20px!important}}
+.more{display:block;margin:8px auto 0;padding:10px 20px;border:1px solid var(--bd);border-radius:999px;background:var(--card);color:var(--tx);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+@media (hover:hover){.more:hover{background:var(--card2);border-color:var(--menu-accent)}}
+.more:focus-visible{outline:2px solid var(--menu-accent);outline-offset:2px}
 .logos{margin:16px 0 0;padding:12px 14px;border:1px dashed var(--bd);border-radius:12px;font-size:13px;color:var(--mu)}
 .logos b{color:var(--tx)}
 .logos ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 12px}
@@ -152,6 +155,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const EMBED={"updated": "12 Dec 2026, 22:20", "fixtures": [{"t": "mw", "iso": "2026-12-13T12:00:00+00:00", "comp": "Women's Super League", "h": "Crystal Palace", "a": "Man City", "ch": ["Sky Sports Main Event", "Sky Sports Football", "Sky One"], "note": "", "tbc": false}, {"t": "mu", "iso": "2026-12-13T12:00:00+00:00", "comp": "Women's Super League", "h": "Man Utd", "a": "Brighton & Hove Albion", "ch": ["Sky Sports Mix", "WSL YouTube"], "note": "", "tbc": false}, {"t": "mc", "iso": "2026-12-15T20:00:00+00:00", "comp": "Carabao Cup\u00a0Quarter-Final", "h": "Man City", "a": "Bradford City", "ch": ["Sky Sports Main Event", "Sky Sports Football"], "note": "", "tbc": false}, {"t": "mu", "iso": "2026-12-16T19:00:00+00:00", "comp": "Women's Players Cup\u00a0Group Stage", "h": "Newcastle United", "a": "Man Utd", "ch": [], "note": "Channel to be confirmed", "tbc": false}, {"t": "mw", "iso": "2026-12-16T20:00:00+00:00", "comp": "Women's Champions League\u00a0League Phase", "h": "Man City", "a": "Austria Wien", "ch": ["Disney+"], "note": "", "tbc": false}, {"t": "aw", "iso": "2026-12-16T20:00:00+00:00", "comp": "Women's Champions League\u00a0League Phase", "h": "Inter Milan", "a": "Arsenal", "ch": ["Disney+"], "note": "", "tbc": false}, {"t": "cw", "iso": "2026-12-16T20:00:00+00:00", "comp": "Women's Champions League\u00a0League Phase", "h": "OH Leuven", "a": "Chelsea", "ch": ["Disney+"], "note": "", "tbc": false}, {"t": "cw", "iso": "2026-12-19T12:45:00+00:00", "comp": "Women's Super League", "h": "Brighton & Hove Albion", "a": "Chelsea", "ch": ["Sky Sports"], "note": "Channel to be confirmed", "tbc": false}, {"t": "mw", "iso": "2026-12-20T12:00:00+00:00", "comp": "Women's Super League", "h": "Man City", "a": "Everton", "ch": ["Sky Sports Premier League", "Sky Sports Mix"], "note": "", "tbc": false}, {"t": "aw", "iso": "2026-12-20T12:00:00+00:00", "comp": "Women's Super League", "h": "Charlton Athletic", "a": "Arsenal", "ch": ["Sky Sports+"], "note": "", "tbc": false}, {"t": "mu", "iso": "2026-12-20T14:30:00+00:00", "comp": "Women's Super League", "h": "Man Utd", "a": "Tottenham Hotspur", "ch": ["BBC iPlayer", "Sky Sports Mix", "WSL YouTube"], "note": "", "tbc": false}, {"t": "mc", "iso": "2026-12-26T20:00:00+00:00", "comp": "Premier League", "h": "Newcastle United", "a": "Man City", "ch": ["Sky Sports Main Event", "Sky Sports Premier League"], "note": "", "tbc": false}, {"t": "mc", "iso": "2026-12-29T20:15:00+00:00", "comp": "Premier League", "h": "Everton", "a": "Man City", "ch": ["Sky Sports Premier League"], "note": "", "tbc": false}], "updated_iso": "2026-12-12T22:20:07.753441+00:00"};
 
 let F=[],shown=[],heroF=null,sel=new Set(),ready=false,lastSig="";
+const STEP=2;let months=STEP;   // the list shows this many months ahead until "Show two more months" is tapped
 try{
   const fromHash=location.hash.slice(1).split(",").filter(k=>T[k]);
   const saved=JSON.parse(localStorage.getItem("fx-teams")||"[]").filter(k=>T[k]);
@@ -381,9 +385,11 @@ function render(){
   const now=new Date();
   const all=mergeDupes(F.filter(f=>f.d>now-3*36e5&&(sel.size===0||sel.has(f.t))).sort((a,b)=>a.d-b.d),now);
   heroF=all.find(f=>status(f,now)!=="ft")||null;
-  shown=all.filter(f=>f!==heroF);
+  const rest=all.filter(f=>f!==heroF),end=new Date(now);end.setMonth(end.getMonth()+months);
+  shown=rest.filter(f=>f.d<=end);
+  const more=rest.length>shown.length;
   // Rebuild the list only when something visible changes; otherwise just refresh the countdowns.
-  const sig="u|"+(heroF?heroF.teams.join()+heroF.iso+(heroF.ses?heroF.ses.length:"")+label(heroF,now)+status(heroF,now):"")+"|"+shown.map(f=>f.teams.join()+f.iso+(f.ses?f.ses.length:"")+label(f,now)+status(f,now)).join(";")+"|"+sel.size;
+  const sig="u|"+(heroF?heroF.teams.join()+heroF.iso+(heroF.ses?heroF.ses.length:"")+label(heroF,now)+status(heroF,now):"")+"|"+shown.map(f=>f.teams.join()+f.iso+(f.ses?f.ses.length:"")+label(f,now)+status(f,now)).join(";")+"|"+sel.size+"|"+more;
   if(sig===lastSig){
     listEl.querySelectorAll(".rel").forEach(el=>{el.innerHTML=relText(shown[+el.dataset.i],now);});
     return;
@@ -397,8 +403,14 @@ function render(){
     const note=f.ch.length&&f.note&&!/confirm/i.test(f.note)?'<div class="meta">'+esc(f.note)+'</div>':"";
     return head+'<article class="card'+(gender(f)?' g'+gender(f):'')+'" style="'+cvars(f)+'"><div class="top">'+matchCrests(f,40)+'<div class="who"><div class="tag">'+names(f)+'</div><div class="comp">'+esc(f.comp)+'</div></div><time class="when" datetime="'+esc(f.iso)+'"><b>'+label(f,now)+'</b><span>'+(f.tbc?tbcLabel(f):clock(f))+'</span></time></div>'+
       '<div class="vs">'+versus(f)+'</div>'+sesHtml(f)+'<div class="meta rel" data-i="'+i+'">'+relText(f,now)+'</div>'+note+chanRow(f,i,now)+'</article>';
-  }).join(""));
+  }).join("")+(more?'<button class="more" type="button" data-more>Show two more months</button>':""));
 }
+// Each tap adds two months, or more if there is a gap with nothing in it, so a tap always shows something new.
+listEl.addEventListener("click",e=>{
+  if(!e.target.closest("[data-more]"))return;
+  const n=shown.length;
+  do{months+=STEP;render();}while(shown.length===n&&months<36&&listEl.querySelector("[data-more]"));
+});
 function pressed(){document.querySelectorAll("#chips [data-k]").forEach(b=>{const k=b.dataset.k;
   if(k==="all"){b.setAttribute("aria-pressed",sel.size===0);return;}
   const ks=keysOf(k),n=ks.filter(x=>sel.has(x)).length;
@@ -413,7 +425,7 @@ function pressed(){document.querySelectorAll("#chips [data-k]").forEach(b=>{cons
     const k=b.dataset.k;
     if(k==="all")sel.clear();
     else{const ks=keysOf(k);if(ks.every(x=>sel.has(x)))ks.forEach(x=>sel.delete(x));else ks.forEach(x=>sel.add(x));}
-    persist();pressed();render();
+    months=STEP;persist();pressed();render();
   };
   pressed();
 })();
