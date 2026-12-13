@@ -46,6 +46,13 @@ class RealPages(unittest.TestCase):
         lens = next(f for f in got if f["h"] == "RC Lens")
         self.assertEqual((lens["ch"], lens["note"]), (["HBO Max", "TNT Sports"], "Channel to be confirmed"))
 
+class Mutv(unittest.TestCase):
+    def test_mutv_is_read(self):
+        text = "\n".join(["Wednesday 16th December 2026", "19:00", "Newcastle United Women v Manchester United Women",
+                          "Women's Players Cup Group Stage", "MUTV"])
+        got = update.parse(text, "mu")
+        self.assertEqual((got[0]["ch"], got[0]["note"]), (["MUTV"], ""))
+
 class WholeRun(unittest.TestCase):
     """update.main() in a temporary folder. Six fixtures are already saved for Man City."""
     def setUp(self):

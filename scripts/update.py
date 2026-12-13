@@ -28,7 +28,7 @@ MATCH = re.compile(r"^(.+?)\s+v\s+(.+)$")
 TOKEN = re.compile(
     r"Sky Sports (?:Main Event|Premier League|Football|Mix|Ultra HDR|Cricket|Golf|TBC)|Sky Sports\+|Sky Mix|Sky One"
     r"|BBC (?:One|Two|Three|Four|iPlayer|Sport Website|Sport Web|TBC|Scotland|Alba)|ITV(?: TBC|[1-4X])?|STV(?: Player)?"
-    r"|S4C(?: Online)?|TNT Sports (?:\d|Ultimate|TBC)|HBO Max|Disney\+|Amazon Prime (?:Video|PPV)|DAZN|WSL2? YouTube|Premier Sports (?:\d|TBC)")
+    r"|S4C(?: Online)?|TNT Sports (?:\d|Ultimate|TBC)|HBO Max|MUTV|Disney\+|Amazon Prime (?:Video|PPV)|DAZN|WSL2? YouTube|Premier Sports (?:\d|TBC)")
 DROP = {"Sky Mix", "Sky Sports Ultra HDR", "BBC Sport Website", "BBC Sport Web", "STV", "STV Player", "S4C Online", "BBC Scotland", "BBC Alba"}
 UNWANTED = re.compile(r"Women|\bU\d\d\b|Lionesses")
 TEAM = {

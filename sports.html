@@ -148,7 +148,7 @@ h1{font-family:"Bricolage Grotesque","Inter",-apple-system,BlinkMacSystemFont,"S
 ["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));
 const T={f1:{n:"F1",m:"F1",c:"#E10600"},aw:{n:"Arsenal WSL",m:"AW",c:"#EF0107"},mc:{n:"Man City",m:"MC",c:"#6CABDD"},mu:{n:"Man Utd WSL",m:"MU",c:"#DA291C"},cw:{n:"Chelsea WSL",m:"CW",c:"#1B5FD1"},mw:{n:"Man City WSL",m:"MW",c:"#7DB9E8"},li:{n:"Lionesses",m:"L",c:"#8A3FB0"},en:{n:"England Men",m:"EN",c:"#2B4DB8"}};
 // Channel brand colours: [background, text]
-const BR={bbc:["#bb1919","#fff"],itv:["#101820","#fff"],sky:["#0072c9","#fff"],tnt:["#d6001c","#fff"],hbo:["#5822b4","#fff"],disney:["#113ccf","#fff"],prime:["#0f171e","#fff"],youtube:["#ff0000","#fff"],dazn:["#f8f8f5","#111"]};
+const BR={bbc:["#bb1919","#fff"],itv:["#101820","#fff"],sky:["#0072c9","#fff"],tnt:["#d6001c","#fff"],hbo:["#5822b4","#fff"],disney:["#113ccf","#fff"],prime:["#0f171e","#fff"],youtube:["#ff0000","#fff"],dazn:["#f8f8f5","#111"],mutv:["#c70101","#fff"]};
 const brand=c=>/^BBC/i.test(c)?"bbc":/^ITV/i.test(c)?"itv":/^Sky/i.test(c)?"sky":/^TNT/i.test(c)?"tnt":/^HBO/i.test(c)?"hbo":/^Disney/i.test(c)?"disney":/YouTube/i.test(c)?"youtube":/Prime/i.test(c)?"prime":/^DAZN/i.test(c)?"dazn":c.toLowerCase().replace(/[^a-z0-9]+/g,"-");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // Built-in snapshot, used only if fixtures.json can't be loaded.
