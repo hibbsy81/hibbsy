@@ -1,44 +1,44 @@
 {
- "updated": "12 Dec 2026, 22:20",
- "updated_iso": "2026-12-12T22:20:07.753441+00:00",
+ "updated": "13 Dec 2026, 08:03",
+ "updated_iso": "2026-12-13T08:03:32.449341+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
+   "last_ok_iso": "2026-12-13T08:03:32.449341+00:00",
    "from": "man-city-on-tv.html",
    "count": 10
   },
   "mw": {
-   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
+   "last_ok_iso": "2026-12-13T08:03:32.449341+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 3
   },
   "aw": {
-   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
+   "last_ok_iso": "2026-12-13T08:03:32.449341+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 2
   },
   "mu": {
-   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
+   "last_ok_iso": "2026-12-13T08:03:32.449341+00:00",
    "from": "man-utd-women-on-tv.html",
    "count": 3
   },
   "cw": {
-   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
+   "last_ok_iso": "2026-12-13T08:03:32.449341+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 2
   },
   "li": {
-   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
+   "last_ok_iso": "2026-12-13T08:03:32.449341+00:00",
    "from": "england-women-on-tv.html",
    "count": 9
   },
   "en": {
-   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
+   "last_ok_iso": "2026-12-13T08:03:32.449341+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-12T22:20:07.753441+00:00",
+   "last_ok_iso": "2026-12-13T08:03:32.449341+00:00",
    "from": "api.jolpi.ca",
    "count": 24
   }
@@ -173,12 +173,8 @@
    "comp": "Women's Super League",
    "h": "Man Utd",
    "a": "Tottenham Hotspur",
-   "ch": [
-    "BBC iPlayer",
-    "Sky Sports Mix",
-    "WSL YouTube"
-   ],
-   "note": "",
+   "ch": [],
+   "note": "Channel to be confirmed",
    "tbc": false
   },
   {
