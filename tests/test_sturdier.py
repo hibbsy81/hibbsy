@@ -53,6 +53,17 @@ class Mutv(unittest.TestCase):
         got = update.parse(text, "mu")
         self.assertEqual((got[0]["ch"], got[0]["note"]), (["MUTV"], ""))
 
+class Placeholders(unittest.TestCase):
+    def test_real_listing_replaces_placeholder(self):
+        rows = [{"t": t, "date": "2027-01-10", "time": "14:00", "h": "Man City", "a": "Chelsea"} for t in ("mw", "cw")]
+        now = dt.datetime(2026, 12, 14, tzinfo=update.LON)
+        with mock.patch.object(update.json, "load", lambda f: rows), mock.patch("builtins.open", mock.mock_open()):
+            before = update.wsl_fallback([], now)
+            listed = dict(before[0], iso="2027-01-09T12:30:00+00:00", ch=["BBC One"], ph=False)
+            after = update.wsl_fallback([listed], now)
+        self.assertEqual([f["t"] for f in before], ["mw", "cw"])
+        self.assertEqual([(f["t"], f["iso"], f["ch"]) for f in after], [("cw", listed["iso"], ["BBC One"])])
+
 class WholeRun(unittest.TestCase):
     """update.main() in a temporary folder. Six fixtures are already saved for Man City."""
     def setUp(self):

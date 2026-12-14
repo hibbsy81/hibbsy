@@ -210,6 +210,34 @@ def f1_fallback(year):
              "comp": "Formula 1, Race", "h": r["gp"], "a": "", "cc": r.get("cc", ""), "sp": bool(r.get("sprint")),
              "ch": list(F1_CHANNELS), "note": "Session times to follow", "tbc": True} for r in rows]
 
+# Announced WSL games the listings site has not picked up yet. They live in wsl-fallback.json
+# ([{"t": team key, "date": "YYYY-MM-DD", "time": "HH:MM" or null, "h": home, "a": away}, ...]).
+def wsl_fallback(real, now):
+    """Placeholder cards ("Channel TBC"), each dropped as soon as the real listing for that match appears."""
+    try:
+        rows = json.load(open("wsl-fallback.json", encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+    except Exception as e:
+        print(f"::warning::fixtures: wsl-fallback.json could not be read ({e})")
+        return []
+    out = []
+    for r in rows:
+        tbc = not r.get("time")
+        when = dt.datetime.fromisoformat(f"{r['date']}T{r.get('time') or '12:00'}").replace(tzinfo=LON)
+        near = lambda f, days: abs(dt.datetime.fromisoformat(f["iso"]) - when) <= dt.timedelta(days=days)
+        same = [f for f in real if (f["h"], f["a"]) == (r["h"], r["a"]) and near(f, 14)]
+        if when <= now - dt.timedelta(hours=3) or any(f["t"] == r["t"] for f in same) \
+                or any(f["t"] == r["t"] and near(f, 1) for f in real):
+            continue
+        if same:                          # listed for the other team already: use that, so the two share one card
+            out.append(dict(same[0], t=r["t"]))
+            continue
+        out.append({"t": r["t"], "iso": when.isoformat(), "comp": "Women's Super League", "h": r["h"], "a": r["a"], "ch": [],
+                    "note": "Kick-off time and channel to be confirmed" if tbc else "Channel to be confirmed",
+                    "tbc": tbc, "ph": True})
+    return out
+
 def f1_iso(date, time_):
     """API date + UTC time -> London-time ISO string, or None when no time is published yet."""
     if not date or not time_:
@@ -333,7 +361,7 @@ def main():
         else:
             got, src, ok = fetch_team(key)
         got = [g for g in got if recent(g)]
-        kept = [f for f in old if f["t"] == key and recent(f)]
+        kept = [f for f in old if f["t"] == key and recent(f) and not f.get("ph")]   # placeholders are re-made each run
         upcoming_before = len([f for f in kept if dt.datetime.fromisoformat(f["iso"]) > now])
         if key != "f1" and got and upcoming_before >= 4 and len(got) < upcoming_before / 2:
             print(f"::warning::fixtures: {key} returned only {len(got)} fixtures (had {upcoming_before}); keeping the previous ones in case the page layout changed")
@@ -360,6 +388,7 @@ def main():
             print(f"::warning::fixtures: nothing usable for {key}; keeping its previous fixtures")
             new += kept
             health[key] = {"last_ok_iso": old_health.get(key, {}).get("last_ok_iso"), "from": None, "count": len(kept)}
+    new += wsl_fallback(new, now)
     new.sort(key=lambda f: f["iso"])
     updated, updated_iso = now.strftime("%-d %b %Y, %H:%M"), now.isoformat()
     json.dump({"updated": updated, "updated_iso": updated_iso, "health": health, "fixtures": new},
