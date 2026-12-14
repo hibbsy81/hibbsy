@@ -1,46 +1,51 @@
 {
- "updated": "14 Dec 2026, 07:07",
- "updated_iso": "2026-12-14T07:07:20.705163+00:00",
+ "updated": "14 Dec 2026, 15:50",
+ "updated_iso": "2026-12-14T15:50:03.720700+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
+   "last_ok_iso": "2026-12-14T15:50:03.720700+00:00",
    "from": "man-city-on-tv.html",
    "count": 10
   },
   "mw": {
-   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
+   "last_ok_iso": "2026-12-14T15:50:03.720700+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 2
   },
   "aw": {
-   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
+   "last_ok_iso": "2026-12-14T15:50:03.720700+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 2
   },
   "mu": {
-   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
+   "last_ok_iso": "2026-12-14T15:50:03.720700+00:00",
    "from": "man-utd-women-on-tv.html",
    "count": 2
   },
   "cw": {
-   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
+   "last_ok_iso": "2026-12-14T15:50:03.720700+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 2
   },
   "li": {
-   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
+   "last_ok_iso": "2026-12-14T15:50:03.720700+00:00",
    "from": "england-women-on-tv.html",
    "count": 9
   },
   "en": {
-   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
+   "last_ok_iso": "2026-12-14T15:50:03.720700+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
+   "last_ok_iso": "2026-12-14T15:50:03.720700+00:00",
    "from": "api.jolpi.ca",
    "count": 24
+  },
+  "calendars": {
+   "last_ok_iso": "2026-12-14T15:50:03.720700+00:00",
+   "from": "fixtur.es",
+   "count": 69
   }
  },
  "fixtures": [
@@ -116,6 +121,17 @@
    ],
    "note": "Channel to be confirmed",
    "tbc": false
+  },
+  {
+   "t": "mc",
+   "iso": "2026-12-19T15:00:00+00:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "Hull City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
   },
   {
    "t": "mw",
@@ -218,7 +234,7 @@
   {
    "t": "aw",
    "iso": "2027-01-10T12:30:00+00:00",
-   "comp": "Women's Super League",
+   "comp": "",
    "h": "Arsenal",
    "a": "Brighton & Hove Albion",
    "ch": [],
@@ -229,18 +245,7 @@
   {
    "t": "mw",
    "iso": "2027-01-10T14:00:00+00:00",
-   "comp": "Women's Super League",
-   "h": "Man City",
-   "a": "Chelsea",
-   "ch": [],
-   "note": "Channel to be confirmed",
-   "tbc": false,
-   "ph": true
-  },
-  {
-   "t": "cw",
-   "iso": "2027-01-10T14:00:00+00:00",
-   "comp": "Women's Super League",
+   "comp": "",
    "h": "Man City",
    "a": "Chelsea",
    "ch": [],
@@ -251,7 +256,7 @@
   {
    "t": "mu",
    "iso": "2027-01-10T14:00:00+00:00",
-   "comp": "Women's Super League",
+   "comp": "",
    "h": "Crystal Palace",
    "a": "Man Utd",
    "ch": [],
@@ -261,10 +266,21 @@
   },
   {
    "t": "cw",
-   "iso": "2027-01-20T19:00:00+00:00",
-   "comp": "Women's Super League",
-   "h": "Chelsea",
-   "a": "Charlton Athletic",
+   "iso": "2027-01-10T14:00:00+00:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "Chelsea",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mc",
+   "iso": "2027-01-16T15:00:00+00:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "Nottingham Forest",
    "ch": [],
    "note": "Channel to be confirmed",
    "tbc": false,
@@ -273,7 +289,7 @@
   {
    "t": "mu",
    "iso": "2027-01-20T19:00:00+00:00",
-   "comp": "Women's Super League",
+   "comp": "",
    "h": "West Ham United",
    "a": "Man Utd",
    "ch": [],
@@ -282,9 +298,20 @@
    "ph": true
   },
   {
+   "t": "cw",
+   "iso": "2027-01-20T19:00:00+00:00",
+   "comp": "",
+   "h": "Chelsea",
+   "a": "Charlton Athletic",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
    "t": "mw",
    "iso": "2027-01-20T19:30:00+00:00",
-   "comp": "Women's Super League",
+   "comp": "",
    "h": "Birmingham City",
    "a": "Man City",
    "ch": [],
@@ -308,7 +335,7 @@
   {
    "t": "aw",
    "iso": "2027-01-21T19:00:00+00:00",
-   "comp": "Women's Super League",
+   "comp": "",
    "h": "Arsenal",
    "a": "Liverpool",
    "ch": [],
@@ -332,21 +359,10 @@
   },
   {
    "t": "mu",
-   "iso": "2027-01-24T12:00:00+00:00",
-   "comp": "Women's Super League",
+   "iso": "2027-01-24T13:00:00+00:00",
+   "comp": "",
    "h": "Man Utd",
    "a": "Everton",
-   "ch": [],
-   "note": "Kick-off time and channel to be confirmed",
-   "tbc": true,
-   "ph": true
-  },
-  {
-   "t": "aw",
-   "iso": "2027-01-24T14:00:00+00:00",
-   "comp": "Women's Super League",
-   "h": "London City Lionesses",
-   "a": "Arsenal",
    "ch": [],
    "note": "Channel to be confirmed",
    "tbc": false,
@@ -355,7 +371,7 @@
   {
    "t": "mw",
    "iso": "2027-01-24T14:00:00+00:00",
-   "comp": "Women's Super League",
+   "comp": "",
    "h": "Man City",
    "a": "Charlton Athletic",
    "ch": [],
@@ -364,9 +380,20 @@
    "ph": true
   },
   {
+   "t": "aw",
+   "iso": "2027-01-24T14:00:00+00:00",
+   "comp": "",
+   "h": "London City Lionesses",
+   "a": "Arsenal",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
    "t": "cw",
    "iso": "2027-01-24T14:00:00+00:00",
-   "comp": "Women's Super League",
+   "comp": "",
    "h": "Chelsea",
    "a": "Crystal Palace",
    "ch": [],
@@ -388,9 +415,9 @@
    "tbc": false
   },
   {
-   "t": "aw",
+   "t": "mw",
    "iso": "2027-01-30T17:30:00+00:00",
-   "comp": "Women's Super League",
+   "comp": "",
    "h": "Arsenal",
    "a": "Man City",
    "ch": [],
@@ -399,9 +426,9 @@
    "ph": true
   },
   {
-   "t": "mw",
+   "t": "aw",
    "iso": "2027-01-30T17:30:00+00:00",
-   "comp": "Women's Super League",
+   "comp": "",
    "h": "Arsenal",
    "a": "Man City",
    "ch": [],
@@ -412,7 +439,7 @@
   {
    "t": "mu",
    "iso": "2027-01-31T13:00:00+00:00",
-   "comp": "Women's Super League",
+   "comp": "",
    "h": "Man Utd",
    "a": "London City Lionesses",
    "ch": [],
@@ -423,7 +450,7 @@
   {
    "t": "cw",
    "iso": "2027-01-31T14:00:00+00:00",
-   "comp": "Women's Super League",
+   "comp": "",
    "h": "Tottenham Hotspur",
    "a": "Chelsea",
    "ch": [],
@@ -445,6 +472,138 @@
    "tbc": false
   },
   {
+   "t": "mc",
+   "iso": "2027-02-06T15:00:00+00:00",
+   "comp": "",
+   "h": "Fulham",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mw",
+   "iso": "2027-02-07T14:00:00+00:00",
+   "comp": "",
+   "h": "West Ham United",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "aw",
+   "iso": "2027-02-07T14:00:00+00:00",
+   "comp": "",
+   "h": "Birmingham City",
+   "a": "Arsenal",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mu",
+   "iso": "2027-02-07T14:00:00+00:00",
+   "comp": "",
+   "h": "Tottenham Hotspur",
+   "a": "Man Utd",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "cw",
+   "iso": "2027-02-07T14:00:00+00:00",
+   "comp": "",
+   "h": "Chelsea",
+   "a": "Liverpool",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mc",
+   "iso": "2027-02-10T20:00:00+00:00",
+   "comp": "",
+   "h": "Tottenham Hotspur",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "aw",
+   "iso": "2027-02-14T14:00:00+00:00",
+   "comp": "",
+   "h": "Crystal Palace",
+   "a": "Arsenal",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "cw",
+   "iso": "2027-02-14T14:00:00+00:00",
+   "comp": "",
+   "h": "London City Lionesses",
+   "a": "Chelsea",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mw",
+   "iso": "2027-02-14T14:30:00+00:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "Man Utd",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mu",
+   "iso": "2027-02-14T14:30:00+00:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "Man Utd",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mc",
+   "iso": "2027-02-20T15:00:00+00:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "Newcastle United",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mc",
+   "iso": "2027-02-27T15:00:00+00:00",
+   "comp": "",
+   "h": "Hull City",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
    "t": "li",
    "iso": "2027-03-02T12:00:00+00:00",
    "comp": "UEFA Women's Nations League Group Stage",
@@ -458,6 +617,17 @@
    "tbc": true
   },
   {
+   "t": "mc",
+   "iso": "2027-03-03T20:00:00+00:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "Everton",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
    "t": "li",
    "iso": "2027-03-06T12:30:00+00:00",
    "comp": "UEFA Women's Nations League Group Stage",
@@ -469,6 +639,39 @@
    ],
    "note": "Channel to be confirmed",
    "tbc": false
+  },
+  {
+   "t": "cw",
+   "iso": "2027-03-13T12:30:00+00:00",
+   "comp": "",
+   "h": "Birmingham City",
+   "a": "Chelsea",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mc",
+   "iso": "2027-03-13T15:00:00+00:00",
+   "comp": "",
+   "h": "Coventry City",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "aw",
+   "iso": "2027-03-13T17:30:00+00:00",
+   "comp": "",
+   "h": "Arsenal",
+   "a": "Tottenham Hotspur",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
   },
   {
    "t": "f1",
@@ -485,6 +688,83 @@
    "tbc": true
   },
   {
+   "t": "mu",
+   "iso": "2027-03-14T13:00:00+00:00",
+   "comp": "",
+   "h": "Man Utd",
+   "a": "Charlton Athletic",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mw",
+   "iso": "2027-03-14T14:00:00+00:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "Aston Villa",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mu",
+   "iso": "2027-03-17T19:00:00+00:00",
+   "comp": "",
+   "h": "Liverpool",
+   "a": "Man Utd",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "cw",
+   "iso": "2027-03-17T19:00:00+00:00",
+   "comp": "",
+   "h": "Chelsea",
+   "a": "West Ham United",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mw",
+   "iso": "2027-03-17T19:30:00+00:00",
+   "comp": "",
+   "h": "Tottenham Hotspur",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "aw",
+   "iso": "2027-03-17T19:30:00+00:00",
+   "comp": "",
+   "h": "Aston Villa",
+   "a": "Arsenal",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mc",
+   "iso": "2027-03-20T15:00:00+00:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "Man Utd",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
    "t": "f1",
    "iso": "2027-03-21T12:00:00+00:00",
    "comp": "Formula 1, Race",
@@ -499,6 +779,17 @@
    "tbc": true
   },
   {
+   "t": "mw",
+   "iso": "2027-03-27T14:00:00+00:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "Crystal Palace",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
    "t": "en",
    "iso": "2027-03-27T17:00:00+00:00",
    "comp": "UEFA Nations League Quarter-Final 1st Leg",
@@ -510,6 +801,39 @@
    ],
    "note": "",
    "tbc": false
+  },
+  {
+   "t": "mu",
+   "iso": "2027-03-28T13:00:00+01:00",
+   "comp": "",
+   "h": "Man Utd",
+   "a": "Aston Villa",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "aw",
+   "iso": "2027-03-28T14:00:00+01:00",
+   "comp": "",
+   "h": "Arsenal",
+   "a": "Chelsea",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "cw",
+   "iso": "2027-03-28T14:00:00+01:00",
+   "comp": "",
+   "h": "Arsenal",
+   "a": "Chelsea",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
   },
   {
    "t": "en",
@@ -539,6 +863,61 @@
    "tbc": true
   },
   {
+   "t": "mw",
+   "iso": "2027-04-04T14:00:00+01:00",
+   "comp": "",
+   "h": "Brighton & Hove Albion",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "aw",
+   "iso": "2027-04-04T14:00:00+01:00",
+   "comp": "",
+   "h": "Arsenal",
+   "a": "Everton",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mu",
+   "iso": "2027-04-04T14:00:00+01:00",
+   "comp": "",
+   "h": "Chelsea",
+   "a": "Man Utd",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "cw",
+   "iso": "2027-04-04T14:00:00+01:00",
+   "comp": "",
+   "h": "Chelsea",
+   "a": "Man Utd",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mc",
+   "iso": "2027-04-10T15:00:00+01:00",
+   "comp": "",
+   "h": "AFC Bournemouth",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
    "t": "f1",
    "iso": "2027-04-11T12:00:00+01:00",
    "comp": "Formula 1, Race",
@@ -551,6 +930,17 @@
    ],
    "note": "Session times to follow",
    "tbc": true
+  },
+  {
+   "t": "mc",
+   "iso": "2027-04-17T15:00:00+01:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "Crystal Palace",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
   },
   {
    "t": "li",
@@ -593,6 +983,39 @@
    "tbc": true
   },
   {
+   "t": "mc",
+   "iso": "2027-04-24T15:00:00+01:00",
+   "comp": "",
+   "h": "Chelsea",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mw",
+   "iso": "2027-04-30T19:00:00+01:00",
+   "comp": "",
+   "h": "Everton",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mc",
+   "iso": "2027-05-01T15:00:00+01:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "Brentford FC",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
    "t": "f1",
    "iso": "2027-05-02T12:00:00+01:00",
    "comp": "Formula 1, Race",
@@ -607,6 +1030,149 @@
    "tbc": true
   },
   {
+   "t": "mu",
+   "iso": "2027-05-02T13:00:00+01:00",
+   "comp": "",
+   "h": "Man Utd",
+   "a": "Birmingham City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "aw",
+   "iso": "2027-05-02T14:00:00+01:00",
+   "comp": "",
+   "h": "West Ham United",
+   "a": "Arsenal",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "cw",
+   "iso": "2027-05-02T18:00:00+01:00",
+   "comp": "",
+   "h": "Aston Villa",
+   "a": "Chelsea",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mc",
+   "iso": "2027-05-08T15:00:00+01:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "Liverpool",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "aw",
+   "iso": "2027-05-09T13:00:00+01:00",
+   "comp": "",
+   "h": "Man Utd",
+   "a": "Arsenal",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mu",
+   "iso": "2027-05-09T13:00:00+01:00",
+   "comp": "",
+   "h": "Man Utd",
+   "a": "Arsenal",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mw",
+   "iso": "2027-05-09T14:00:00+01:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "London City Lionesses",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "cw",
+   "iso": "2027-05-09T14:00:00+01:00",
+   "comp": "",
+   "h": "Chelsea",
+   "a": "Brighton & Hove Albion",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mc",
+   "iso": "2027-05-15T15:00:00+01:00",
+   "comp": "",
+   "h": "Ipswich Town",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mw",
+   "iso": "2027-05-22T19:00:00+01:00",
+   "comp": "",
+   "h": "Liverpool",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "aw",
+   "iso": "2027-05-22T19:00:00+01:00",
+   "comp": "",
+   "h": "Arsenal",
+   "a": "Charlton Athletic",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mu",
+   "iso": "2027-05-22T19:00:00+01:00",
+   "comp": "",
+   "h": "Brighton & Hove Albion",
+   "a": "Man Utd",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "cw",
+   "iso": "2027-05-22T19:00:00+01:00",
+   "comp": "",
+   "h": "Everton",
+   "a": "Chelsea",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
    "t": "f1",
    "iso": "2027-05-23T12:00:00+01:00",
    "comp": "Formula 1, Race",
@@ -619,6 +1185,28 @@
    ],
    "note": "Session times to follow",
    "tbc": true
+  },
+  {
+   "t": "mc",
+   "iso": "2027-05-23T15:00:00+01:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "Aston Villa",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mc",
+   "iso": "2027-05-30T16:00:00+01:00",
+   "comp": "",
+   "h": "Sunderland",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
   },
   {
    "t": "f1",
