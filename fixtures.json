@@ -1,44 +1,44 @@
 {
- "updated": "13 Dec 2026, 21:59",
- "updated_iso": "2026-12-13T21:59:35.486572+00:00",
+ "updated": "14 Dec 2026, 07:07",
+ "updated_iso": "2026-12-14T07:07:20.705163+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-13T21:59:35.486572+00:00",
+   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
    "from": "man-city-on-tv.html",
    "count": 10
   },
   "mw": {
-   "last_ok_iso": "2026-12-13T21:59:35.486572+00:00",
+   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 2
   },
   "aw": {
-   "last_ok_iso": "2026-12-13T21:59:35.486572+00:00",
+   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 2
   },
   "mu": {
-   "last_ok_iso": "2026-12-13T21:59:35.486572+00:00",
+   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
    "from": "man-utd-women-on-tv.html",
    "count": 2
   },
   "cw": {
-   "last_ok_iso": "2026-12-13T21:59:35.486572+00:00",
+   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 2
   },
   "li": {
-   "last_ok_iso": "2026-12-13T21:59:35.486572+00:00",
+   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
    "from": "england-women-on-tv.html",
    "count": 9
   },
   "en": {
-   "last_ok_iso": "2026-12-13T21:59:35.486572+00:00",
+   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-13T21:59:35.486572+00:00",
+   "last_ok_iso": "2026-12-14T07:07:20.705163+00:00",
    "from": "api.jolpi.ca",
    "count": 24
   }
@@ -216,6 +216,83 @@
    "tbc": false
   },
   {
+   "t": "aw",
+   "iso": "2027-01-10T12:30:00+00:00",
+   "comp": "Women's Super League",
+   "h": "Arsenal",
+   "a": "Brighton & Hove Albion",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mw",
+   "iso": "2027-01-10T14:00:00+00:00",
+   "comp": "Women's Super League",
+   "h": "Man City",
+   "a": "Chelsea",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "cw",
+   "iso": "2027-01-10T14:00:00+00:00",
+   "comp": "Women's Super League",
+   "h": "Man City",
+   "a": "Chelsea",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mu",
+   "iso": "2027-01-10T14:00:00+00:00",
+   "comp": "Women's Super League",
+   "h": "Crystal Palace",
+   "a": "Man Utd",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "cw",
+   "iso": "2027-01-20T19:00:00+00:00",
+   "comp": "Women's Super League",
+   "h": "Chelsea",
+   "a": "Charlton Athletic",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mu",
+   "iso": "2027-01-20T19:00:00+00:00",
+   "comp": "Women's Super League",
+   "h": "West Ham United",
+   "a": "Man Utd",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mw",
+   "iso": "2027-01-20T19:30:00+00:00",
+   "comp": "Women's Super League",
+   "h": "Birmingham City",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
    "t": "mc",
    "iso": "2027-01-20T20:00:00+00:00",
    "comp": "UEFA Champions League League Phase",
@@ -227,6 +304,17 @@
    ],
    "note": "Channel to be confirmed",
    "tbc": false
+  },
+  {
+   "t": "aw",
+   "iso": "2027-01-21T19:00:00+00:00",
+   "comp": "Women's Super League",
+   "h": "Arsenal",
+   "a": "Liverpool",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
   },
   {
    "t": "mc",
@@ -243,6 +331,50 @@
    "tbc": false
   },
   {
+   "t": "mu",
+   "iso": "2027-01-24T12:00:00+00:00",
+   "comp": "Women's Super League",
+   "h": "Man Utd",
+   "a": "Everton",
+   "ch": [],
+   "note": "Kick-off time and channel to be confirmed",
+   "tbc": true,
+   "ph": true
+  },
+  {
+   "t": "aw",
+   "iso": "2027-01-24T14:00:00+00:00",
+   "comp": "Women's Super League",
+   "h": "London City Lionesses",
+   "a": "Arsenal",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mw",
+   "iso": "2027-01-24T14:00:00+00:00",
+   "comp": "Women's Super League",
+   "h": "Man City",
+   "a": "Charlton Athletic",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "cw",
+   "iso": "2027-01-24T14:00:00+00:00",
+   "comp": "Women's Super League",
+   "h": "Chelsea",
+   "a": "Crystal Palace",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
    "t": "mc",
    "iso": "2027-01-27T20:00:00+00:00",
    "comp": "UEFA Champions League League Phase",
@@ -254,6 +386,50 @@
    ],
    "note": "Channel to be confirmed",
    "tbc": false
+  },
+  {
+   "t": "aw",
+   "iso": "2027-01-30T17:30:00+00:00",
+   "comp": "Women's Super League",
+   "h": "Arsenal",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mw",
+   "iso": "2027-01-30T17:30:00+00:00",
+   "comp": "Women's Super League",
+   "h": "Arsenal",
+   "a": "Man City",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "mu",
+   "iso": "2027-01-31T13:00:00+00:00",
+   "comp": "Women's Super League",
+   "h": "Man Utd",
+   "a": "London City Lionesses",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "cw",
+   "iso": "2027-01-31T14:00:00+00:00",
+   "comp": "Women's Super League",
+   "h": "Tottenham Hotspur",
+   "a": "Chelsea",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
   },
   {
    "t": "mc",
