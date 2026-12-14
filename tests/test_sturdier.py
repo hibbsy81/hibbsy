@@ -53,16 +53,26 @@ class Mutv(unittest.TestCase):
         got = update.parse(text, "mu")
         self.assertEqual((got[0]["ch"], got[0]["note"]), (["MUTV"], ""))
 
-class Placeholders(unittest.TestCase):
-    def test_real_listing_replaces_placeholder(self):
-        rows = [{"t": t, "date": "2027-01-10", "time": "14:00", "h": "Man City", "a": "Chelsea"} for t in ("mw", "cw")]
+class Announced(unittest.TestCase):
+    ICS = "\r\n".join(["BEGIN:VCALENDAR",
+        "BEGIN:VEVENT", "DTSTART:20270110T140000Z", "SUMMARY:Manchester City Women - Chelsea Women", "END:VEVENT",
+        "BEGIN:VEVENT", "DTSTART;TZID=Europe/Amsterdam:20270217T210000", "SUMMARY:Manchester City Women - Olympique",
+        "  Lyon Women [CL]", "END:VEVENT",
+        "BEGIN:VEVENT", "DTSTART;VALUE=DATE:20270418", "SUMMARY:Everton Women - Manchester City Women (1-2)", "END:VEVENT",
+        "END:VCALENDAR"])
+
+    def test_calendar_is_read(self):
+        got = update.parse_ics(self.ICS, "mw")
+        self.assertEqual([(f["h"], f["a"]) for f in got], [("Man City", "Chelsea"), ("Man City", "Lyon"), ("Everton", "Man City")])
+        self.assertEqual(got[1]["iso"], "2027-02-17T20:00:00+00:00")
+        self.assertEqual((got[1]["comp"], got[2]["tbc"]), ("Champions League", True))
+
+    def test_tv_listing_replaces_the_announced_game(self):
+        rows = update.parse_ics(self.ICS, "mw")[:1]
         now = dt.datetime(2026, 12, 14, tzinfo=update.LON)
-        with mock.patch.object(update.json, "load", lambda f: rows), mock.patch("builtins.open", mock.mock_open()):
-            before = update.wsl_fallback([], now)
-            listed = dict(before[0], iso="2027-01-09T12:30:00+00:00", ch=["BBC One"], ph=False)
-            after = update.wsl_fallback([listed], now)
-        self.assertEqual([f["t"] for f in before], ["mw", "cw"])
-        self.assertEqual([(f["t"], f["iso"], f["ch"]) for f in after], [("cw", listed["iso"], ["BBC One"])])
+        listed = dict(rows[0], iso="2027-01-09T12:30:00+00:00", ch=["BBC One"], ph=False)
+        self.assertEqual(len(update.unlisted(rows, [], now)), 1)
+        self.assertEqual(update.unlisted(rows, [listed], now), [])
 
 class WholeRun(unittest.TestCase):
     """update.main() in a temporary folder. Six fixtures are already saved for Man City."""
@@ -87,6 +97,7 @@ class WholeRun(unittest.TestCase):
         with mock.patch.object(update, "fetch_team", team), \
              mock.patch.object(update, "fetch_f1", lambda: ([], "api", True)), \
              mock.patch.object(update, "load_robots", lambda: None), \
+             mock.patch.object(update, "add_announced", lambda real, old, now: ([], 7)), \
              mock.patch.dict(update.DIAG, clear=True), \
              contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), \
              self.assertRaises(SystemExit) as stop:

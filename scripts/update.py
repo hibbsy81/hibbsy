@@ -1,5 +1,6 @@
 """Refresh fixtures.json from live-footballontv.com listings (be gentle: few requests, robots.txt respected).
 Each team has a list of pages to try; the first that yields fixtures wins.
+Announced games without a TV listing come from fixtur.es team calendars (one request per team).
 Formula 1 session times come from the free Jolpica F1 calendar API (two requests: this year and next); Sky Sports F1 shows every session.
 If every page fails for a team, that team's existing fixtures are kept."""
 import json, re, sys, time, unicodedata, datetime as dt
@@ -210,32 +211,108 @@ def f1_fallback(year):
              "comp": "Formula 1, Race", "h": r["gp"], "a": "", "cc": r.get("cc", ""), "sp": bool(r.get("sprint")),
              "ch": list(F1_CHANNELS), "note": "Session times to follow", "tbc": True} for r in rows]
 
-# Announced WSL games the listings site has not picked up yet. They live in wsl-fallback.json
-# ([{"t": team key, "date": "YYYY-MM-DD", "time": "HH:MM" or null, "h": home, "a": away}, ...]).
-def wsl_fallback(real, now):
-    """Placeholder cards ("Channel TBC"), each dropped as soon as the real listing for that match appears."""
+# ---- Announced games: free team calendars from fixtur.es, for matches that have no TV listing yet ----
+ICS = "https://ics.fixtur.es/v2/{}.ics"
+CALENDARS = {"mc": "manchester-city", "mw": "manchester-city-women", "aw": "arsenal-women", "mu": "manchester-united-women",
+             "cw": "chelsea-women", "li": "gb-eng-women", "en": "gb-eng"}
+OURS = {"mc": "Man City", "mw": "Man City", "aw": "Arsenal", "mu": "Man Utd", "cw": "Chelsea", "li": "England", "en": "England"}
+CAL_NAMES = {"internazionale": "Inter Milan", "olympique lyon": "Lyon", "olympique lyonnais": "Lyon", "paris saint-germain": "PSG",
+             "bayern munchen": "Bayern Munich", "sporting lisbon": "Sporting CP", "wolverhampton wanderers": "Wolves"}
+COMPETITION = re.compile(r"Super League|Champions League|Premier League|Nations League|World Cup|\bCup\b|Shield")
+
+def cal_name(s):
+    s = re.sub(r"\s*\((?:Women|W)\)|\s+(?:Women|Frauen|WFC)$", "", s.strip())
+    plain = "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c)).lower()
+    return CAL_NAMES.get(plain, tidy(s))
+
+def parse_ics(text, key):
+    """-> announced matches from one team calendar, as placeholder cards (no channel yet)."""
+    out, ev = [], None
+    for line in re.sub(r"\r?\n[ \t]", "", text).splitlines():       # long lines are folded in calendar files
+        if line == "BEGIN:VEVENT":
+            ev = {}
+        elif line == "END:VEVENT" and ev is not None:
+            g, ev = announced(ev, key), None
+            if g:
+                out.append(g)
+        elif ev is not None and ":" in line:
+            name, value = line.split(":", 1)
+            field, _, params = name.partition(";")
+            ev[field] = (value.replace("\\n", "\n").replace("\\,", ",").replace("\\;", ";"), params)
+    return out
+
+def announced(ev, key):
+    summary = ev.get("SUMMARY", ("", ""))[0]
+    value, params = ev.get("DTSTART", ("", ""))
+    if not value or ev.get("STATUS", ("", ""))[0] == "CANCELLED":
+        return None
+    tags = re.findall(r"\[(.*?)\]", summary)
+    title = re.sub(r"\[.*?\]|\(\s*\d+\s*[-–]\s*\d+[^)]*\)", "", summary)          # competition tags and scores
+    sides = re.split(r"\s+[-–]\s+", title.strip())
+    if len(sides) != 2:
+        return None
+    h, a = cal_name(sides[0]), cal_name(sides[1])
+    if OURS[key] not in (h, a):
+        return None
+    tbc = "T" not in value                                          # a date with no time
     try:
-        rows = json.load(open("wsl-fallback.json", encoding="utf-8"))
-    except FileNotFoundError:
-        return []
-    except Exception as e:
-        print(f"::warning::fixtures: wsl-fallback.json could not be read ({e})")
-        return []
+        if tbc:
+            when = dt.datetime.strptime(value[:8], "%Y%m%d").replace(hour=12, tzinfo=LON)
+        else:
+            when = dt.datetime.strptime(value[:15], "%Y%m%dT%H%M%S")
+            zone = re.search(r"TZID=([^;:]+)", params)
+            when = when.replace(tzinfo=dt.timezone.utc if value.endswith("Z") else ZoneInfo(zone[1]) if zone else LON).astimezone(LON)
+    except Exception:
+        return None
+    comp = next((l.strip() for l in ev.get("DESCRIPTION", ("", ""))[0].split("\n")
+                 if COMPETITION.search(l) and "http" not in l and len(l.strip()) < 60), "")
+    comp = re.sub(r"\s*20\d\d(?:\s*[-/]\s*(?:20)?\d\d)?", "", comp)
+    if not comp and "CL" in tags:
+        comp = "Champions League"
+    return {"t": key, "iso": when.isoformat(), "comp": comp, "h": h, "a": a, "ch": [],
+            "note": "Kick-off time and channel to be confirmed" if tbc else "Channel to be confirmed", "tbc": tbc, "ph": True}
+
+def fetch_calendar(key):
+    wait = PAUSE - (time.time() - _last[0])
+    if wait > 0:
+        time.sleep(wait)
+    r = requests.get(ICS.format(CALENDARS[key]), timeout=30, headers={"User-Agent": UA})
+    _last[0] = time.time()
+    r.raise_for_status()
+    r.encoding = "utf-8"
+    if "BEGIN:VCALENDAR" not in r.text:
+        raise RuntimeError("the reply was not a calendar")
+    got = parse_ics(r.text, key)
+    if not got and "BEGIN:VEVENT" in r.text:
+        sample = re.search(r"^SUMMARY.*$", r.text, re.M)
+        raise RuntimeError("no matches understood, first entry: " + (sample[0].strip()[:80] if sample else "none"))
+    return got
+
+def add_announced(real, old, now):
+    """-> (placeholders, number of calendars read). A placeholder is dropped as soon as the TV listing for that match appears.
+    If a calendar cannot be read, the games already saved from it are kept."""
+    rows, read = [], 0
+    for key in CALENDARS:
+        try:
+            got = fetch_calendar(key)
+            read += 1
+            print(f"{key}: {len(got)} matches in the calendar")
+        except Exception as e:
+            print(f"::warning::fixtures: {key}: calendar not read ({e}); keeping its announced games")
+            got = [f for f in old if f["t"] == key and f.get("ph")]
+        rows += got
+    return unlisted(rows, real, now), read
+
+def unlisted(rows, real, now):
     out = []
     for r in rows:
-        tbc = not r.get("time")
-        when = dt.datetime.fromisoformat(f"{r['date']}T{r.get('time') or '12:00'}").replace(tzinfo=LON)
+        when = dt.datetime.fromisoformat(r["iso"])
         near = lambda f, days: abs(dt.datetime.fromisoformat(f["iso"]) - when) <= dt.timedelta(days=days)
-        same = [f for f in real if (f["h"], f["a"]) == (r["h"], r["a"]) and near(f, 14)]
+        same = [f for f in real if (f["h"], f["a"]) == (r["h"], r["a"]) and near(f, 14)]     # TV can move a match
         if when <= now - dt.timedelta(hours=3) or any(f["t"] == r["t"] for f in same) \
-                or any(f["t"] == r["t"] and near(f, 1) for f in real):
+                or any(f["t"] == r["t"] and near(f, 1) for f in real):        # a team plays once a day, however it is spelt
             continue
-        if same:                          # listed for the other team already: use that, so the two share one card
-            out.append(dict(same[0], t=r["t"]))
-            continue
-        out.append({"t": r["t"], "iso": when.isoformat(), "comp": "Women's Super League", "h": r["h"], "a": r["a"], "ch": [],
-                    "note": "Kick-off time and channel to be confirmed" if tbc else "Channel to be confirmed",
-                    "tbc": tbc, "ph": True})
+        out.append(dict(same[0], t=r["t"]) if same else r)   # listed for the other team already: share that card
     return out
 
 def f1_iso(date, time_):
@@ -388,7 +465,13 @@ def main():
             print(f"::warning::fixtures: nothing usable for {key}; keeping its previous fixtures")
             new += kept
             health[key] = {"last_ok_iso": old_health.get(key, {}).get("last_ok_iso"), "from": None, "count": len(kept)}
-    new += wsl_fallback(new, now)
+    announced_games, read = add_announced(new, old, now)
+    new += announced_games
+    health["calendars"] = {"last_ok_iso": now.isoformat() if read else old_health.get("calendars", {}).get("last_ok_iso"),
+                           "from": "fixtur.es", "count": len(announced_games)}
+    if not read:
+        if persistent("calendars", 48):
+            problems.append("calendars: none of the fixtur.es calendars could be read")
     new.sort(key=lambda f: f["iso"])
     updated, updated_iso = now.strftime("%-d %b %Y, %H:%M"), now.isoformat()
     json.dump({"updated": updated, "updated_iso": updated_iso, "health": health, "fixtures": new},
