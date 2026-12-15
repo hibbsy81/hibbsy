@@ -50,11 +50,11 @@ svg{width:100%;height:auto;display:block}text{fill:var(--mut);font-size:10.5px;f
 input{font:inherit;width:84px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}
 #tip{position:fixed;z-index:50;pointer-events:none;background:var(--tx);color:var(--bg);padding:8px 11px;border-radius:10px;font-size:12.5px;line-height:1.4;max-width:260px;box-shadow:0 8px 24px rgba(0,0,0,.25)}#tip em{opacity:.65;font-style:normal}
 .scroll{overflow-x:auto}
+.wait .kpis,.wait .cards{display:none}
 .pbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.pb{background:var(--bg);border-radius:14px;padding:12px}.pb b{font-size:21px;letter-spacing:-.02em}.pb a{color:var(--mut);font-size:12px}
 .gear2{display:grid;grid-template-columns:1fr 1fr;gap:32px}.gear2 .gh{margin-top:6px}@media (max-width:700px){.gear2{grid-template-columns:1fr;gap:12px}}
 .spin{width:34px;height:34px;margin:0 auto 16px;border:3px solid var(--line);border-top-color:var(--run);border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
 </style></head><body>
-<div id="loading" style="text-align:center;padding:90px 0"><div class="spin"></div><p class="sub" id="lmsg">Connecting to Strava…</p></div>
 <div id="login" hidden style="text-align:center;padding:90px 0"><h1 style="margin:0">Cadence</h1><p class="sub" style="margin:8px 0 26px">Connect your Strava account to see your own training dashboard. Your data is only shown to you.</p><a class="btn" id="signin" href="#">Connect with Strava</a></div>
 <div id="app" hidden>
 <h1>Cadence</h1><p class="sub"><span id="range"></span> · <span id="upd"></span> <button class="lnk" id="refresh">Refresh</button> <button class="lnk" id="reset" hidden>Switch all back on</button></p>
@@ -183,9 +183,9 @@ const setGoal=()=>{$('goal').value=Math.round(goalKm*U.k);$('mgoal').value=Math.
 const leave=async(path,msg)=>{if(msg&&!confirm(msg))return;await get(path).catch(()=>{});try{['cadence-sid','cadence-cache','cadence-gear','cadence-bests'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 $('out').onclick=e=>{e.preventDefault();leave('/api/logout')};
 $('disc').onclick=e=>{e.preventDefault();leave('/api/disconnect','Disconnect Cadence from Strava and delete the data stored for you?')};
-const show=v=>['loading','login','app'].forEach(i=>$(i).hidden=i!==v);
+const show=v=>['login','app'].forEach(i=>$(i).hidden=i!==v);
 const msg=t=>{show('login');$('login').querySelector('p').textContent=t};
-function ingest(raw){RAW=raw;const now=new Date();T0=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+function ingest(raw){RAW=raw;$('app').classList.remove('wait');const now=new Date();T0=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
  A=raw.map(a=>({...a,key:a.d,mt:a.t,ty:K[a.s]||'o',t:Date.UTC(+a.d.slice(0,4),+a.d.slice(5,7)-1,+a.d.slice(8,10))})).sort((a,b)=>a.t-b.t||(a.d<b.d?-1:1));
  if(!A.length){msg('No activities found on your Strava account yet.');return false}show('app');render();return true}
 const ERRS={denied:'Strava access wasn’t approved, so Cadence can’t show your data. Tap Connect with Strava to try again.',state:'That sign-in link expired. Please try again.',failed:'Signing in with Strava didn’t work. Please try again in a moment.'};
@@ -217,8 +217,7 @@ async function pull(mode,shown){
  const r=await get(url).catch(()=>null);
  if(r&&r.status===401){try{['cadence-cache','cadence-gear','cadence-bests'].forEach(k=>localStorage.removeItem(k))}catch(e){}show('login');return null}
  if(!r||!r.ok){if(!shown)msg(r?'Strava is busy right now. Please try again in a few minutes.':'Couldn’t reach the Cadence server. Check your connection and try again.');return null}
- if(!shown)$('lmsg').textContent='Drawing your charts…';
- const j=await r.json();let raw,n;
+  const j=await r.json();let raw,n;
  if(mode==='inc'){if(j.t)TS=j.t;n=(j.a||[]).length;raw=n?merge(RAW,j.a):RAW}
  else{raw=Array.isArray(j)?j:j.a;TS=j.t||Date.now();FULL=Date.now();n=raw.length}
  store.set('cadence-cache',{t:TS,full:FULL,a:raw.map(({pl,...x})=>x)});
@@ -232,9 +231,10 @@ async function refresh(){if(busy)return;busy=true;const b=$('refresh');b.disable
 async function main(){
  $('signin').href=API+'/auth/login';
  if(ERR&&!SID){msg(ERRS[ERR]||ERRS.failed);return}
+ if(!SID){show('login');return}
  const c=SID?store.get('cadence-cache',null):null,cached=c&&(Array.isArray(c)?c:c.a);TS=(c&&c.t)||0;FULL=(c&&c.full)||0;let shown=false,timers=[];
  if(cached&&cached.length){shown=ingest(cached);const gc=store.get('cadence-gear',null);if(shown&&gc)drawGear(gc);if(shown)$('range').textContent+=' · updating…'}
- else timers=[setTimeout(()=>{$('lmsg').textContent='Loading your activities. The first load can take a few seconds…'},2500),setTimeout(()=>{$('lmsg').textContent='Still working. Strava can be slow to respond…'},9000)];
+ else{show('app');$('app').classList.add('wait');$('range').textContent='Updating…';timers=[setTimeout(()=>{$('range').textContent='Updating… the first load can take a few seconds'},3000)]}
  const full=!shown||needFull();busy=true;const n=await pull(full?'full':'inc',shown);busy=false;timers.forEach(clearTimeout);showUpd();if(n!==null&&(full||n>0))loadGear()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)auto()});addEventListener('pageshow',()=>auto());addEventListener('focus',()=>auto());setInterval(auto,10*6e4);
 try{const mq=matchMedia('(max-width:599px)');mq.addEventListener&&mq.addEventListener('change',()=>{if(A.length)render()})}catch(e){}
