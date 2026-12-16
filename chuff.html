@@ -234,6 +234,13 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(11
 .swipe.reo .card{transform:scale(1.02);box-shadow:0 16px 38px rgba(0,0,0,.55)}
 body.reordering,body.reordering *{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .card{-webkit-touch-callout:none}
+.dangerbtn{color:var(--danger)}
+#syErr{min-height:18px;margin-top:10px;font-size:13px;color:var(--danger)}
+#syncBtn::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;vertical-align:1px}
+#syncBtn[data-s="off"]::before{display:none}
+#syncBtn[data-s="ok"]::before{background:#4ade80}
+#syncBtn[data-s="busy"]::before{background:#f5b74a}
+#syncBtn[data-s="err"]::before,#syncBtn[data-s="auth"]::before{background:#ff6b57}
 .pasthead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:26px}
 .pastbtn,.pastclear{background:none;border:0;padding:6px 4px;color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.04em;display:inline-flex;align-items:center;gap:8px;transition:color .15s}
 .pastbtn:hover,.pastclear:hover{color:var(--text)}
@@ -278,10 +285,35 @@ html.standalone header{padding-right:0}
 </header>
 <button class="fab" id="openAdd" type="button" aria-label="Add countdown"></button>
 <div id="list"></div>
-<div class="backup"><span>Sort:</span><button type="button" id="sortBtn">By date</button><span aria-hidden="true">·</span><button type="button" id="bkExport">Back up</button><span aria-hidden="true">·</span><button type="button" id="bkImport">Restore</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+<div class="backup"><span>Sort:</span><button type="button" id="sortBtn">By date</button><span aria-hidden="true">·</span><button type="button" id="syncBtn" data-s="off">Sync</button><span aria-hidden="true">·</span><button type="button" id="bkExport">Back up</button><span aria-hidden="true">·</span><button type="button" id="bkImport">Restore</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastUndo">Undo</button></div>
 
+<div class="ov" id="ovSync" hidden>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="syT">
+<h2 id="syT">Sync</h2>
+<div id="syOff">
+<p>Keep your dates the same on every device, using your own Cloudflare Worker.</p>
+<div class="fields">
+<label>Server address<input id="syUrl" type="url" inputmode="url" placeholder="https://chuff-sync.yourname.workers.dev" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true"></label>
+<button class="add" type="button" id="syCreate">Start syncing</button>
+<label>Already syncing on another device?<input id="syKey" type="text" placeholder="Paste the sync link or key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true"></label>
+<button class="ghost" type="button" id="syConnect">Connect this device</button>
+</div>
+</div>
+<div id="syOn" hidden>
+<p id="syStatus"></p>
+<div class="fields">
+<button class="add" type="button" id="syNow">Sync now</button>
+<button class="ghost" type="button" id="syCopyLink">Copy link for another device</button>
+<button class="ghost" type="button" id="syCopyKey">Copy sync key</button>
+<button class="ghost dangerbtn" type="button" id="syStop">Stop syncing on this device</button>
+</div>
+</div>
+<div id="syErr" role="alert"></div>
+<div class="btns"><button class="ghost" type="button" id="syClose">Close</button></div>
+</div>
+</div>
 <div class="ov" id="ovAdd" hidden>
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addT">
 <h2 id="addT">New countdown</h2>
@@ -302,7 +334,10 @@ html.standalone header{padding-right:0}
 <script>
 var KEY='countdowns.v1',sortMode=(function(){try{return localStorage.getItem('countdowns.sort')==='mine'?'mine':'date'}catch(e){return'date'}})(),items=[],openId=null,openSide=0,editingId=null,confirmId=null,confirmT=null,pastOpen=false,clearArm=false,clearT=null,drag=null,W=104;
 try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+var tomb=[],orderU=0;
+try{tomb=JSON.parse(localStorage.getItem('countdowns.tomb')||'[]');orderU=+localStorage.getItem('countdowns.orderU')||0}catch(e){tomb=[]}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem('countdowns.tomb',JSON.stringify(tomb));localStorage.setItem('countdowns.orderU',String(orderU))}catch(e){}}
+function save(){persist();scheduleSync()}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function ts(it){var p=it.date.split('-'),y=+p[0];
@@ -352,15 +387,16 @@ e.preventDefault();
 var n=$('n'),d=$('d'),er=$('err');
 if(!n.value.trim()){er.textContent='Give the countdown a name.';n.focus();return}
 if(!d.value){er.textContent='Pick a date.';d.focus();return}
-if(editingId){items.forEach(function(i){if(i.id===editingId){i.name=n.value.trim();i.date=d.value;i.repeat=$('r').checked;i.pinned=$('p').checked}});editingId=null}
-else items[sortMode==='mine'?'unshift':'push']({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n.value.trim(),date:d.value,repeat:$('r').checked,pinned:$('p').checked});
+if(editingId){items.forEach(function(i){if(i.id===editingId){i.name=n.value.trim();i.date=d.value;i.repeat=$('r').checked;i.pinned=$('p').checked;i.u=Date.now()}});editingId=null}
+else items[sortMode==='mine'?'unshift':'push']({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n.value.trim(),date:d.value,repeat:$('r').checked,pinned:$('p').checked,u:Date.now()});
+if(sortMode==='mine')orderU=Date.now();
 openId=null;openSide=0;save();n.value='';d.value='';$('r').checked=false;$('p').checked=false;$('ovAdd').hidden=true;render()});
 
 var lastUndo=null,toastT=null;
 function showToast(msg,undo){clearTimeout(toastT);$('toastMsg').textContent=msg;$('toastUndo').hidden=!undo;if(!undo)lastUndo=null;$('toast').classList.add('show');toastT=setTimeout(hideToast,undo?6500:3500)}
 function hideToast(){clearTimeout(toastT);$('toast').classList.remove('show');lastUndo=null}
-function removeItems(list,msg){var rm=[];list.forEach(function(it){var i=items.indexOf(it);if(i>-1)rm.push({it:it,i:i})});if(!rm.length)return;items=items.filter(function(i){return list.indexOf(i)===-1});openId=null;openSide=0;save();render();lastUndo=rm;showToast(msg,true)}
-function undoDelete(){if(!lastUndo)return;lastUndo.sort(function(a,b){return a.i-b.i}).forEach(function(r){items.splice(Math.min(r.i,items.length),0,r.it)});save();render();hideToast()}
+function removeItems(list,msg){var rm=[];list.forEach(function(it){var i=items.indexOf(it);if(i>-1)rm.push({it:it,i:i})});if(!rm.length)return;items=items.filter(function(i){return list.indexOf(i)===-1});var tn=Date.now();rm.forEach(function(r){tomb.push({id:r.it.id,u:tn})});openId=null;openSide=0;save();render();lastUndo=rm;showToast(msg,true)}
+function undoDelete(){if(!lastUndo)return;lastUndo.sort(function(a,b){return a.i-b.i}).forEach(function(r){items.splice(Math.min(r.i,items.length),0,r.it)});var un=Date.now(),back={};lastUndo.forEach(function(r){r.it.u=un;back[r.it.id]=1});tomb=tomb.filter(function(t){return !back[t.id]});save();render();hideToast()}
 $('toastUndo').addEventListener('click',undoDelete);
 function nm(it){var n=it.name.length>28?it.name.slice(0,27)+'…':it.name;return '“'+n+'”'}
 function clearConfirm(quiet){clearTimeout(confirmT);if(confirmId){confirmId=null;if(!quiet)render()}}
@@ -409,7 +445,7 @@ var tb=e.target.closest('.tool');
 if(tb){var tid=tb.dataset.id;
 if(tb.classList.contains('grip'))return;
 if(tb.classList.contains('ed')){clearConfirm();openEdit(tid)}
-else if(tb.classList.contains('pin')){items.forEach(function(i){if(i.id===tid)i.pinned=!i.pinned});save();render()}
+else if(tb.classList.contains('pin')){items.forEach(function(i){if(i.id===tid){i.pinned=!i.pinned;i.u=Date.now()}});save();render()}
 else{var tgt=items.filter(function(i){return i.id===tid});removeItems(tgt,'Deleted '+(tgt[0]?nm(tgt[0]):''))}
 return}
 var eb=e.target.closest('.edit-act');
@@ -440,13 +476,13 @@ function endReorder(){
 var r=reo;if(!r)return;reo=null;clearInterval(r.timer);document.body.classList.remove('reordering');
 if(r.j!==r.i0){var ids=r.els.map(function(e){return e.dataset.id}),moved=ids.splice(r.i0,1)[0];ids.splice(r.j,0,moved);
 var slots=[],by={};items.forEach(function(it,i){by[it.id]=it;if(ids.indexOf(it.id)>-1)slots.push(i)});
-ids.forEach(function(id,k){items[slots[k]]=by[id]});save()}
+ids.forEach(function(id,k){items[slots[k]]=by[id]});orderU=Date.now();save()}
 render()}
 function moveBy(id,dir){
 var el=swipeEl(id);if(!el||el.dataset.g==='x')return;
 var els=[].slice.call($('list').querySelectorAll('.swipe[data-g="'+el.dataset.g+'"]')),k=els.indexOf(el)+dir;if(k<0||k>=els.length)return;
 var other=els[k].dataset.id,ia=-1,ib=-1;items.forEach(function(it,n){if(it.id===id)ia=n;if(it.id===other)ib=n});
-var t=items[ia];items[ia]=items[ib];items[ib]=t;save();render();
+var t=items[ia];items[ia]=items[ib];items[ib]=t;orderU=Date.now();save();render();
 var c=document.querySelector('.swipe[data-id="'+id+'"] .card');if(c)c.focus()}
 $('list').addEventListener('pointerdown',function(e){
 var gp=e.target.closest&&e.target.closest('.tool.grip');
@@ -461,12 +497,91 @@ document.addEventListener('touchmove',function(e){if(reo)e.preventDefault()},{pa
 document.addEventListener('contextmenu',function(e){if(reo||(sortMode==='mine'&&e.target.closest&&e.target.closest('.swipe')))e.preventDefault()});
 function setSort(m){
 if(m==='mine'){var seeded=false;try{seeded=!!localStorage.getItem('countdowns.seeded')}catch(e){}
-if(!seeded){var a=build(Date.now());a.sort(dateCmp);items=a.map(function(o){return o.it});save();try{localStorage.setItem('countdowns.seeded','1')}catch(e){}}}
+if(!seeded&&!orderU){var a=build(Date.now());a.sort(dateCmp);items=a.map(function(o){return o.it});save();try{localStorage.setItem('countdowns.seeded','1')}catch(e){}}}
 sortMode=m;try{localStorage.setItem('countdowns.sort',m)}catch(e){}
 $('sortBtn').textContent=m==='mine'?'My order':'By date';openId=null;openSide=0;render();
 showToast(m==='mine'?'My order: hold a card, then drag':'Sorted by date')}
 $('sortBtn').textContent=sortMode==='mine'?'My order':'By date';
 $('sortBtn').addEventListener('click',function(){setSort(sortMode==='mine'?'date':'mine')});
+
+/* Sync (optional): keeps the list in step across devices through your own Cloudflare Worker (see chuff-sync-worker.js) */
+var SY=null,syncBusy=false,syncAgain=false,syncT=null;
+try{SY=JSON.parse(localStorage.getItem('countdowns.sync')||'null');if(!SY||!SY.url||!SY.code)SY=null}catch(e){SY=null}
+function saveSY(){try{if(SY)localStorage.setItem('countdowns.sync',JSON.stringify(SY));else localStorage.removeItem('countdowns.sync')}catch(e){}}
+function syKey(i){return (i.name+'|'+i.date+'|'+(i.repeat?1:0)).toLowerCase()}
+function snapshot(){return{items:items.map(function(i){return{id:i.id,name:i.name,date:i.date,repeat:!!i.repeat,pinned:!!i.pinned,u:i.u||0}}),tomb:tomb.slice(),order:items.map(function(i){return i.id}),orderU:orderU}}
+function sigOf(d){return JSON.stringify([d.items.slice().sort(function(a,b){return a.id<b.id?-1:1}).map(function(i){return[i.id,i.name,i.date,i.repeat?1:0,i.pinned?1:0,i.u||0]}),d.tomb.slice().sort(function(a,b){return a.id<b.id?-1:1}).map(function(t){return[t.id,t.u]}),d.order,d.orderU||0])}
+function mergeDocs(a,b,dedupe){
+var map={},tm={},aIds={},aKeys={};
+a.items.forEach(function(i){aIds[i.id]=1;aKeys[syKey(i)]=1});
+(a.tomb||[]).concat(b.tomb||[]).forEach(function(t){if(!(tm[t.id]>=t.u))tm[t.id]=t.u});
+function put(i){var c=map[i.id];if(!c||(i.u||0)>(c.u||0))map[i.id]=i}
+a.items.forEach(put);
+b.items.forEach(function(i){if(dedupe&&!aIds[i.id]&&aKeys[syKey(i)]){tm[i.id]=Date.now();return}put(i)});
+Object.keys(map).forEach(function(id){if(tm[id]!==undefined&&tm[id]>=(map[id].u||0))delete map[id]});
+var chosen=(b.orderU||0)>(a.orderU||0)?b.order:a.order,seen={},ids=[];
+function take(id){if(map[id]&&!seen[id]){seen[id]=1;ids.push(id)}}
+(chosen||[]).forEach(take);(a.order||[]).forEach(take);(b.order||[]).forEach(take);Object.keys(map).forEach(take);
+var cut=Date.now()-60*864e5;
+return{items:ids.map(function(id){return map[id]}),tomb:Object.keys(tm).filter(function(id){return tm[id]>cut}).map(function(id){return{id:id,u:tm[id]}}),order:ids,orderU:Math.max(a.orderU||0,b.orderU||0)}}
+function applyDoc(d){items=d.items.map(function(i){return{id:i.id,name:i.name,date:i.date,repeat:!!i.repeat,pinned:!!i.pinned,u:i.u||0}});tomb=d.tomb;orderU=d.orderU||0;persist();render()}
+function fetchT(url,opt){var c=new AbortController(),t=setTimeout(function(){c.abort()},15000);opt=opt||{};opt.signal=c.signal;return fetch(url,opt).then(function(r){clearTimeout(t);return r},function(e){clearTimeout(t);throw e})}
+function syncBase(url){return url.replace(/\/+$/,'')+'/sync'}
+async function pull(url,code){var r=await fetchT(syncBase(url),{headers:{Authorization:'Bearer '+code}});if(r.status===401||r.status===403)throw new Error('auth');if(!r.ok)throw new Error('http '+r.status);return (await r.json()).doc}
+async function syncNow(){
+if(!SY)return;
+if(syncBusy){syncAgain=true;return}
+if(reo){scheduleSync(1500);return}
+syncBusy=true;setSyncState('busy');
+try{
+var remote=await pull(SY.url,SY.code),local=snapshot(),merged,push;
+if(remote&&Array.isArray(remote.items)){merged=mergeDocs(local,remote,!!SY.first);push=sigOf(merged)!==sigOf(remote)}
+else{merged=mergeDocs(local,{items:[],tomb:[],order:[],orderU:0},false);push=true}
+if(sigOf(merged)!==sigOf(local))applyDoc(merged);
+if(push){var r=await fetchT(syncBase(SY.url),{method:'PUT',headers:{Authorization:'Bearer '+SY.code,'Content-Type':'application/json'},body:JSON.stringify(merged)});if(!r.ok)throw new Error('http '+r.status)}
+SY.first=false;SY.last=Date.now();saveSY();setSyncState('ok')
+}catch(e){setSyncState(e&&e.message==='auth'?'auth':'err')}
+finally{syncBusy=false;if(syncAgain){syncAgain=false;scheduleSync(800)}}}
+function scheduleSync(ms){if(!SY)return;clearTimeout(syncT);syncT=setTimeout(syncNow,ms===undefined?1500:ms)}
+function setSyncState(st){
+var b=$('syncBtn');if(!b)return;
+b.dataset.s=SY?st:'off';
+var m=$('syStatus');if(!m)return;
+var t=st==='busy'?'Syncing…':st==='ok'?'Up to date. Last synced '+new Date(SY.last).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'.':st==='auth'?'The server didn’t accept this device’s code. Stop syncing, then connect again with a fresh link.':st==='err'?'Couldn’t reach the sync server. Your changes are kept on this device and will sync when it’s back.':'';
+m.textContent=t}
+function b64u(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
+function mkTok(){return 'chuff1.'+b64u(JSON.stringify({u:SY.url,c:SY.code}))}
+function parseTok(str){try{var m=String(str).match(/sync=([^&\s]+)/),t=(m?m[1]:String(str)).trim();if(t.indexOf('chuff1.')!==0)return null;var o=JSON.parse(unb64u(t.slice(7)));return o&&/^https:\/\//.test(o.u)&&/^[A-Za-z0-9_-]{24,64}$/.test(o.c)?o:null}catch(e){return null}}
+function rndCode(){var a=new Uint8Array(24);crypto.getRandomValues(a);return btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function copyText(t){
+if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(function(){return true},function(){return false});
+return Promise.resolve((function(){try{var x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();x.setSelectionRange(0,t.length);var ok=document.execCommand('copy');x.remove();return ok}catch(e){return false}})())}
+function showSync(){var on=!!SY;$('syOff').hidden=on;$('syOn').hidden=!on;$('syErr').textContent='';setSyncState(SY?(syncBusy?'busy':($('syncBtn').dataset.s==='off'?'ok':$('syncBtn').dataset.s)):'off')}
+function openSync(){showSync();$('ovSync').hidden=false;(SY?$('syNow'):$('syUrl')).focus()}
+function closeSync(){$('ovSync').hidden=true;$('syncBtn').focus()}
+async function linkUp(url,code,first){
+var err=$('syErr');err.textContent='Checking…';
+try{await pull(url,code)}catch(e){err.textContent=e&&e.message==='auth'?'The server rejected that code.':'Couldn’t reach that server. Check the address and try again.';return}
+SY={url:url,code:code,first:!!first,last:0};saveSY();$('syKey').value='';showSync();await syncNow();showSync()}
+$('syncBtn').addEventListener('click',openSync);
+$('syClose').addEventListener('click',closeSync);
+$('syCreate').addEventListener('click',function(){
+var u=$('syUrl').value.trim().replace(/\/+$/,'');
+if(!/^https:\/\/[^\s/]+\.[^\s/]+/.test(u)){$('syErr').textContent='Enter the https address of your Worker.';return}
+linkUp(u,rndCode(),false)});
+$('syConnect').addEventListener('click',function(){var o=parseTok($('syKey').value);if(!o){$('syErr').textContent='That isn’t a valid sync link or key.';return}linkUp(o.u,o.c,true)});
+$('syNow').addEventListener('click',function(){$('syErr').textContent='';syncNow()});
+$('syCopyLink').addEventListener('click',function(){copyText(location.origin+location.pathname+'#sync='+mkTok()).then(function(ok){$('syErr').textContent=ok?'':'Couldn’t copy automatically.';if(ok)showToast('Link copied. Open it on your other device.')})});
+$('syCopyKey').addEventListener('click',function(){copyText(mkTok()).then(function(ok){$('syErr').textContent=ok?'':'Couldn’t copy automatically.';if(ok)showToast('Sync key copied')})});
+$('syStop').addEventListener('click',function(){SY=null;saveSY();clearTimeout(syncT);setSyncState('off');showSync();showToast('Sync turned off on this device. Your dates stay here.')});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('ovSync').hidden)closeSync()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)scheduleSync(300)});
+window.addEventListener('online',function(){scheduleSync(300)});
+setInterval(function(){if(!document.hidden)scheduleSync(0)},90000);
+(function(){var h=location.hash;if(/^#sync=/.test(h)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+if(!SY){openSync();$('syKey').value=h.slice(1)}}})();
+setSyncState(SY?'busy':'off');if(SY)scheduleSync(400);
 
 /* Back up and restore */
 function mobileish(){return /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
@@ -492,7 +607,7 @@ var name=x.name.trim().slice(0,60);if(!name)return;
 var k=(name+'|'+x.date+'|'+(x.repeat?1:0)).toLowerCase();
 if(keys[k]){skip++;return}
 var id=(typeof x.id==='string'&&x.id&&!ids[x.id])?x.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-ids[id]=1;keys[k]=1;items.push({id:id,name:name,date:x.date,repeat:!!x.repeat,pinned:!!x.pinned});add++});
+ids[id]=1;keys[k]=1;items.push({id:id,name:name,date:x.date,repeat:!!x.repeat,pinned:!!x.pinned,u:Date.now()});add++});
 openId=null;openSide=0;save();render();
 showToast(add?('Restored '+add+' countdown'+(add===1?'':'s')+(skip?', '+skip+' already here':'')):(skip?'Those are all already here':'No countdowns found in that file'))
 }catch(e){showToast('That file isn’t a Chuff backup')}};
