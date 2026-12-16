@@ -80,6 +80,12 @@ class Robustness(unittest.TestCase):
                           "BBC\u00a0iPlayer", "Sky Sports\u00a0Mix", "WSL\u00a0YouTube"])
         self.assertEqual(update.parse(text, "mu")[0]["ch"], ["BBC iPlayer", "Sky Sports Mix", "WSL YouTube"])
 
+    def test_man_utd_20_december_as_the_site_shows_it(self):
+        text = "\n".join(["Sunday 20th December 2026", "14:30", "Manchester United Women v Tottenham Hotspur Women",
+                          "Women's Super League", "BBC Red ButtonBBC iPlayerSky Sports MixWSL YouTubeBBC Sport Website"])
+        got = update.parse(text, "mu")[0]
+        self.assertEqual((got["ch"], got["note"]), (["BBC iPlayer", "Sky Sports Mix", "WSL YouTube"], ""))
+
     def test_three_o_clock_saturday_is_not_on_tv(self):
         def one(day, time, key="mc"):
             ics = f"BEGIN:VEVENT\nDTSTART:{day}T{time}00Z\nSUMMARY:Manchester City - Hull City\nEND:VEVENT"
