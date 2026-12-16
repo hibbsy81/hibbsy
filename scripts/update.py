@@ -69,7 +69,8 @@ def channels(line):
 
 def parse(text, key):
     out, day = [], None
-    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    lines = [re.sub(r"[\s\u00a0\u200b]+", " ", l).strip() for l in text.splitlines()]   # non-breaking spaces would hide a channel name
+    lines = [l for l in lines if l]
     i = 0
     while i < len(lines):
         m = DATE.match(lines[i])
@@ -90,6 +91,8 @@ def parse(text, key):
                     unsure = unsure or u
                     chans += [c for c in names if c not in chans]
                     j += 1
+                if j < len(lines) and re.fullmatch(r"[A-Za-z][\w+&. ]{1,30}", lines[j]) and not TIME.match(lines[j]) and not DATE.match(lines[j]):
+                    print(f"::warning::fixtures: {key}: {mm[1]} v {mm[2]}: line not recognised as a channel: {lines[j]!r}", file=sys.stderr)
                 tbc = not re.match(r"\d", t)
                 hh, mi = (12, 0) if tbc else map(int, t.split(":"))
                 iso = dt.datetime(day.year, day.month, day.day, hh, mi, tzinfo=LON).isoformat()
@@ -149,7 +152,8 @@ DIAG = {}      # team key -> what looked wrong with its own page this run (check
 
 def blocks(text):
     """How many 'time, then A v B' rows a listing page has: a rough check that the page layout is still the one the parser expects."""
-    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    lines = [re.sub(r"[\s\u00a0\u200b]+", " ", l).strip() for l in text.splitlines()]   # non-breaking spaces would hide a channel name
+    lines = [l for l in lines if l]
     return sum(1 for i in range(len(lines) - 1) if TIME.match(lines[i]) and MATCH.match(lines[i + 1]))
 
 NONE_LISTED = "No Upcoming TV Fixtures"   # what the site prints when a team has nothing coming up
@@ -269,8 +273,11 @@ def announced(ev, key):
     comp = re.sub(r"\s*20\d\d(?:\s*[-/]\s*(?:20)?\d\d)?", "", comp)
     if not comp and "CL" in tags:
         comp = "Champions League"
-    return {"t": key, "iso": when.isoformat(), "comp": comp, "h": h, "a": a, "ch": [],
-            "note": "Kick-off time and channel to be confirmed" if tbc else "Channel to be confirmed", "tbc": tbc, "ph": True}
+    note = "Kick-off time and channel to be confirmed" if tbc else "Channel to be confirmed"
+    # 3pm Saturday blackout: Premier League games kicking off 14:45-17:15 on a Saturday are never shown on UK TV
+    if key == "mc" and not tbc and when.weekday() == 5 and comp in ("", "Premier League") and dt.time(14, 45) <= when.time() <= dt.time(17, 15):
+        note = "Not on UK TV"
+    return {"t": key, "iso": when.isoformat(), "comp": comp, "h": h, "a": a, "ch": [], "note": note, "tbc": tbc, "ph": True}
 
 def fetch_calendar(key):
     wait = PAUSE - (time.time() - _last[0])

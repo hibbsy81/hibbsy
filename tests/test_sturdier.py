@@ -74,6 +74,20 @@ class Announced(unittest.TestCase):
         self.assertEqual(len(update.unlisted(rows, [], now)), 1)
         self.assertEqual(update.unlisted(rows, [listed], now), [])
 
+class Robustness(unittest.TestCase):
+    def test_non_breaking_spaces_in_channel_names(self):
+        text = "\n".join(["Sunday 20th December 2026", "14:30", "Man Utd Women v Tottenham Hotspur Women", "Women's Super League",
+                          "BBC\u00a0iPlayer", "Sky Sports\u00a0Mix", "WSL\u00a0YouTube"])
+        self.assertEqual(update.parse(text, "mu")[0]["ch"], ["BBC iPlayer", "Sky Sports Mix", "WSL YouTube"])
+
+    def test_three_o_clock_saturday_is_not_on_tv(self):
+        def one(day, time, key="mc"):
+            ics = f"BEGIN:VEVENT\nDTSTART:{day}T{time}00Z\nSUMMARY:Manchester City - Hull City\nEND:VEVENT"
+            return update.parse_ics(ics, key)[0]["note"]
+        self.assertEqual(one("20270116", "1500"), "Not on UK TV")
+        self.assertEqual(one("20270117", "1500"), "Channel to be confirmed")    # a Sunday
+        self.assertEqual(one("20270116", "1730"), "Channel to be confirmed")    # outside the blackout
+
 class WholeRun(unittest.TestCase):
     """update.main() in a temporary folder. Six fixtures are already saved for Man City."""
     def setUp(self):
