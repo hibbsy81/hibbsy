@@ -1,58 +1,58 @@
 {
- "updated": "16 Dec 2026, 02:25",
- "updated_iso": "2026-12-16T02:25:27.408350+00:00",
+ "updated": "16 Dec 2026, 09:43",
+ "updated_iso": "2026-12-16T09:43:17.595986+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-16T02:25:27.408350+00:00",
+   "last_ok_iso": "2026-12-16T09:43:17.595986+00:00",
    "from": "man-city-on-tv.html",
    "count": 9
   },
   "mw": {
-   "last_ok_iso": "2026-12-16T02:25:27.408350+00:00",
+   "last_ok_iso": "2026-12-16T09:43:17.595986+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 6
   },
   "aw": {
-   "last_ok_iso": "2026-12-16T02:25:27.408350+00:00",
+   "last_ok_iso": "2026-12-16T09:43:17.595986+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 6
   },
   "mu": {
-   "last_ok_iso": "2026-12-16T02:25:27.408350+00:00",
+   "last_ok_iso": "2026-12-16T09:43:17.595986+00:00",
    "from": "man-utd-women-on-tv.html",
    "count": 6
   },
   "cw": {
-   "last_ok_iso": "2026-12-16T02:25:27.408350+00:00",
+   "last_ok_iso": "2026-12-16T09:43:17.595986+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 6
   },
   "li": {
-   "last_ok_iso": "2026-12-16T02:25:27.408350+00:00",
+   "last_ok_iso": "2026-12-16T09:43:17.595986+00:00",
    "from": "england-women-on-tv.html",
    "count": 9
   },
   "en": {
-   "last_ok_iso": "2026-12-16T02:25:27.408350+00:00",
+   "last_ok_iso": "2026-12-16T09:43:17.595986+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-16T02:25:27.408350+00:00",
+   "last_ok_iso": "2026-12-16T09:43:17.595986+00:00",
    "from": "api.jolpi.ca",
    "count": 24
   },
   "calendars": {
-   "last_ok_iso": "2026-12-16T02:25:27.408350+00:00",
+   "last_ok_iso": "2026-12-16T09:43:17.595986+00:00",
    "from": "fixtur.es",
-   "count": 53
+   "count": 54
   }
  },
  "fixtures": [
   {
    "t": "mu",
    "iso": "2026-12-16T19:00:00+00:00",
-   "comp": "Women's Players Cup Group Stage",
+   "comp": "Women's Players Cup Group Stage",
    "h": "Newcastle United",
    "a": "Man Utd",
    "ch": [
@@ -64,7 +64,7 @@
   {
    "t": "mw",
    "iso": "2026-12-16T20:00:00+00:00",
-   "comp": "Women's Champions League League Phase",
+   "comp": "Women's Champions League League Phase",
    "h": "Man City",
    "a": "Austria Wien",
    "ch": [
@@ -76,7 +76,7 @@
   {
    "t": "aw",
    "iso": "2026-12-16T20:00:00+00:00",
-   "comp": "Women's Champions League League Phase",
+   "comp": "Women's Champions League League Phase",
    "h": "Inter Milan",
    "a": "Arsenal",
    "ch": [
@@ -88,7 +88,7 @@
   {
    "t": "cw",
    "iso": "2026-12-16T20:00:00+00:00",
-   "comp": "Women's Champions League League Phase",
+   "comp": "Women's Champions League League Phase",
    "h": "OH Leuven",
    "a": "Chelsea",
    "ch": [
@@ -116,7 +116,7 @@
    "h": "Man City",
    "a": "Hull City",
    "ch": [],
-   "note": "Channel to be confirmed",
+   "note": "Not on UK TV",
    "tbc": false,
    "ph": true
   },
@@ -208,7 +208,7 @@
   {
    "t": "mc",
    "iso": "2027-01-09T20:00:00+00:00",
-   "comp": "FA Cup Third Round",
+   "comp": "FA Cup Third Round",
    "h": "Exeter City",
    "a": "Man City",
    "ch": [
@@ -274,6 +274,17 @@
    "h": "Man City",
    "a": "Nottingham Forest",
    "ch": [],
+   "note": "Not on UK TV",
+   "tbc": false,
+   "ph": true
+  },
+  {
+   "t": "aw",
+   "iso": "2027-01-17T13:00:00+00:00",
+   "comp": "",
+   "h": "Southampton F.C.",
+   "a": "Arsenal",
+   "ch": [],
    "note": "Channel to be confirmed",
    "tbc": false,
    "ph": true
@@ -330,7 +341,7 @@
   {
    "t": "mc",
    "iso": "2027-01-20T20:00:00+00:00",
-   "comp": "UEFA Champions League League Phase",
+   "comp": "UEFA Champions League League Phase",
    "h": "RC Lens",
    "a": "Man City",
    "ch": [
@@ -406,7 +417,7 @@
   {
    "t": "mc",
    "iso": "2027-01-27T20:00:00+00:00",
-   "comp": "UEFA Champions League League Phase",
+   "comp": "UEFA Champions League League Phase",
    "h": "Man City",
    "a": "Sporting CP",
    "ch": [
@@ -486,7 +497,7 @@
    "h": "Fulham",
    "a": "Man City",
    "ch": [],
-   "note": "Channel to be confirmed",
+   "note": "Not on UK TV",
    "tbc": false,
    "ph": true
   },
@@ -596,7 +607,7 @@
    "h": "Man City",
    "a": "Newcastle United",
    "ch": [],
-   "note": "Channel to be confirmed",
+   "note": "Not on UK TV",
    "tbc": false,
    "ph": true
   },
@@ -607,14 +618,14 @@
    "h": "Hull City",
    "a": "Man City",
    "ch": [],
-   "note": "Channel to be confirmed",
+   "note": "Not on UK TV",
    "tbc": false,
    "ph": true
   },
   {
    "t": "li",
    "iso": "2027-03-02T12:00:00+00:00",
-   "comp": "UEFA Women's Nations League Group Stage",
+   "comp": "UEFA Women's Nations League Group Stage",
    "h": "Portugal",
    "a": "England",
    "ch": [
@@ -638,7 +649,7 @@
   {
    "t": "li",
    "iso": "2027-03-06T12:30:00+00:00",
-   "comp": "UEFA Women's Nations League Group Stage",
+   "comp": "UEFA Women's Nations League Group Stage",
    "h": "England",
    "a": "France",
    "ch": [
@@ -666,7 +677,7 @@
    "h": "Coventry City",
    "a": "Man City",
    "ch": [],
-   "note": "Channel to be confirmed",
+   "note": "Not on UK TV",
    "tbc": false,
    "ph": true
   },
@@ -768,7 +779,7 @@
    "h": "Man City",
    "a": "Man Utd",
    "ch": [],
-   "note": "Channel to be confirmed",
+   "note": "Not on UK TV",
    "tbc": false,
    "ph": true
   },
@@ -800,7 +811,7 @@
   {
    "t": "en",
    "iso": "2027-03-27T17:00:00+00:00",
-   "comp": "UEFA Nations League Quarter-Final 1st Leg",
+   "comp": "UEFA Nations League Quarter-Final 1st Leg",
    "h": "Norway",
    "a": "England",
    "ch": [
@@ -846,7 +857,7 @@
   {
    "t": "en",
    "iso": "2027-03-30T19:45:00+01:00",
-   "comp": "UEFA Nations League Quarter-Final 2nd Leg",
+   "comp": "UEFA Nations League Quarter-Final 2nd Leg",
    "h": "England",
    "a": "Norway",
    "ch": [
@@ -921,7 +932,7 @@
    "h": "AFC Bournemouth",
    "a": "Man City",
    "ch": [],
-   "note": "Channel to be confirmed",
+   "note": "Not on UK TV",
    "tbc": false,
    "ph": true
   },
@@ -946,14 +957,14 @@
    "h": "Man City",
    "a": "Crystal Palace",
    "ch": [],
-   "note": "Channel to be confirmed",
+   "note": "Not on UK TV",
    "tbc": false,
    "ph": true
   },
   {
    "t": "li",
    "iso": "2027-04-18T12:00:00+01:00",
-   "comp": "UEFA Women's Nations League Group Stage",
+   "comp": "UEFA Women's Nations League Group Stage",
    "h": "England",
    "a": "Austria",
    "ch": [
@@ -980,7 +991,7 @@
   {
    "t": "li",
    "iso": "2027-04-23T12:00:00+01:00",
-   "comp": "UEFA Women's Nations League Group Stage",
+   "comp": "UEFA Women's Nations League Group Stage",
    "h": "Austria",
    "a": "England",
    "ch": [
@@ -997,7 +1008,7 @@
    "h": "Chelsea",
    "a": "Man City",
    "ch": [],
-   "note": "Channel to be confirmed",
+   "note": "Not on UK TV",
    "tbc": false,
    "ph": true
   },
@@ -1019,7 +1030,7 @@
    "h": "Man City",
    "a": "Brentford FC",
    "ch": [],
-   "note": "Channel to be confirmed",
+   "note": "Not on UK TV",
    "tbc": false,
    "ph": true
   },
@@ -1077,7 +1088,7 @@
    "h": "Man City",
    "a": "Liverpool",
    "ch": [],
-   "note": "Channel to be confirmed",
+   "note": "Not on UK TV",
    "tbc": false,
    "ph": true
   },
@@ -1132,7 +1143,7 @@
    "h": "Ipswich Town",
    "a": "Man City",
    "ch": [],
-   "note": "Channel to be confirmed",
+   "note": "Not on UK TV",
    "tbc": false,
    "ph": true
   },
@@ -1233,7 +1244,7 @@
   {
    "t": "li",
    "iso": "2027-06-11T12:00:00+01:00",
-   "comp": "UEFA Women's Nations League Group Stage",
+   "comp": "UEFA Women's Nations League Group Stage",
    "h": "France",
    "a": "England",
    "ch": [
@@ -1246,7 +1257,7 @@
   {
    "t": "li",
    "iso": "2027-06-15T12:00:00+01:00",
-   "comp": "UEFA Women's Nations League Group Stage",
+   "comp": "UEFA Women's Nations League Group Stage",
    "h": "England",
    "a": "Portugal",
    "ch": [
@@ -1273,7 +1284,7 @@
   {
    "t": "li",
    "iso": "2027-06-25T20:00:00+01:00",
-   "comp": "FIFA Women's World Cup 2027 Group B",
+   "comp": "FIFA Women's World Cup 2027 Group B",
    "h": "England",
    "a": "Morocco",
    "ch": [],
@@ -1283,7 +1294,7 @@
   {
    "t": "li",
    "iso": "2027-06-30T22:00:00+01:00",
-   "comp": "FIFA Women's World Cup 2027 Group B",
+   "comp": "FIFA Women's World Cup 2027 Group B",
    "h": "England",
    "a": "Colombia",
    "ch": [],
@@ -1307,7 +1318,7 @@
   {
    "t": "li",
    "iso": "2027-07-05T20:00:00+01:00",
-   "comp": "FIFA Women's World Cup 2027 Group B",
+   "comp": "FIFA Women's World Cup 2027 Group B",
    "h": "Denmark",
    "a": "England",
    "ch": [],
