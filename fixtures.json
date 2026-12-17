@@ -1,49 +1,49 @@
 {
- "updated": "17 Dec 2026, 14:32",
- "updated_iso": "2026-12-17T14:32:25.881595+00:00",
+ "updated": "17 Dec 2026, 22:11",
+ "updated_iso": "2026-12-17T22:11:07.364343+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
+   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
    "from": "man-city-on-tv.html",
    "count": 9
   },
   "mw": {
-   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
+   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 5
   },
   "aw": {
-   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
+   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 5
   },
   "mu": {
-   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
+   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
    "from": "man-utd-women-on-tv.html",
    "count": 5
   },
   "cw": {
-   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
+   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 5
   },
   "li": {
-   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
+   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
    "from": "england-women-on-tv.html",
    "count": 9
   },
   "en": {
-   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
+   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
+   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
    "from": "api.jolpi.ca",
    "count": 24
   },
   "calendars": {
-   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
+   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
    "from": "fixtur.es",
    "count": 54
   }
@@ -171,6 +171,7 @@
    "a": "Man City",
    "ch": [
     "TNT Sports 1",
+    "TNT Sports Ultimate",
     "HBO Max"
    ],
    "note": "",
@@ -1245,8 +1246,11 @@
    "comp": "FIFA Women's World Cup 2027 Group B",
    "h": "England",
    "a": "Morocco",
-   "ch": [],
-   "note": "Channel to be confirmed",
+   "ch": [
+    "ITV1",
+    "ITVX"
+   ],
+   "note": "",
    "tbc": false
   },
   {
@@ -1255,7 +1259,10 @@
    "comp": "FIFA Women's World Cup 2027 Group B",
    "h": "England",
    "a": "Colombia",
-   "ch": [],
+   "ch": [
+    "BBC",
+    "BBC iPlayer"
+   ],
    "note": "Channel to be confirmed",
    "tbc": false
   },
@@ -1279,7 +1286,10 @@
    "comp": "FIFA Women's World Cup 2027 Group B",
    "h": "Denmark",
    "a": "England",
-   "ch": [],
+   "ch": [
+    "BBC",
+    "BBC iPlayer"
+   ],
    "note": "Channel to be confirmed",
    "tbc": false
   },
