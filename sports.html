@@ -236,7 +236,8 @@ function chans(f){
   join(c=>/^ITV(?!X)/i.test(c),c=>/^ITVX$/i.test(c),"ITVX");
   return ch;
 }
-// An unconfirmed channel is written "ITV (TBC)", "Sky Sports (TBC)", "ITV/ITVX (TBC)" in the same box (no separate TBC badge).
+// An unconfirmed channel is written "ITV (TBC)", "ITV/ITVX (TBC)" in the same box (no separate TBC badge).
+// A plain "Sky Sports" is shown as just "Sky Sports" (no TBC); it turns into the real channel when the listing is updated.
 // The listings give a generic name (Sky Sports, ITV, BBC...) when the exact channel isn't known yet; if none is generic, every channel on the match is marked.
 const GENERIC=/^(Sky Sports|BBC|ITV|TNT Sports|Premier Sports)(\/(iPlayer|ITVX))?$/;
 const chanUnconf=f=>/channel/i.test(f.note);   // only when the channel itself is unconfirmed (an unconfirmed kick-off time shows as "Time TBC" by the date)
@@ -244,7 +245,7 @@ function chanList(f){
   const list=chans(f);
   if(!chanUnconf(f))return {list,marked:false};
   const generic=list.some(c=>GENERIC.test(c));
-  return {list:list.map(c=>(!generic||GENERIC.test(c))?c+" (TBC)":c),marked:true};
+  return {list:list.map(c=>c==="Sky Sports"?c:(!generic||GENERIC.test(c))?c+" (TBC)":c),marked:true};
 }
 function chanRow(f,ref,now){
   const b=chanBadges(f),last=b.pop();
