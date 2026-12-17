@@ -1,49 +1,49 @@
 {
- "updated": "17 Dec 2026, 13:17",
- "updated_iso": "2026-12-17T13:17:34.011991+00:00",
+ "updated": "17 Dec 2026, 14:32",
+ "updated_iso": "2026-12-17T14:32:25.881595+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-17T13:17:34.011991+00:00",
+   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
    "from": "man-city-on-tv.html",
    "count": 9
   },
   "mw": {
-   "last_ok_iso": "2026-12-17T13:17:34.011991+00:00",
+   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 5
   },
   "aw": {
-   "last_ok_iso": "2026-12-17T13:17:34.011991+00:00",
+   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 5
   },
   "mu": {
-   "last_ok_iso": "2026-12-17T13:17:34.011991+00:00",
+   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
    "from": "man-utd-women-on-tv.html",
    "count": 5
   },
   "cw": {
-   "last_ok_iso": "2026-12-17T13:17:34.011991+00:00",
+   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 5
   },
   "li": {
-   "last_ok_iso": "2026-12-17T13:17:34.011991+00:00",
+   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
    "from": "england-women-on-tv.html",
    "count": 9
   },
   "en": {
-   "last_ok_iso": "2026-12-17T13:17:34.011991+00:00",
+   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-17T13:17:34.011991+00:00",
+   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
    "from": "api.jolpi.ca",
    "count": 24
   },
   "calendars": {
-   "last_ok_iso": "2026-12-17T13:17:34.011991+00:00",
+   "last_ok_iso": "2026-12-17T14:32:25.881595+00:00",
    "from": "fixtur.es",
    "count": 54
   }
@@ -55,8 +55,11 @@
    "comp": "Women's Super League",
    "h": "Brighton & Hove Albion",
    "a": "Chelsea",
-   "ch": [],
-   "note": "Channel to be confirmed",
+   "ch": [
+    "WSL YouTube",
+    "Sky Sports+"
+   ],
+   "note": "",
    "tbc": false
   },
   {
@@ -89,8 +92,11 @@
    "comp": "Women's Super League",
    "h": "Charlton Athletic",
    "a": "Arsenal",
-   "ch": [],
-   "note": "Channel to be confirmed",
+   "ch": [
+    "WSL YouTube",
+    "Sky Sports+"
+   ],
+   "note": "",
    "tbc": false
   },
   {
