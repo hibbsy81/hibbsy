@@ -34,7 +34,7 @@
 	--menu-hover:rgba(255,255,255,.07);
 	box-sizing:border-box;
 }
-html{overscroll-behavior-y:contain;scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%;touch-action:manipulation}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%;touch-action:manipulation}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{
@@ -237,11 +237,6 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(11
 .swipe.reo .card{transform:scale(1.02);box-shadow:0 16px 38px rgba(0,0,0,.55)}
 body.reordering,body.reordering *{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .card{-webkit-touch-callout:none}
-#ptr{position:fixed;left:50%;top:0;z-index:5;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:var(--menu-ink);background:var(--menu-glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--menu-line);box-shadow:0 6px 18px rgba(0,0,0,.3);opacity:0;transform:translate(-50%,-40px);pointer-events:none}
-#ptr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
-#ptr.spin svg{transform:none;animation:ptrspin .8s linear infinite}
-@keyframes ptrspin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){#ptr.spin svg{animation:none}}
 .dangerbtn{color:var(--danger)}
 #syStatus{min-height:2.8em}
 .linkbtn{background:none;border:0;padding:4px;color:var(--muted);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -301,7 +296,6 @@ html.standalone header{padding-right:0}
 <div id="list"></div>
 <div class="backup"><span>Sort:</span><button type="button" id="sortBtn">By date</button><span aria-hidden="true">·</span><button type="button" id="syncBtn" data-s="off">Sync</button></div>
 </main>
-<div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastUndo">Undo</button></div>
 
 <div class="ov" id="ovSync" hidden>
@@ -590,7 +584,13 @@ SY={url:url,short:short,code:code,first:!!join,last:0};saveSY();$('syKey').value
 function urlOk(u){return /^https:\/\/[^\s/]+\.[^\s/]+/.test(u)}
 $('syncBtn').addEventListener('click',openSync);
 $('syClose').addEventListener('click',closeSync);
-$('syKey').addEventListener('input',function(){var v=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12),o='',i;for(i=0;i<v.length;i++)o+=(i&&i%4===0?'-':'')+v.charAt(i);this.value=o});
+var keyPrev='';
+$('syKey').addEventListener('input',function(e){
+var raw=this.value,v=raw.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12),del=!!(e.inputType&&e.inputType.indexOf('delete')===0),o='',i;
+if(del&&keyPrev.slice(-1)==='-'&&raw===keyPrev.slice(0,-1))v=v.slice(0,-1);
+for(i=0;i<v.length;i++)o+=(i&&i%4===0?'-':'')+v.charAt(i);
+if(!del&&v.length&&v.length%4===0&&v.length<12)o+='-';
+this.value=keyPrev=o});
 $('ovSync').addEventListener('click',function(e){if(e.target===this)closeSync()});
 $('syCreate').addEventListener('click',function(){var u=srvUrl();if(!urlOk(u)){$('syErr').textContent='Sync isn’t set up on this page.';return}linkUp(u,newShort(),false)});
 $('syConnect').addEventListener('click',function(){var sh=normShort($('syKey').value),u=srvUrl();
@@ -605,32 +605,6 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)sche
 window.addEventListener('online',function(){scheduleSync(300)});
 setInterval(function(){if(!document.hidden)scheduleSync(0)},30000);
 setSyncState(SY?'busy':'off');if(SY)migrateSY().then(function(){scheduleSync(300)});
-
-/* Pull down from the top of the page to refresh (reloads the page, which also syncs) */
-(function(){
-var ind=$('ptr'),icon=ind.firstElementChild,y0=0,x0=0,p=0,on=false,busy=false,TH=56,HOLD=64;
-function movers(){return [].slice.call(document.querySelectorAll('main>header,#list,.backup,nav.menu'))}
-function pose(v,anim){
-var tr=anim?'transform .3s cubic-bezier(.2,.8,.2,1)':'none';
-movers().forEach(function(e){e.style.transition=tr;e.style.transform=v?'translateY('+v+'px)':''});
-ind.style.transition=anim?'transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s':'none';
-ind.style.opacity=String(Math.max(0,Math.min(1,(v-8)/32)));
-ind.style.transform='translate(-50%,'+Math.round((v-40)/2)+'px)';
-if(!busy)icon.style.transform='rotate('+Math.round(v*4)+'deg)'}
-function run(){busy=true;icon.style.transform='';ind.classList.add('spin');pose(HOLD,true);setTimeout(function(){location.reload()},450)}
-document.addEventListener('touchstart',function(e){
-on=false;p=0;
-if(busy||reo||e.touches.length!==1||window.scrollY>0||document.querySelector('.ov:not([hidden])'))return;
-on=true;y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});
-document.addEventListener('touchmove',function(e){
-if(!on)return;
-var dy=e.touches[0].clientY-y0,dx=e.touches[0].clientX-x0;
-if(p===0&&(dy<-4||Math.abs(dx)>Math.abs(dy)+4)){on=false;return}
-if(dy>0&&window.scrollY<=0){if(e.cancelable)e.preventDefault();p=Math.min(110,dy*0.5);pose(p,false)}},{passive:false});
-function end(){if(!on)return;on=false;if(p>=TH)run();else{pose(0,true);p=0}}
-document.addEventListener('touchend',end);
-document.addEventListener('touchcancel',end);
-})();
 
 /* Installed web app (iPhone home-screen app reports navigator.standalone) */
 if(window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)){document.documentElement.classList.add('standalone')}
