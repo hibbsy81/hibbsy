@@ -1,51 +1,51 @@
 {
- "updated": "17 Dec 2026, 22:11",
- "updated_iso": "2026-12-17T22:11:07.364343+00:00",
+ "updated": "18 Dec 2026, 12:54",
+ "updated_iso": "2026-12-18T12:54:37.752396+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
+   "last_ok_iso": "2026-12-18T12:54:37.752396+00:00",
    "from": "man-city-on-tv.html",
    "count": 9
   },
   "mw": {
-   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
+   "last_ok_iso": "2026-12-18T12:54:37.752396+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 5
   },
   "aw": {
-   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
+   "last_ok_iso": "2026-12-18T12:54:37.752396+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 5
   },
   "mu": {
-   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
+   "last_ok_iso": "2026-12-18T12:54:37.752396+00:00",
    "from": "man-utd-women-on-tv.html",
    "count": 5
   },
   "cw": {
-   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
+   "last_ok_iso": "2026-12-18T12:54:37.752396+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 5
   },
   "li": {
-   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
+   "last_ok_iso": "2026-12-18T12:54:37.752396+00:00",
    "from": "england-women-on-tv.html",
    "count": 9
   },
   "en": {
-   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
+   "last_ok_iso": "2026-12-18T12:54:37.752396+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
+   "last_ok_iso": "2026-12-18T12:54:37.752396+00:00",
    "from": "api.jolpi.ca",
    "count": 24
   },
   "calendars": {
-   "last_ok_iso": "2026-12-17T22:11:07.364343+00:00",
+   "last_ok_iso": "2026-12-18T12:54:37.752396+00:00",
    "from": "fixtur.es",
-   "count": 54
+   "count": 55
   }
  },
  "fixtures": [
@@ -107,8 +107,7 @@
    "a": "Tottenham Hotspur",
    "ch": [
     "BBC iPlayer",
-    "Sky Sports Mix",
-    "WSL YouTube"
+    "Sky Sports Mix"
    ],
    "note": "",
    "tbc": false
@@ -448,6 +447,17 @@
    ],
    "note": "",
    "tbc": false
+  },
+  {
+   "t": "mc",
+   "iso": "2027-02-02T12:00:00+00:00",
+   "comp": "",
+   "h": "Man City",
+   "a": "Everton",
+   "ch": [],
+   "note": "Kick-off time and channel to be confirmed",
+   "tbc": true,
+   "ph": true
   },
   {
    "t": "mc",
