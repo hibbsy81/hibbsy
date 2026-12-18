@@ -1,11 +1,12 @@
 // Offline support for countdown.html (Numbers and Letters). Only the game's own files and its Google Fonts are handled;
 // every other request in this folder (for example index.html) goes straight to the network.
-var VERSION = 'countdown-v7';
+var VERSION = 'countdown-v8';
 var CORE = [
   'countdown.html',
   'countdown.css',
   'countdown.js',
   'countdown-letters.js',
+  'countdown-sound.js',
   'countdown-words.txt',
   'countdown-favicon.svg',
   'countdown.webmanifest',

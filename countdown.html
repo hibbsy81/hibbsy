@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Bricolage+Grotesque:wght@800&family=Figtree:wght@400;500;600;700&family=Share+Tech+Mono&display=swap">
-<link rel="stylesheet" href="countdown.css?v=3">
+<link rel="stylesheet" href="countdown.css?v=4">
 <script>/* Installed web app: mark the page so the site menu can be hidden. */(function(){try{if(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches))document.documentElement.classList.add("app");}catch(e){}})();</script>
 <script src="menu.js?v=19" defer></script>
 </head>
@@ -25,9 +25,12 @@
     <p class="tagline" id="tagline">Six tiles, one target, thirty seconds.</p>
   </header>
 
-  <div class="seg modes" id="modes" role="group" aria-label="Game">
-    <button type="button" data-mode="numbers" aria-pressed="true">Numbers</button>
-    <button type="button" data-mode="letters" aria-pressed="false">Letters</button>
+  <div class="modebar">
+    <div class="seg modes" id="modes" role="group" aria-label="Game">
+      <button type="button" data-mode="numbers" aria-pressed="true">Numbers</button>
+      <button type="button" data-mode="letters" aria-pressed="false">Letters</button>
+    </div>
+    <button class="btn soft" type="button" id="sound" aria-pressed="true">Sound on</button>
   </div>
 
   <!-- ===================== NUMBERS ===================== -->
@@ -165,7 +168,8 @@
     </footer>
   </div>
 </div>
-<script src="countdown.js?v=2"></script>
-<script src="countdown-letters.js?v=1"></script>
+<script src="countdown-sound.js?v=1"></script>
+<script src="countdown.js?v=3"></script>
+<script src="countdown-letters.js?v=2"></script>
 </body>
 </html>

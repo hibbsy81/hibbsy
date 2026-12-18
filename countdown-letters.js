@@ -249,6 +249,7 @@
       phase = 'timeup';
       errorMsg = '';
       updateClock(0);
+      if (window.CountdownSound) CountdownSound.timeUp();
       renderAll();
     }
   }

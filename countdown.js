@@ -330,6 +330,7 @@
     clearInterval(timerId);
     buzzer = closestTile();
     phase = 'timeup';
+    if (window.CountdownSound) CountdownSound.timeUp();
     errorMsg = '';
     updateClock(0);
     renderAll();

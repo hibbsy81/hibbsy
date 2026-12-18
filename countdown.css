@@ -32,7 +32,7 @@
 
   /* Hibbs menu (menu.js / menu.css): colours follow this page's theme */
   --menu-ink: var(--ink);
-  --menu-accent: #4da3ff;   /* the blue glow: change it here */
+  --menu-accent: var(--amber);
   --menu-glass: color-mix(in srgb, var(--panel) 82%, transparent);
   --menu-line: color-mix(in srgb, var(--ink) 10%, transparent);
   --menu-hover: color-mix(in srgb, var(--ink) 7%, transparent);
@@ -268,3 +268,5 @@ kbd { font: 600 0.82em var(--font-body); border: 1px solid var(--line); border-b
 .words { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 8px 0 0; padding: 0; }
 .words li { padding: 4px 12px; border-radius: 999px; background: var(--bg); font: 700 1.25rem/1.2 var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; }
 .words li.nine { background: var(--amber); color: #1c1503; }
+
+.modebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
