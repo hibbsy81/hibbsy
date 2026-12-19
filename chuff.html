@@ -681,9 +681,9 @@ if(Date.now()-last>150){last=Date.now();var f=document.createElement('i');f.clas
 requestAnimationFrame(frame)})()}
 })();
 
-/* Milestone confetti: a burst the first time you open the app on the day a countdown hits 100, 50, 10, 1 or 0 days */
+/* Confetti: a burst the first time you open the app on the day itself */
 (function(){
-var MILES=[100,50,10,1,0];
+var MILES=[0];
 function burst(el,cols){
 var c=document.createElement('canvas'),dpr=window.devicePixelRatio||1,W=window.innerWidth,H=window.innerHeight,r=el?el.getBoundingClientRect():null,ox=r?Math.max(20,Math.min(W-20,r.left+r.width/2)):W/2,oy=r?Math.max(60,Math.min(H-60,r.top+r.height/2)):H/3,ps=[],i;
 c.className='confetti';c.width=W*dpr;c.height=H*dpr;document.body.appendChild(c);
