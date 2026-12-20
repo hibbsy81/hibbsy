@@ -1,78 +1,54 @@
 {
- "updated": "19 Dec 2026, 12:21",
- "updated_iso": "2026-12-19T12:21:51.180740+00:00",
+ "updated": "20 Dec 2026, 12:28",
+ "updated_iso": "2026-12-20T12:28:31.244847+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-19T12:21:51.180740+00:00",
-   "from": "man-city-on-tv.html",
+   "last_ok_iso": "2026-12-19T21:25:19.584333+00:00",
+   "from": null,
    "count": 9
   },
   "mw": {
-   "last_ok_iso": "2026-12-19T12:21:51.180740+00:00",
-   "from": "man-city-women-on-tv.html",
+   "last_ok_iso": "2026-12-19T21:25:19.584333+00:00",
+   "from": null,
    "count": 5
   },
   "aw": {
-   "last_ok_iso": "2026-12-19T12:21:51.180740+00:00",
-   "from": "arsenal-women-on-tv.html",
+   "last_ok_iso": "2026-12-19T21:25:19.584333+00:00",
+   "from": null,
    "count": 5
   },
   "mu": {
-   "last_ok_iso": "2026-12-19T12:21:51.180740+00:00",
-   "from": "man-utd-women-on-tv.html",
+   "last_ok_iso": "2026-12-19T21:25:19.584333+00:00",
+   "from": null,
    "count": 5
   },
   "cw": {
-   "last_ok_iso": "2026-12-19T12:21:51.180740+00:00",
-   "from": "chelsea-women-on-tv.html",
-   "count": 5
+   "last_ok_iso": "2026-12-19T21:25:19.584333+00:00",
+   "from": null,
+   "count": 4
   },
   "li": {
-   "last_ok_iso": "2026-12-19T12:21:51.180740+00:00",
-   "from": "england-women-on-tv.html",
+   "last_ok_iso": "2026-12-19T21:25:19.584333+00:00",
+   "from": null,
    "count": 9
   },
   "en": {
-   "last_ok_iso": "2026-12-19T12:21:51.180740+00:00",
+   "last_ok_iso": "2026-12-20T12:28:31.244847+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-19T12:21:51.180740+00:00",
+   "last_ok_iso": "2026-12-20T12:28:31.244847+00:00",
    "from": "api.jolpi.ca",
    "count": 24
   },
   "calendars": {
-   "last_ok_iso": "2026-12-19T12:21:51.180740+00:00",
+   "last_ok_iso": "2026-12-20T12:28:31.244847+00:00",
    "from": "fixtur.es",
-   "count": 55
+   "count": 54
   }
  },
  "fixtures": [
-  {
-   "t": "cw",
-   "iso": "2026-12-19T12:45:00+00:00",
-   "comp": "Women's Super League",
-   "h": "Brighton & Hove Albion",
-   "a": "Chelsea",
-   "ch": [
-    "WSL YouTube",
-    "Sky Sports+"
-   ],
-   "note": "",
-   "tbc": false
-  },
-  {
-   "t": "mc",
-   "iso": "2026-12-19T15:00:00+00:00",
-   "comp": "",
-   "h": "Man City",
-   "a": "Hull City",
-   "ch": [],
-   "note": "Not on UK TV",
-   "tbc": false,
-   "ph": true
-  },
   {
    "t": "mw",
    "iso": "2026-12-20T12:00:00+00:00",
