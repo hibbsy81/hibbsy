@@ -1,93 +1,54 @@
 {
- "updated": "20 Dec 2026, 12:28",
- "updated_iso": "2026-12-20T12:28:31.244847+00:00",
+ "updated": "20 Dec 2026, 21:42",
+ "updated_iso": "2026-12-20T21:42:20.839931+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-19T21:25:19.584333+00:00",
-   "from": null,
+   "last_ok_iso": "2026-12-20T21:42:20.839931+00:00",
+   "from": "man-city-on-tv.html",
    "count": 9
   },
   "mw": {
-   "last_ok_iso": "2026-12-19T21:25:19.584333+00:00",
-   "from": null,
-   "count": 5
+   "last_ok_iso": "2026-12-20T21:42:20.839931+00:00",
+   "from": "man-city-women-on-tv.html",
+   "count": 6
   },
   "aw": {
-   "last_ok_iso": "2026-12-19T21:25:19.584333+00:00",
-   "from": null,
-   "count": 5
+   "last_ok_iso": "2026-12-20T21:42:20.839931+00:00",
+   "from": "arsenal-women-on-tv.html",
+   "count": 6
   },
   "mu": {
-   "last_ok_iso": "2026-12-19T21:25:19.584333+00:00",
-   "from": null,
-   "count": 5
+   "last_ok_iso": "2026-12-20T21:42:20.839931+00:00",
+   "from": "man-utd-women-on-tv.html",
+   "count": 4
   },
   "cw": {
-   "last_ok_iso": "2026-12-19T21:25:19.584333+00:00",
-   "from": null,
+   "last_ok_iso": "2026-12-20T21:42:20.839931+00:00",
+   "from": "chelsea-women-on-tv.html",
    "count": 4
   },
   "li": {
-   "last_ok_iso": "2026-12-19T21:25:19.584333+00:00",
-   "from": null,
+   "last_ok_iso": "2026-12-20T21:42:20.839931+00:00",
+   "from": "england-women-on-tv.html",
    "count": 9
   },
   "en": {
-   "last_ok_iso": "2026-12-20T12:28:31.244847+00:00",
+   "last_ok_iso": "2026-12-20T21:42:20.839931+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-20T12:28:31.244847+00:00",
+   "last_ok_iso": "2026-12-20T21:42:20.839931+00:00",
    "from": "api.jolpi.ca",
    "count": 24
   },
   "calendars": {
-   "last_ok_iso": "2026-12-20T12:28:31.244847+00:00",
+   "last_ok_iso": "2026-12-20T21:42:20.839931+00:00",
    "from": "fixtur.es",
    "count": 54
   }
  },
  "fixtures": [
-  {
-   "t": "mw",
-   "iso": "2026-12-20T12:00:00+00:00",
-   "comp": "Women's Super League",
-   "h": "Man City",
-   "a": "Everton",
-   "ch": [
-    "Sky Sports Premier League",
-    "Sky Sports Mix"
-   ],
-   "note": "",
-   "tbc": false
-  },
-  {
-   "t": "aw",
-   "iso": "2026-12-20T12:00:00+00:00",
-   "comp": "Women's Super League",
-   "h": "Charlton Athletic",
-   "a": "Arsenal",
-   "ch": [
-    "WSL YouTube",
-    "Sky Sports+"
-   ],
-   "note": "",
-   "tbc": false
-  },
-  {
-   "t": "mu",
-   "iso": "2026-12-20T14:30:00+00:00",
-   "comp": "Women's Super League",
-   "h": "Man Utd",
-   "a": "Tottenham Hotspur",
-   "ch": [
-    "BBC iPlayer",
-    "Sky Sports Mix"
-   ],
-   "note": "",
-   "tbc": false
-  },
   {
    "t": "mc",
    "iso": "2026-12-26T20:00:00+00:00",
@@ -436,6 +397,30 @@
    "ph": true
   },
   {
+   "t": "mw",
+   "iso": "2027-02-03T20:00:00+00:00",
+   "comp": "Women's Champions League Knockout Round Play-Off 1st Leg",
+   "h": "Benfica",
+   "a": "Man City",
+   "ch": [
+    "Disney+"
+   ],
+   "note": "",
+   "tbc": false
+  },
+  {
+   "t": "aw",
+   "iso": "2027-02-04T20:00:00+00:00",
+   "comp": "Women's Champions League Knockout Round Play-Off 1st Leg",
+   "h": "PSG",
+   "a": "Arsenal",
+   "ch": [
+    "Disney+"
+   ],
+   "note": "",
+   "tbc": false
+  },
+  {
    "t": "mc",
    "iso": "2027-02-06T15:00:00+00:00",
    "comp": "",
@@ -491,6 +476,18 @@
    "ph": true
   },
   {
+   "t": "mw",
+   "iso": "2027-02-10T17:45:00+00:00",
+   "comp": "Women's Champions League Knockout Round Play-Off 2nd Leg",
+   "h": "Man City",
+   "a": "Benfica",
+   "ch": [
+    "Disney+"
+   ],
+   "note": "",
+   "tbc": false
+  },
+  {
    "t": "mc",
    "iso": "2027-02-10T20:00:00+00:00",
    "comp": "",
@@ -500,6 +497,18 @@
    "note": "Channel to be confirmed",
    "tbc": false,
    "ph": true
+  },
+  {
+   "t": "aw",
+   "iso": "2027-02-11T20:00:00+00:00",
+   "comp": "Women's Champions League Knockout Round Play-Off 2nd Leg",
+   "h": "Arsenal",
+   "a": "PSG",
+   "ch": [
+    "Disney+"
+   ],
+   "note": "",
+   "tbc": false
   },
   {
    "t": "aw",
