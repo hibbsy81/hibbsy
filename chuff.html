@@ -285,26 +285,6 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(11
 .backup button{background:none;border:0;padding:6px 8px;border-radius:8px;color:var(--muted);font-size:12px;font-weight:600;transition:color .15s}
 .backup button:hover{color:var(--text)}
 .backup button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.ovf{position:fixed;inset:0;z-index:35;display:flex;padding:max(14px,env(safe-area-inset-top,0px)) 14px max(14px,env(safe-area-inset-bottom,0px));background:#05080d;animation:fin .25s ease-out}
-.ovf[hidden]{display:none}
-@keyframes fin{from{opacity:0}}
-body.focusing{overflow:hidden}
-.card.big{flex:1;margin:0;min-height:0;padding:28px 20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;background-position:center bottom 18px!important;background-size:auto 36%!important}
-.card.big .name{font-size:clamp(26px,7.5vw,40px);line-height:1.15}
-.card.big .when{font-size:15px}
-.card.big .name .pinmark{display:none}
-.card.big.yp{background-position:right 18px top 18px!important;background-size:46px 46px!important}
-.card.big.yp .ypbar{width:100%;max-width:420px;margin-top:26px}
-.fsub{margin-top:14px;font-size:15px;color:var(--muted)}
-.fcount{display:flex;gap:10px;margin-top:26px;justify-content:center;flex-wrap:wrap}
-.fcount .u{min-width:68px;padding:12px 8px}
-.fcount .u b{font-size:clamp(30px,10vw,54px);line-height:1.1}
-.fcount .u span{font-size:12px}
-.msg.big{margin-top:26px;font-size:clamp(28px,8vw,44px);font-weight:700}
-.fhint{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;color:var(--muted);pointer-events:none}
-.fclose{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:2;width:42px;height:42px;padding:0;border-radius:50%;font-size:26px;line-height:1;color:var(--text);background:var(--menu-glass);border:1px solid var(--menu-line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.card.big.ny::before,.card.big.ny::after,.card.big.ny>.fwc{bottom:auto;height:40%;top:4%}
-@media (prefers-reduced-motion:reduce){.ovf{animation:none}}
 .toast{position:fixed;z-index:30;left:max(16px,env(safe-area-inset-left,0px));right:calc(94px + env(safe-area-inset-right,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 12px 10px 16px;color:var(--menu-ink);font-size:14px;background:var(--menu-glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--menu-line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s,transform .25s,visibility 0s .25s}
 .toast.show{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .25s,visibility 0s}
 .toast button{flex:none;background:none;border:0;padding:6px 10px;border-radius:10px;color:var(--accent);font-size:14px;font-weight:700}
@@ -376,7 +356,6 @@ html.standalone header{padding-right:0}
 <div id="list"></div>
 <div class="backup"><span>Sort:</span><button type="button" id="sortBtn">By date</button><span aria-hidden="true">·</span><button type="button" id="syncBtn" data-s="off">Sync</button></div>
 </main>
-<div class="ovf" id="focus" role="dialog" aria-modal="true" aria-label="Countdown" hidden><div class="card big" id="focusCard"></div><button class="fclose" type="button" id="focusClose" aria-label="Close">×</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastUndo">Undo</button></div>
 
 <div class="ov" id="ovSync" hidden>
@@ -442,14 +421,13 @@ function theme(it){if(isYP(it))return'yp';if(/-12-25$/.test(it.date))return'xmas
 var lastOut='',noClickUntil=0,unitMode={};
 try{unitMode=JSON.parse(localStorage.getItem('countdowns.units')||'{}')||{}}catch(e){unitMode={}}
 function unitsHtml(o,d,now){
-var id=o.it.id,m=unitMode[id]||0,a=' data-u="'+id+'" role="button" tabindex="0" aria-label="Change units"',ms=o.t-now;
+var id=o.it.id,m=unitMode[id]||0;if(m>2)m=0;var a=' data-u="'+id+'" role="button" tabindex="0" aria-label="Change units"',ms=o.t-now;
 function box(v,l,live){return'<div class="u"'+a+'><b'+(live?' data-live="'+live+'"':'')+'>'+v+'</b><span>'+l+'</span></div>'}
 if(m===1){var w=Math.floor(d/7),r=d%7,h='';if(w>0)h+=box(w,w===1?'week':'weeks');if(r>0||w===0)h+=box(r,r===1?'day':'days');return'<div class="units">'+h+'</div>'}
 if(m===2){var hr=Math.max(0,Math.floor(ms/36e5));return'<div class="units">'+box(hr.toLocaleString(),hr===1?'hour':'hours',id+'|h')+'</div>'}
-if(m===3){var mi=Math.max(0,Math.floor(ms/6e4));return'<div class="units">'+box(mi.toLocaleString(),mi===1?'minute':'minutes',id+'|m')+'</div>'}
 if(d===1)return'<div class="units"><div class="u tm"'+a+'><b>Tomorrow</b></div></div>';
 return'<div class="units">'+box(d,'days')+'</div>'}
-function cycleUnits(id){unitMode[id]=((unitMode[id]||0)+1)%4;try{localStorage.setItem('countdowns.units',JSON.stringify(unitMode))}catch(e){}lastOut='';render()}
+function cycleUnits(id){unitMode[id]=(((unitMode[id]||0)%3)+1)%3;try{localStorage.setItem('countdowns.units',JSON.stringify(unitMode))}catch(e){}render()}
 function build(now){var today=new Date(now).toDateString();return items.map(function(it,i){var t=ts(it);return{it:it,i:i,t:t,cat:isYP(it)?0:(t>now?1:(new Date(t).toDateString()===today?0:2))}})}
 function pinCmp(a,b){return (a.it.pinned?0:1)-(b.it.pinned?0:1)}
 function dateCmp(a,b){var c=pinCmp(a,b);if(c)return c;if(a.cat!==b.cat)return a.cat-b.cat;return a.cat===2?b.t-a.t:a.t-b.t}
@@ -458,7 +436,7 @@ function gripBtn(o,past){if(sortMode!=='mine'||(past&&!o.it.pinned))return'';ret
 function render(){
 if(reo||(drag&&drag.lock==='x'))return;
 var now=Date.now(),L=$('list');
-if(!items.length){lastOut='';L.innerHTML='<div class="empty">No dates yet. Tap the + button to start.</div>';return}
+if(!items.length){L.innerHTML='<div class="empty">No dates yet. Tap the + button to start.</div>';return}
 var arr=build(now);
 arr.sort(sortMode==='mine'?mineCmp:dateCmp);
 function cardHtml(o){
@@ -471,12 +449,27 @@ else{var n=Math.floor((now-o.t)/864e5);body='<div class="msg">Passed '+n+' day'+
 var th=theme(o.it);var cls=(past?' past':'')+(th?' '+th:' cal')+(o.cat===0&&!isYP(o.it)?' today':'');
 return'<div class="swipe'+(o.it.id===openId?(openSide>0?' open-r':' open-l'):'')+'" data-id="'+o.it.id+'" data-g="'+(o.it.pinned?'p':(past?'x':'a'))+'"><button class="edit-act" type="button" data-id="'+o.it.id+'" aria-label="Edit '+esc(o.it.name)+'">Edit</button><button class="del-act" type="button" data-id="'+o.it.id+'" aria-label="Delete '+esc(o.it.name)+'">Delete</button><div class="card'+cls+'" tabindex="0">'+(th==='ny'?'<i class="fwc" aria-hidden="true"></i>':'')+'<div class="tools'+(o.it.id===confirmId?' on':'')+'">'+gripBtn(o,past)+'<button class="tool pin'+(o.it.pinned?' on':'')+'" type="button" data-id="'+o.it.id+'" aria-pressed="'+(o.it.pinned?'true':'false')+'" aria-label="'+(o.it.pinned?'Unpin ':'Pin ')+esc(o.it.name)+'" title="'+(o.it.pinned?'Unpin':'Pin to top')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3z"/></svg></button><button class="tool ed" type="button" data-id="'+o.it.id+'" aria-label="Edit '+esc(o.it.name)+'" title="Edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="tool dl'+(o.it.id===confirmId?' confirm':'')+'" type="button" data-id="'+o.it.id+'" aria-label="Delete '+esc(o.it.name)+'" title="Delete">'+(o.it.id===confirmId?'Delete':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>')+'</button></div><div class="top"><div><div class="name">'+(o.it.pinned?'<svg class="pinmark" viewBox="0 0 24 24" aria-label="Pinned"><path d="M12 17v5"/><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3z"/></svg>':'')+esc(o.it.name)+'</div><div class="when">'+(isYP(o.it)?new Date(now).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):fmt(o.it))+(o.it.repeat?' · every year':'')+'</div></div></div>'+body+'</div></div>'}
 var act=arr.filter(function(o){return o.cat<2||o.it.pinned}),old=arr.filter(function(o){return o.cat===2&&!o.it.pinned});
-var h=act.map(cardHtml).join('');
-if(old.length){h+='<div class="pasthead"><button class="pastbtn" type="button" aria-expanded="'+pastOpen+'"><span class="chev'+(pastOpen?' o':'')+'" aria-hidden="true">›</span>Past <span class="cnt">'+old.length+'</span></button>'+(pastOpen?'<button class="pastclear" type="button">'+(clearArm?'Tap again to clear':'Clear all')+'</button>':'')+'</div>';if(pastOpen)h+=old.map(cardHtml).join('')}
-var out=h+'<div class="hint">Swipe right to edit, left to delete'+(sortMode==='mine'?' · hold and drag to reorder':'')+'<br>Tap a card for a full-screen countdown, or a number to change units</div>';
-var live=[],sig=out.replace(/<b data-live="([^"]+)">([^<]*)<\/b>/g,function(m,k,v){live.push([k,v]);return'<b data-live="'+k+'"></b>'});
-if(sig===lastOut){live.forEach(function(q){var n=L.querySelector('[data-live="'+q[0]+'"]');if(n&&n.textContent!==q[1])n.textContent=q[1]});return}
-lastOut=sig;L.innerHTML=out}
+var segs=act.map(function(o){return{k:o.it.id,h:cardHtml(o)}});
+if(old.length){segs.push({k:'#past',h:'<div class="pasthead"><button class="pastbtn" type="button" aria-expanded="'+pastOpen+'"><span class="chev'+(pastOpen?' o':'')+'" aria-hidden="true">›</span>Past <span class="cnt">'+old.length+'</span></button>'+(pastOpen?'<button class="pastclear" type="button">'+(clearArm?'Tap again to clear':'Clear all')+'</button>':'')+'</div>'});if(pastOpen)old.forEach(function(o){segs.push({k:o.it.id,h:cardHtml(o)})})}
+segs.push({k:'#hint',h:'<div class="hint">Swipe right to edit, left to delete'+(sortMode==='mine'?' · hold and drag to reorder':'')+'<br>Tap a number to change units</div>'});
+reconcile(L,segs)}
+function reconcile(L,segs){
+var cur={},keys={};
+[].slice.call(L.children).forEach(function(el){if(el.__k)cur[el.__k]=el;else L.removeChild(el)});
+segs.forEach(function(sg){keys[sg.k]=1;var live=[];sg.s=sg.h.replace(/<b data-live="([^"]+)">([^<]*)<\/b>/g,function(m,k,v){live.push([k,v]);return'<b data-live="'+k+'"></b>'}).replace(/ open-[lr]/,'');sg.live=live});
+Object.keys(cur).forEach(function(k){if(!keys[k]){L.removeChild(cur[k]);delete cur[k]}});
+var UNITS=/<div class="units">[\s\S]*?<\/div><\/div>/,ref=L.firstElementChild;
+segs.forEach(function(sg){
+var el=cur[sg.k];
+if(el&&el.__s===sg.s){sg.live.forEach(function(q){var n=el.querySelector('[data-live="'+q[0]+'"]');if(n&&n.textContent!==q[1])n.textContent=q[1]})}
+else{
+var t=document.createElement('div');t.innerHTML=sg.h;var ne=t.firstElementChild;ne.__k=sg.k;ne.__s=sg.s;
+if(el&&UNITS.test(el.__s)&&UNITS.test(sg.s)&&el.__s.replace(UNITS,'')===sg.s.replace(UNITS,'')){
+var ou=el.querySelector('.units'),nu=ne.querySelector('.units');if(ou&&nu){ou.parentNode.replaceChild(nu,ou);el.__s=sg.s}}
+else{if(el){L.replaceChild(ne,el);if(ref===el)ref=ne}el=ne}}
+if(el===ref)ref=ref.nextElementSibling;else L.insertBefore(el,ref)});
+[].forEach.call(L.querySelectorAll('.swipe.open-l,.swipe.open-r'),function(e){if(e.dataset.id!==openId)e.classList.remove('open-l','open-r')});
+if(openId){var oe=L.querySelector('.swipe[data-id="'+openId+'"]');if(oe&&!oe.classList.contains('open-l')&&!oe.classList.contains('open-r'))oe.classList.add(openSide>0?'open-r':'open-l')}}
 
 function openAdd(){editingId=null;$('addT').textContent='New countdown';$('saveBtn').textContent='Add';$('err').textContent='';$('ovAdd').hidden=false;$('n').focus()}
 function openEdit(id){var it=items.filter(function(i){return i.id===id})[0];if(!it)return;editingId=id;$('addT').textContent='Edit countdown';$('saveBtn').textContent='Save';$('err').textContent='';$('n').value=it.name;$('d').value=it.date;$('r').checked=!!it.repeat;$('p').checked=!!it.pinned;$('ovAdd').hidden=false;$('d').focus()}
@@ -538,7 +531,6 @@ var c=e.target.closest&&e.target.closest('.card');if(!c)return;
 var sw=c.parentNode;
 if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();closeOpen(sw);setOpen(sw,-1)}
 else if(e.key==='Enter'){e.preventDefault();openEdit(sw.dataset.id)}
-else if(e.key===' '){e.preventDefault();openFocus(sw.dataset.id)}
 else if(sortMode==='mine'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();moveBy(sw.dataset.id,e.key==='ArrowUp'?-1:1)}
 else if(e.key==='Escape')setOpen(sw,0)});
 $('list').addEventListener('click',function(e){
@@ -558,7 +550,7 @@ else{var tgt=items.filter(function(i){return i.id===tid});removeItems(tgt,'Delet
 return}
 var eb=e.target.closest('.edit-act');
 if(eb){var id=eb.dataset.id,sw=swipeEl(id);if(sw)setOpen(sw,0);openEdit(id);return}
-var b=e.target.closest('.del-act');if(!b){var cd=e.target.closest('.card');if(cd&&!e.target.closest('.tools'))openFocus(cd.parentNode.dataset.id);return}
+var b=e.target.closest('.del-act');if(!b)return;
 var tg=items.filter(function(i){return i.id===b.dataset.id});removeItems(tg,'Deleted '+(tg[0]?nm(tg[0]):''))});
 
 /* Reorder: hold a card (touch) or drag its grip (mouse) when Sort is "My order" */
@@ -585,7 +577,7 @@ var r=reo;if(!r)return;reo=null;clearInterval(r.timer);document.body.classList.r
 if(r.j!==r.i0){var ids=r.els.map(function(e){return e.dataset.id}),moved=ids.splice(r.i0,1)[0];ids.splice(r.j,0,moved);
 var slots=[],by={};items.forEach(function(it,i){by[it.id]=it;if(ids.indexOf(it.id)>-1)slots.push(i)});
 ids.forEach(function(id,k){items[slots[k]]=by[id]});orderU=Date.now();save()}
-lastOut='';noClickUntil=Date.now()+300;render()}
+r.els.forEach(function(e){e.style.transform='';e.style.transition='';e.classList.remove('reo')});noClickUntil=Date.now()+300;render()}
 function moveBy(id,dir){
 var el=swipeEl(id);if(!el||el.dataset.g==='x')return;
 var els=[].slice.call($('list').querySelectorAll('.swipe[data-g="'+el.dataset.g+'"]')),k=els.indexOf(el)+dir;if(k<0||k>=els.length)return;
@@ -758,39 +750,6 @@ burst(el,cols)}
 setTimeout(check,900);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,600)});
 })();
-
-/* Full-screen focus view: tap a card */
-var focusId=null,focusT=null;
-function pad2(n){return n<10?'0'+n:''+n}
-function focusBody(it){
-var now=Date.now(),t=ts(it);
-if(isYP(it)){var y=new Date(now).getFullYear(),left=Math.ceil((new Date(y+1,0,1).getTime()-now)/864e5);return ypBody(now)+'<div class="fsub">'+left+' day'+(left===1?'':'s')+' left in '+y+'</div>'}
-var ms=t-now;
-if(ms>0){var dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4),ss=Math.floor(ms%6e4/1e3);
-return'<div class="fcount"><div class="u"><b id="fd">'+dd.toLocaleString()+'</b><span id="fdl">'+(dd===1?'day':'days')+'</span></div><div class="u"><b id="fh">'+pad2(hh)+'</b><span>hours</span></div><div class="u"><b id="fm">'+pad2(mm)+'</b><span>mins</span></div><div class="u"><b id="fs">'+pad2(ss)+'</b><span>secs</span></div></div>'}
-if(new Date(t).toDateString()===new Date(now).toDateString())return'<div class="msg big">It’s today!</div>';
-var n=Math.floor((now-t)/864e5);return'<div class="msg big">Passed '+n+' day'+(n===1?'':'s')+' ago</div>'}
-function openFocus(id){
-var it=items.filter(function(i){return i.id===id})[0];if(!it)return;
-focusId=id;var th=theme(it);
-$('focusCard').className='card big '+(th||'cal');
-$('focusCard').innerHTML='<div class="name">'+esc(it.name)+'</div><div class="when">'+(isYP(it)?new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):fmt(it)+(it.repeat?' · every year':''))+'</div>'+focusBody(it)+'<div class="fhint">Tap anywhere to close</div>';
-$('focus').hidden=false;document.body.classList.add('focusing');
-clearInterval(focusT);focusT=setInterval(tickFocus,1000);
-$('focusClose').focus()}
-function tickFocus(){
-var it=items.filter(function(i){return i.id===focusId})[0];
-if(!it){closeFocus();return}
-if(isYP(it))return;
-var ms=ts(it)-Date.now(),fd=$('fd');
-if(ms<=0){if(fd)openFocus(focusId);return}
-if(!fd)return;
-var dd=Math.floor(ms/864e5);
-fd.textContent=dd.toLocaleString();$('fdl').textContent=dd===1?'day':'days';
-$('fh').textContent=pad2(Math.floor(ms%864e5/36e5));$('fm').textContent=pad2(Math.floor(ms%36e5/6e4));$('fs').textContent=pad2(Math.floor(ms%6e4/1e3))}
-function closeFocus(){clearInterval(focusT);focusT=null;focusId=null;$('focus').hidden=true;document.body.classList.remove('focusing')}
-$('focus').addEventListener('click',closeFocus);
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('focus').hidden)closeFocus()});
 
 /* Installed web app (iPhone home-screen app reports navigator.standalone) */
 if(window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)){document.documentElement.classList.add('standalone')}
