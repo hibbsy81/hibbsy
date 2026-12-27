@@ -1,49 +1,49 @@
 {
- "updated": "23 Dec 2026, 23:06",
- "updated_iso": "2026-12-23T23:06:02.867222+00:00",
+ "updated": "26 Dec 2026, 21:57",
+ "updated_iso": "2026-12-26T21:57:13.996415+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-23T13:56:27.158820+00:00",
+   "last_ok_iso": "2026-12-26T13:17:19.559021+00:00",
    "from": null,
    "count": 15
   },
   "mw": {
-   "last_ok_iso": "2026-12-23T13:56:27.158820+00:00",
+   "last_ok_iso": "2026-12-26T13:17:19.559021+00:00",
    "from": null,
    "count": 6
   },
   "aw": {
-   "last_ok_iso": "2026-12-23T13:56:27.158820+00:00",
+   "last_ok_iso": "2026-12-26T13:17:19.559021+00:00",
    "from": null,
    "count": 6
   },
   "mu": {
-   "last_ok_iso": "2026-12-23T13:56:27.158820+00:00",
+   "last_ok_iso": "2026-12-26T13:17:19.559021+00:00",
    "from": null,
    "count": 4
   },
   "cw": {
-   "last_ok_iso": "2026-12-23T13:56:27.158820+00:00",
+   "last_ok_iso": "2026-12-26T13:17:19.559021+00:00",
    "from": null,
    "count": 4
   },
   "li": {
-   "last_ok_iso": "2026-12-23T13:56:27.158820+00:00",
+   "last_ok_iso": "2026-12-26T13:17:19.559021+00:00",
    "from": null,
    "count": 9
   },
   "en": {
-   "last_ok_iso": "2026-12-23T23:06:02.867222+00:00",
+   "last_ok_iso": "2026-12-26T21:57:13.996415+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-23T23:06:02.867222+00:00",
+   "last_ok_iso": "2026-12-26T21:57:13.996415+00:00",
    "from": "api.jolpi.ca",
    "count": 24
   },
   "calendars": {
-   "last_ok_iso": "2026-12-23T23:06:02.867222+00:00",
+   "last_ok_iso": "2026-12-26T21:57:13.996415+00:00",
    "from": "fixtur.es",
    "count": 49
   }
@@ -178,6 +178,17 @@
    "tbc": false
   },
   {
+   "t": "aw",
+   "iso": "2027-01-15T19:30:00+00:00",
+   "comp": "",
+   "h": "Southampton F.C.",
+   "a": "Arsenal",
+   "ch": [],
+   "note": "Channel to be confirmed",
+   "tbc": false,
+   "ph": true
+  },
+  {
    "t": "mc",
    "iso": "2027-01-16T15:00:00+00:00",
    "comp": "",
@@ -185,17 +196,6 @@
    "a": "Nottingham Forest",
    "ch": [],
    "note": "Not on UK TV",
-   "tbc": false,
-   "ph": true
-  },
-  {
-   "t": "aw",
-   "iso": "2027-01-17T13:00:00+00:00",
-   "comp": "",
-   "h": "Southampton F.C.",
-   "a": "Arsenal",
-   "ch": [],
-   "note": "Channel to be confirmed",
    "tbc": false,
    "ph": true
   },
