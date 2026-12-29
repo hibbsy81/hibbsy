@@ -1,66 +1,54 @@
 {
- "updated": "29 Dec 2026, 15:08",
- "updated_iso": "2026-12-29T15:08:00.103597+00:00",
+ "updated": "29 Dec 2026, 23:43",
+ "updated_iso": "2026-12-29T23:43:54.141624+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-29T15:08:00.103597+00:00",
+   "last_ok_iso": "2026-12-29T23:43:54.141624+00:00",
    "from": "man-city-on-tv.html",
-   "count": 14
+   "count": 13
   },
   "mw": {
-   "last_ok_iso": "2026-12-29T15:08:00.103597+00:00",
+   "last_ok_iso": "2026-12-29T23:43:54.141624+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 6
   },
   "aw": {
-   "last_ok_iso": "2026-12-29T15:08:00.103597+00:00",
+   "last_ok_iso": "2026-12-29T23:43:54.141624+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 6
   },
   "mu": {
-   "last_ok_iso": "2026-12-29T15:08:00.103597+00:00",
+   "last_ok_iso": "2026-12-29T23:43:54.141624+00:00",
    "from": "man-utd-women-on-tv.html",
    "count": 4
   },
   "cw": {
-   "last_ok_iso": "2026-12-29T15:08:00.103597+00:00",
+   "last_ok_iso": "2026-12-29T23:43:54.141624+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 4
   },
   "li": {
-   "last_ok_iso": "2026-12-29T15:08:00.103597+00:00",
+   "last_ok_iso": "2026-12-29T23:43:54.141624+00:00",
    "from": "england-women-on-tv.html",
    "count": 9
   },
   "en": {
-   "last_ok_iso": "2026-12-29T15:08:00.103597+00:00",
+   "last_ok_iso": "2026-12-29T23:43:54.141624+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-29T15:08:00.103597+00:00",
+   "last_ok_iso": "2026-12-29T23:43:54.141624+00:00",
    "from": "api.jolpi.ca",
    "count": 24
   },
   "calendars": {
-   "last_ok_iso": "2026-12-29T15:08:00.103597+00:00",
+   "last_ok_iso": "2026-12-29T23:43:54.141624+00:00",
    "from": "fixtur.es",
    "count": 49
   }
  },
  "fixtures": [
-  {
-   "t": "mc",
-   "iso": "2026-12-29T20:15:00+00:00",
-   "comp": "Premier League",
-   "h": "Everton",
-   "a": "Man City",
-   "ch": [
-    "Sky Sports Premier League"
-   ],
-   "note": "",
-   "tbc": false
-  },
   {
    "t": "mc",
    "iso": "2027-01-03T16:30:00+00:00",
@@ -120,9 +108,9 @@
    "h": "Arsenal",
    "a": "Brighton & Hove Albion",
    "ch": [
-    "Sky Sports"
+    "Sky Sports Football"
    ],
-   "note": "Channel to be confirmed",
+   "note": "",
    "tbc": false
   },
   {
@@ -132,9 +120,11 @@
    "h": "Man City",
    "a": "Chelsea",
    "ch": [
-    "Sky Sports"
+    "Sky Sports Premier League",
+    "Sky One",
+    "Sky Sports Mix"
    ],
-   "note": "Channel to be confirmed",
+   "note": "",
    "tbc": false
   },
   {
@@ -144,9 +134,11 @@
    "h": "Man City",
    "a": "Chelsea",
    "ch": [
-    "Sky Sports"
+    "Sky Sports Premier League",
+    "Sky One",
+    "Sky Sports Mix"
    ],
-   "note": "Channel to be confirmed",
+   "note": "",
    "tbc": false
   },
   {
