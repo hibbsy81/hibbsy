@@ -65,10 +65,8 @@ main li.open .del,main li .del:focus-visible{visibility:visible}
 *{touch-action:pan-x pan-y}
 </style>
 <script>
-// iOS ignores user-scalable=no, so pinches are stopped here. Any script error is shown on screen.
+// iOS ignores user-scalable=no, so pinches are stopped here.
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
-addEventListener('error', e => { if (!e.message) return; const d = document.createElement('p'); d.textContent = 'Error: ' + e.message + ' (line ' + e.lineno + ')';
-  d.style.cssText = 'margin:0;padding:60px 16px 12px;background:#c0362c;color:#fff'; (document.body || document.documentElement).prepend(d); });
 </script>
 </head>
 <body>
