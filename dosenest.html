@@ -137,6 +137,7 @@ const OLD = {'Paracetamol (incl. Calpol, Panadol)':'Paracetamol','Paracetamol (i
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,'0');
 
+const round5 = t => Math.round(t/3e5)*3e5;
 let data = {people:[], logs:[]};
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.people) && Array.isArray(s.logs)) data = s; } catch(e) {}
 data.tomb = data.tomb || {}; data.pu = data.pu || {};
@@ -153,7 +154,6 @@ function el(tag, text){ const e = document.createElement(tag); if (text !== unde
 function btn(text, fn){ const b = el('button', text); b.type = 'button'; b.onclick = fn; return b; }
 function opt(value, text){ const o = el('option', text); o.value = value; return o; }
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), 2500); }
-const round5 = t => Math.round(t/3e5)*3e5;
 const when = t => new Date(round5(t)).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function ago(t){ const m = Math.max(0, Math.round((Date.now()-t)/3e5)*5); if (!m) return 'just now'; if (m < 60) return m + ' min ago';
   const h = Math.floor(m/60); return h < 48 ? h + ' h ' + (m%60) + ' min ago' : Math.floor(h/24) + ' days ago'; }
