@@ -291,7 +291,7 @@ $('customBtn').onclick = () => setMode(true);
 let armed = null, armT;
 function disarm(){ $('clear').classList.remove('arm'); armed = null; clearTimeout(armT); $('clear').textContent = 'Clear log'; }
 $('clear').onclick = () => {
-  if (armed !== person) { disarm(); armed = person; $('clear').textContent = 'Tap again to confirm'; $('clear').classList.add('arm'); armT = setTimeout(disarm, 4000); return; }
+  if (armed !== person) { disarm(); armed = person; $('clear').textContent = 'Confirm'; $('clear').classList.add('arm'); armT = setTimeout(disarm, 4000); return; }
   disarm(); data.logs.forEach(l => { if (l.person === person) bury(l.id); }); data.logs = data.logs.filter(l => l.person !== person); save(); render();
 };
 $('nav').onclick = () => show('names');
