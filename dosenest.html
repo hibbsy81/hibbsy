@@ -69,6 +69,10 @@ main li.open .del,main li .del:focus-visible{visibility:visible}
 main li small{white-space:pre-line;font-size:13px}
 #syKey{text-align:center;padding:0 18px;height:48px}
 #syKey::placeholder{text-align:center}
+#clear.arm{border:2px solid #e5484d}
+main li .grip{touch-action:none;font-size:22px;min-width:36px;padding:0;border:0;background:transparent;cursor:grab}
+main li.drag{outline:2px solid var(--accent)}
+#people li{padding-left:6px}
 </style>
 <script>
 // iOS ignores user-scalable=no, so pinches are stopped here.
@@ -186,13 +190,34 @@ function swipe(e){
 }
 const SPOON = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="vertical-align:-3px" fill="currentColor"><g transform="rotate(45 12 12)"><ellipse cx="12" cy="6" rx="4.6" ry="6"/><rect x="10.8" y="10.5" width="2.4" height="13" rx="1.2"/></g></svg>';
 function medicine(name){
-  const e = el('span'), icon = ICONS[name] || '💊';
-  if (icon === '🥄') e.innerHTML = SPOON; else e.textContent = icon;
-  e.append(' ' + name); return e;
+  const e = el('span'), i = el('span'), icon = ICONS[name] || '💊';
+  if (icon === '🥄') i.innerHTML = SPOON; else i.textContent = icon;
+  i.style.marginRight = '9px'; e.append(i, name); return e;
+}
+let dragging = false;
+function setOrder(names){ data.people = names; data.orderU = Date.now(); save(); render(); }
+function grip(li, name){
+  const g = btn('\u2261'); g.className = 'grip'; g.setAttribute('aria-label', 'Move ' + name + ' (drag, or use arrow keys)');
+  g.onpointerdown = e => { dragging = true; g.setPointerCapture(e.pointerId); li.classList.add('drag'); };
+  g.onpointermove = e => {
+    if (!li.classList.contains('drag')) return;
+    const other = [...$('people').children].find(o => { const r = o.getBoundingClientRect(); return o !== li && e.clientY > r.top && e.clientY < r.bottom; });
+    if (!other) return;
+    // move the other row, so the dragged handle keeps hold of the finger
+    if (li.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING) $('people').insertBefore(other, li); else li.after(other);
+  };
+  g.onpointerup = g.onpointercancel = () => { if (!dragging) return; dragging = false; li.classList.remove('drag'); setOrder([...$('people').children].map(o => o.dataset.name)); };
+  g.onkeydown = e => {
+    const step = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0, i = data.people.indexOf(name), j = i + step;
+    if (!step || j < 0 || j >= data.people.length) return;
+    e.preventDefault(); const next = [...data.people]; [next[i], next[j]] = [next[j], next[i]]; setOrder(next);
+    $('people').children[j].firstChild.focus();
+  };
+  return g;
 }
 function render(){
   $('chips').replaceChildren(...data.people.map(n => {
-    const b = btn(n, () => { if (person !== n) resetForm(); person = n; render(); });
+    const b = btn(n, () => { resetForm(); person = person === n ? '' : n; render(); });
     b.setAttribute('aria-pressed', n === person); return b; }));
   if (!data.people.length) $('chips').append(btn('Add your first name', () => show('names')));
   $('personArea').classList.toggle('hidden', !person);
@@ -209,7 +234,7 @@ function render(){
     if (!list.length) $('history').append(el('li','Nothing logged yet.'));
   }
   $('people').replaceChildren(...data.people.map(n => {
-    const li = el('li'); li.append(el('div', n), btn('Rename', () => rename(n)), btn('Remove', () => remove(n))); return li; }));
+    const li = el('li'); li.dataset.name = n; li.append(grip(li, n), el('div', n), btn('Rename', () => rename(n)), btn('Remove', () => remove(n))); return li; }));
   if (!data.people.length) $('people').append(el('li','No names yet.'));
   $('clear').classList.toggle('hidden', !person || !$('names').classList.contains('hidden') || !logsFor(person).length);
   $('syncBtn').classList.toggle('hidden', !$('names').classList.contains('hidden'));
@@ -264,9 +289,9 @@ $('other').oninput = showLast;
 $('nowBtn').onclick = () => setMode(false);
 $('customBtn').onclick = () => setMode(true);
 let armed = null, armT;
-function disarm(){ armed = null; clearTimeout(armT); $('clear').textContent = 'Clear log'; }
+function disarm(){ $('clear').classList.remove('arm'); armed = null; clearTimeout(armT); $('clear').textContent = 'Clear log'; }
 $('clear').onclick = () => {
-  if (armed !== person) { disarm(); armed = person; $('clear').textContent = 'Tap again to confirm'; armT = setTimeout(disarm, 4000); return; }
+  if (armed !== person) { disarm(); armed = person; $('clear').textContent = 'Tap again to confirm'; $('clear').classList.add('arm'); armT = setTimeout(disarm, 4000); return; }
   disarm(); data.logs.forEach(l => { if (l.person === person) bury(l.id); }); data.logs = data.logs.filter(l => l.person !== person); save(); render();
 };
 $('nav').onclick = () => show('names');
@@ -307,22 +332,26 @@ const valid = i => isPerson(i) || i.name.split('~').length > 2;
 function snapshot(){
   const items = data.people.map(n => item(pid(n), n, Date.UTC(2026,0,1), data.pu[pid(n)] || 0))
     .concat(data.logs.map(l => item(l.id, pack(l), l.time, l.u || 0)));
-  return {items, tomb:Object.entries(data.tomb).map(([id,u]) => ({id,u})), order:items.map(i => i.id), orderU:0};
+  return {items, tomb:Object.entries(data.tomb).map(([id,u]) => ({id,u})), order:items.map(i => i.id), orderU:data.orderU || 0};
 }
-const sig = d => JSON.stringify([d.items.map(i => [i.id,i.name,i.u || 0]).sort(), (d.tomb || []).map(t => [t.id,t.u]).sort()]);
+const sig = d => JSON.stringify([d.items.map(i => [i.id,i.name,i.u || 0]).sort(), (d.tomb || []).map(t => [t.id,t.u]).sort(), (d.order || []).filter(id => id.startsWith('zzp')), d.orderU || 0]);
 function merge(a, b){
   const map = {}, tomb = {};
   [...(a.tomb || []), ...(b.tomb || [])].forEach(t => { tomb[t.id] = Math.max(t.u, tomb[t.id] || 0); });
   [...a.items, ...b.items].forEach(i => { if (valid(i) && (!map[i.id] || (i.u || 0) > (map[i.id].u || 0))) map[i.id] = i; });
   const items = Object.values(map).filter(i => !(i.id in tomb) || tomb[i.id] < (i.u || 0));
-  return {items, tomb:Object.entries(tomb).map(([id,u]) => ({id,u})), order:items.map(i => i.id), orderU:0};
+  const order = ((b.orderU || 0) > (a.orderU || 0) ? b.order : a.order) || [];
+  const at = i => order.includes(i.id) ? order.indexOf(i.id) : order.length;
+  items.sort((x, y) => at(x) - at(y));
+  return {items, tomb:Object.entries(tomb).map(([id,u]) => ({id,u})), order:items.map(i => i.id), orderU:Math.max(a.orderU || 0, b.orderU || 0)};
 }
 function apply(d){
   const people = d.items.filter(isPerson);
   data.people = people.map(i => i.name); data.pu = Object.fromEntries(people.map(i => [i.id, i.u || 0]));
   data.logs = d.items.filter(i => !isPerson(i)).map(unpack);
+  data.orderU = d.orderU || 0;
   data.tomb = Object.fromEntries(d.tomb.map(t => [t.id, t.u]));
-  if (!data.people.includes(person)) person = data.people.length === 1 ? data.people[0] : '';
+  if (person && !data.people.includes(person)) person = data.people.length === 1 ? data.people[0] : '';
   save(true); render();
 }
 async function call(code, body){
@@ -338,6 +367,7 @@ function state(s, msg){ $('syncBtn').dataset.s = SY ? s : 'off'; $('syMsg').text
 function showSync(){ $('syOff').classList.toggle('hidden', !!SY); $('syOn').classList.toggle('hidden', !SY); $('syCode').textContent = SY ? SY.short.replace(/(....)(?=.)/g,'$1-') : ''; }
 async function syncNow(){
   if (!SY) return state('off');
+  if (dragging) return;
   if (busy) { again = true; return; }
   busy = true; state('busy','Syncing\u2026');
   const s = SY;
