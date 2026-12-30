@@ -63,6 +63,10 @@ main li.open .del,main li .del:focus-visible{visibility:visible}
 /* the site menu keeps its own sizes; no pinch or double-tap zoom */
 .menu-toggle{min-height:0}
 *{touch-action:pan-x pan-y}
+.primary,.chips button,.seg button{min-height:40px}
+.primary,.chips button{font-size:15px;padding-top:6px;padding-bottom:6px}
+main li small{white-space:pre-line;font-size:13px}
+#syKey{text-align:center}
 </style>
 <script>
 // iOS ignores user-scalable=no, so pinches are stopped here.
@@ -128,6 +132,8 @@ const DRUGS = [
  ['Oral rehydration salts'],['Cough medicine'],['Throat lozenges'],['Amoxicillin'],['Salbutamol inhaler'],
  ['Vitamin D','vitamin d',24,1],['Multivitamin','multivitamin',24,1]
 ];
+const ICONS = {'Paracetamol':'💊','Ibuprofen':'💊','Co-codamol':'💊','Cold & flu remedy':'🤧','Aspirin':'💊','Cetirizine':'🌼','Loratadine':'🌼','Chlorphenamine':'🌼',
+ 'Gaviscon':'🥄','Omeprazole':'💊','Imodium':'💊','Oral rehydration salts':'🥤','Cough medicine':'🥄','Throat lozenges':'🍬','Amoxicillin':'💊','Salbutamol inhaler':'💨','Vitamin D':'☀️','Multivitamin':'🍊'};
 const HINTS = {'Co-codamol':'Contains paracetamol.','Cold & flu remedy':'Check whether it contains paracetamol.','Aspirin':'Not for under-16s.'};
 const OLD = {'Paracetamol (incl. Calpol, Panadol)':'Paracetamol','Paracetamol (incl. Calpol)':'Paracetamol','Ibuprofen (incl. Nurofen, Calprofen)':'Ibuprofen',
  'Co-codamol (contains paracetamol)':'Co-codamol','Cold & flu remedy (check for paracetamol)':'Cold & flu remedy','Aspirin (not for under-16s)':'Aspirin',
@@ -166,7 +172,7 @@ function nextText(l, list){
   if (!group) return '';
   const times = list.filter(x => groupOf(x.drug) === group && x.time <= l.time).map(x => x.time);
   const next = (g, m) => when(Math.max(l.time + g*36e5, times.length >= m ? times[m-1] + 864e5 : 0));
-  return 'Next dose no earlier than ' + next(gap, max) + (child ? ' (' + child[0] + ': ' + next(child[1], child[2]) + ')' : '');
+  return 'Next no earlier than ' + next(gap, max) + (child ? '\n(' + child[0] + ': ' + next(child[1], child[2]) + ')' : '');
 }
 
 function swipe(e){
@@ -186,7 +192,7 @@ function render(){
     $('formTitle').textContent = 'Log a dose for ' + person;
     const list = logsFor(person);
     $('history').replaceChildren(...list.map(l => {
-      const li = el('li'), d = el('div'); d.append(el('strong', when(l.time)), el('span', l.drug));
+      const li = el('li'), d = el('div'); d.append(el('strong', when(l.time)), el('span', (ICONS[l.drug] || '💊') + ' ' + l.drug));
       d.lastChild.style.display = 'block';
       if (list.find(y => groupOf(y.drug) === groupOf(l.drug)) === l) { const t = nextText(l, list); if (t) d.append(el('small', t)); }
       const del = btn('Delete', () => { bury(l.id); data.logs = data.logs.filter(y => y !== l); save(); render(); });
@@ -198,6 +204,7 @@ function render(){
     const li = el('li'); li.append(el('div', n), btn('Rename', () => rename(n)), btn('Remove', () => remove(n))); return li; }));
   if (!data.people.length) $('people').append(el('li','No names yet.'));
   $('clear').classList.toggle('hidden', !person || !$('names').classList.contains('hidden') || !logsFor(person).length);
+  $('syncBtn').classList.toggle('hidden', !$('names').classList.contains('hidden'));
   showLast();
 }
 function showLast(){
