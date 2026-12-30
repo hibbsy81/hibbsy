@@ -18,6 +18,7 @@
         { label: 'Run Light',      href: 'run.html' },
         { label: 'Cadence',      href: 'cadence.html' },
              { label: 'Noughts & Crosses',      href: 'noughts.html' },
+    { label: 'DoseNest',         href: 'dosenest.html' },
     { label: 'Webmail',          href: 'https://webmail.hibbs.org.uk/' }
   ];
 

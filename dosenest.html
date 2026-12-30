@@ -50,6 +50,12 @@ li .x{width:40px;min-height:40px;padding:0;font-size:22px;line-height:1;color:va
 .clear{width:100%;margin-top:6px;color:#c0362c;background:transparent}
 .note{font-size:13px;color:var(--muted);text-align:center;margin:8px 12px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;background:color-mix(in srgb,var(--text) 55%,transparent);color:var(--bg);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:10px;border-radius:99px;text-align:center;pointer-events:none}
+:root{--menu-ink:var(--text);--menu-accent:var(--accent);--menu-glass:color-mix(in srgb,var(--card) 85%,transparent);--menu-line:var(--line);--menu-hover:var(--field)}
+header .wrap{padding-right:74px;min-height:48px}
+@media (display-mode:standalone){.menu{display:none!important}header .wrap{padding-right:16px}}
+dialog{border:0;color:var(--text);width:min(92vw,420px)}dialog::backdrop{background:rgba(0,0,0,.5)}
+#syncBtn[data-s]:not([data-s=off])::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:#f5b74a}
+#syncBtn[data-s=ok]::before{background:#22c55e!important}#syncBtn[data-s=err]::before{background:#ef4444!important}
 </style>
 </head>
 <body>
@@ -71,11 +77,12 @@ li .x{width:40px;min-height:40px;padding:0;font-size:22px;line-height:1;color:va
     <input type="date" id="date" aria-label="Date">
     <div class="row"><select id="hour" aria-label="Hour"></select><select id="min" aria-label="Minute"></select></div>
    </div>
+   <p class="note" id="hint"></p>
    <div id="last" class="hidden" aria-live="polite"></div>
    <button type="submit" class="primary">Log dose</button>
   </form>
   <section class="card"><h2>History</h2><ul id="history"></ul><button type="button" class="clear" id="clear">Clear log</button></section>
-  <p class="note">This is a record only. It doesn't check whether a dose is safe, so follow the label or your pharmacist.</p>
+  <p class="note">Next-dose times are general minimum gaps and daily maximums. They don't check age, weight or strength, so follow the label or your pharmacist. Only doses logged here count: if you sync, check the dot is green first.</p>
  </div>
 </main>
 
@@ -86,26 +93,45 @@ li .x{width:40px;min-height:40px;padding:0;font-size:22px;line-height:1;color:va
  </section>
  <section class="card"><ul id="people"></ul></section>
 </main>
+<div class="wrap note"><button type="button" class="head" id="syncBtn" data-s="off">Sync</button></div>
+<dialog id="sync" class="card">
+ <h2>Sync</h2>
+ <div id="syOff"><input id="syKey" placeholder="Code from your other device" aria-label="Sync code" maxlength="14" autocapitalize="characters" autocomplete="off">
+  <button type="button" class="primary" id="syJoin">Connect this device</button>
+  <button type="button" class="clear" id="syNew" style="color:inherit">First device: start syncing</button></div>
+ <div id="syOn"><p id="syCode" style="font-size:28px;font-weight:700;text-align:center"></p><p class="note">Enter this code in Sync on your other devices.</p>
+  <button type="button" class="primary" id="syNow">Sync now</button><button type="button" class="clear" id="syStop">Stop syncing on this device</button></div>
+ <p class="note" id="syMsg" role="status"></p>
+ <button type="button" class="clear" id="syClose" style="color:inherit">Close</button>
+</dialog>
 <div id="toast" class="hidden" role="status"></div>
 
 <script>
 // All names are prefixed "dosenest" so other apps on the same site are untouched.
 const KEY = 'dosenest.v1';
-// [name, shared ingredient used for the "last dose" reminder]
+// [name, shared group, min hours between doses, max doses in 24 h, [age band, hours, max]]
 const DRUGS = [
- ['Paracetamol (incl. Calpol)','paracetamol'],['Ibuprofen (incl. Nurofen, Calprofen)','ibuprofen'],
- ['Co-codamol (contains paracetamol)','paracetamol'],['Cold & flu remedy (check for paracetamol)','paracetamol'],
- ['Aspirin (not for under-16s)'],['Cetirizine'],['Loratadine'],['Chlorphenamine (Piriton)'],['Antacid (e.g. Gaviscon)'],['Omeprazole'],
- ['Loperamide (Imodium)'],['Oral rehydration salts'],['Cough medicine'],['Throat lozenges'],
- ['Amoxicillin'],['Salbutamol inhaler'],['Vitamin D'],['Multivitamin']
+ ['Paracetamol','paracetamol',4,4],['Ibuprofen','ibuprofen',6,3],['Co-codamol','paracetamol',4,4],
+ ['Cold & flu remedy','paracetamol',4,4],['Aspirin','aspirin',4,4],
+ ['Cetirizine','cetirizine',24,1,['age 2\u201311',12,2]],['Loratadine','loratadine',24,1],
+ ['Piriton','piriton',4,6,['age 1\u20132',12,2]],['Gaviscon'],['Omeprazole','omeprazole',24,1],['Imodium'],
+ ['Oral rehydration salts'],['Cough medicine'],['Throat lozenges'],['Amoxicillin'],['Salbutamol inhaler'],
+ ['Vitamin D','vitamin d',24,1],['Multivitamin','multivitamin',24,1]
 ];
+const HINTS = {'Co-codamol':'Contains paracetamol.','Cold & flu remedy':'Check whether it contains paracetamol.','Aspirin':'Not for under-16s.'};
+const OLD = {'Paracetamol (incl. Calpol, Panadol)':'Paracetamol','Paracetamol (incl. Calpol)':'Paracetamol','Ibuprofen (incl. Nurofen, Calprofen)':'Ibuprofen',
+ 'Co-codamol (contains paracetamol)':'Co-codamol','Cold & flu remedy (check for paracetamol)':'Cold & flu remedy','Aspirin (not for under-16s)':'Aspirin',
+ 'Chlorphenamine (Piriton)':'Piriton','Antacid (e.g. Gaviscon)':'Gaviscon','Loperamide (Imodium)':'Imodium'};
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,'0');
 
 let data = {people:[], logs:[]};
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.people) && Array.isArray(s.logs)) data = s; } catch(e) {}
-data.logs.forEach(l => { if (l.drug === 'Paracetamol (incl. Calpol, Panadol)') l.drug = 'Paracetamol (incl. Calpol)'; });
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
+data.tomb = data.tomb || {}; data.pu = data.pu || {};
+data.logs.forEach(l => { l.drug = OLD[l.drug] || l.drug; });
+const bury = id => { data.tomb[id] = Date.now(); };
+const pid = n => 'p:' + n.toLowerCase();
+function save(quiet){ try { localStorage.setItem(KEY, JSON.stringify(data)); if (!quiet) scheduleSync(); return true; }
   catch(e){ alert("Couldn't save. Check that Private Browsing is off."); return false; } }
 
 let person = data.people.length === 1 ? data.people[0] : '';
@@ -121,7 +147,16 @@ function ago(t){ const m = Math.max(0, Math.floor((Date.now()-t)/60000)); if (m 
 const taken = n => data.people.some(p => p.toLowerCase() === n.toLowerCase());
 const logsFor = p => data.logs.filter(l => l.person === p).sort((a,b) => b.time - a.time);
 const drugName = () => $('drug').value === '__other' ? $('other').value.trim() : $('drug').value;
-const groupOf = name => (DRUGS.find(d => d[0] === name) || [])[1] || name.toLowerCase();
+const ruleOf = name => DRUGS.find(d => d[0] === name) || [];
+const groupOf = name => ruleOf(name)[1] || name.toLowerCase();
+// Earliest next dose: the minimum gap after this one, and no more than the maximum in any 24 hours.
+function nextText(l, list){
+  const [, group, gap, max, child] = ruleOf(l.drug);
+  if (!group) return '';
+  const times = list.filter(x => groupOf(x.drug) === group && x.time <= l.time).map(x => x.time);
+  const next = (g, m) => when(Math.max(l.time + g*36e5, times.length >= m ? times[m-1] + 864e5 : 0));
+  return 'Next dose no earlier than ' + next(gap, max) + (child ? ' (' + child[0] + ': ' + next(child[1], child[2]) + ')' : '');
+}
 
 function render(){
   $('chips').replaceChildren(...data.people.map(n => {
@@ -133,8 +168,10 @@ function render(){
     $('formTitle').textContent = 'Log a dose for ' + person;
     const list = logsFor(person);
     $('history').replaceChildren(...list.map(l => {
-      const li = el('li'), d = el('div'); d.append(el('strong', l.drug), el('small', when(l.time)));
-      const x = btn('\u00d7', () => { if (confirm('Delete ' + l.drug + ', ' + when(l.time) + '?')) { data.logs = data.logs.filter(y => y !== l); save(); render(); } });
+      const li = el('li'), d = el('div'); d.append(el('strong', when(l.time)), el('span', l.drug));
+      d.lastChild.style.display = 'block';
+      if (list.find(y => groupOf(y.drug) === groupOf(l.drug)) === l) { const t = nextText(l, list); if (t) d.append(el('small', t)); }
+      const x = btn('\u00d7', () => { if (confirm('Delete ' + l.drug + ', ' + when(l.time) + '?')) { bury(l.id); data.logs = data.logs.filter(y => y !== l); save(); render(); } });
       x.className = 'x'; x.setAttribute('aria-label', 'Delete entry'); li.append(d, x);
       return li; }));
     $('clear').classList.toggle('hidden', !list.length);
@@ -147,21 +184,25 @@ function render(){
 }
 function showLast(){
   const d = drugName(), box = $('last');
+  $('hint').textContent = HINTS[d] || '';
   const prev = person && d ? logsFor(person).find(l => groupOf(l.drug) === groupOf(d)) : null;
   box.classList.toggle('hidden', !prev);
-  if (prev) box.textContent = 'Last logged: ' + prev.drug + ', ' + ago(prev.time) + '.';
+  if (prev) box.textContent = 'Last logged: ' + prev.drug + ', ' + ago(prev.time) + '. ' + nextText(prev, logsFor(person));
 }
 function rename(old){
   const n = (prompt('New name for ' + old, old) || '').trim().slice(0,30);
   if (!n || n === old) return;
   if (n.toLowerCase() !== old.toLowerCase() && taken(n)) return toast('That name is already added');
   data.people = data.people.map(p => p === old ? n : p);
-  data.logs.forEach(l => { if (l.person === old) l.person = n; });
+  if (pid(old) !== pid(n)) bury(pid(old));
+  data.pu[pid(n)] = Date.now();
+  data.logs.forEach(l => { if (l.person === old) { l.person = n; l.u = Date.now(); } });
   if (person === old) person = n;
   save(); render();
 }
 function remove(n){
   if (!confirm('Remove ' + n + ' and all of their history?')) return;
+  bury(pid(n)); data.logs.forEach(l => { if (l.person === n) bury(l.id); });
   data.people = data.people.filter(p => p !== n);
   data.logs = data.logs.filter(l => l.person !== n);
   if (person === n) person = '';
@@ -190,7 +231,7 @@ $('drug').onchange = () => { $('other').classList.toggle('hidden', $('drug').val
 $('other').oninput = showLast;
 $('nowBtn').onclick = () => setMode(false);
 $('customBtn').onclick = () => setMode(true);
-$('clear').onclick = () => { if (confirm('Clear the whole log for ' + person + '? This can\'t be undone.')) { data.logs = data.logs.filter(l => l.person !== person); save(); render(); } };
+$('clear').onclick = () => { if (confirm('Clear the whole log for ' + person + '? This can\'t be undone.')) { data.logs.forEach(l => { if (l.person === person) bury(l.id); }); data.logs = data.logs.filter(l => l.person !== person); save(); render(); } };
 $('nav').onclick = () => show($('names').classList.contains('hidden') ? 'names' : 'home');
 
 $('form').onsubmit = e => {
@@ -203,7 +244,7 @@ $('form').onsubmit = e => {
     if (!Number.isFinite(time)) return toast('Choose a date');
     if (time > Date.now()) return toast('That time is in the future');
   }
-  data.logs.push({id:Date.now().toString(36) + Math.random().toString(36).slice(2,7), person, drug, time});
+  data.logs.push({id:Date.now().toString(36) + Math.random().toString(36).slice(2,7), person, drug, time, u:Date.now()});
   if (!save()) { data.logs.pop(); return; }
   resetForm(); render();
   toast('Logged for ' + person);
@@ -211,12 +252,90 @@ $('form').onsubmit = e => {
 $('addForm').onsubmit = e => {
   e.preventDefault(); const n = $('newName').value.trim(); if (!n) return;
   if (taken(n)) return toast('That name is already added');
-  data.people.push(n); save(); $('newName').value = ''; render();
+  data.people.push(n); data.pu[pid(n)] = Date.now(); save(); $('newName').value = ''; render();
 };
 
+// Sync: same Cloudflare Worker as Chuff Chart; a separate "dosenest:" code keeps the data apart.
+const SYNC_URL = 'https://chuff-sync.mike-69f.workers.dev/sync', SKEY = 'dosenest.sync';
+let SY = null, busy = false, again = false, timer;
+try { SY = JSON.parse(localStorage.getItem(SKEY)); } catch(e) {}
+const day = t => new Date(t).toISOString().slice(0,10);
+function snapshot(){
+  const items = data.people.map(n => ({id:pid(n), kind:'p', name:n, date:day(0), u:data.pu[pid(n)] || 0}))
+    .concat(data.logs.map(l => ({id:l.id, kind:'l', name:l.drug, person:l.person, time:l.time, date:day(l.time), u:l.u || 0})));
+  return {items, tomb:Object.entries(data.tomb).map(([id,u]) => ({id,u})), order:items.map(i => i.id), orderU:0};
+}
+const sig = d => JSON.stringify([d.items.map(i => [i.id,i.kind,i.name,i.person,i.time,i.u || 0]).sort(), (d.tomb || []).map(t => [t.id,t.u]).sort()]);
+function merge(a, b){
+  const map = {}, tomb = {};
+  [...(a.tomb || []), ...(b.tomb || [])].forEach(t => { tomb[t.id] = Math.max(t.u, tomb[t.id] || 0); });
+  [...a.items, ...b.items].forEach(i => { if (i.kind && (!map[i.id] || (i.u || 0) > (map[i.id].u || 0))) map[i.id] = i; });
+  const items = Object.values(map).filter(i => !(i.id in tomb) || tomb[i.id] < (i.u || 0));
+  return {items, tomb:Object.entries(tomb).map(([id,u]) => ({id,u})), order:items.map(i => i.id), orderU:0};
+}
+function apply(d){
+  const people = d.items.filter(i => i.kind === 'p');
+  data.people = people.map(i => i.name); data.pu = Object.fromEntries(people.map(i => [i.id, i.u || 0]));
+  data.logs = d.items.filter(i => i.kind === 'l').map(i => ({id:i.id, person:i.person, drug:i.name, time:i.time, u:i.u || 0}));
+  data.tomb = Object.fromEntries(d.tomb.map(t => [t.id, t.u]));
+  if (!data.people.includes(person)) person = data.people.length === 1 ? data.people[0] : '';
+  save(true); render();
+}
+async function call(code, body){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+  try {
+    const r = await fetch(SYNC_URL, {method:body ? 'PUT' : 'GET', cache:'no-store', signal:c.signal, body,
+      headers:Object.assign({Authorization:'Bearer ' + code}, body ? {'Content-Type':'application/json'} : {})});
+    if (!r.ok) throw new Error(r.status);
+    return body ? null : (await r.json()).doc;
+  } finally { clearTimeout(t); }
+}
+function state(s, msg){ $('syncBtn').dataset.s = SY ? s : 'off'; $('syMsg').textContent = msg || ''; }
+function showSync(){ $('syOff').classList.toggle('hidden', !!SY); $('syOn').classList.toggle('hidden', !SY); $('syCode').textContent = SY ? SY.short.replace(/(....)(?=.)/g,'$1-') : ''; }
+async function syncNow(){
+  if (!SY) return state('off');
+  if (busy) { again = true; return; }
+  busy = true; state('busy','Syncing\u2026');
+  const s = SY;
+  try {
+    const remote = await call(s.code);
+    if (SY !== s) return;
+    const local = snapshot(), merged = merge(local, remote && Array.isArray(remote.items) ? remote : {items:[]});
+    if (sig(merged) !== sig(local)) apply(merged);
+    if (!remote || sig(merged) !== sig(remote)) {
+      await call(s.code, JSON.stringify(merged));
+      const back = await call(s.code);
+      if (merged.items.length && !(back && back.items.some(i => i.kind))) return state('err','The server didn\u2019t keep the dose details, so sync isn\u2019t working.');
+    }
+    state('ok','Up to date at ' + new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}) + '.');
+  } catch(e) { state('err','Couldn\u2019t sync. Changes are kept on this device.'); }
+  finally { busy = false; if (again) { again = false; scheduleSync(); } }
+}
+function scheduleSync(){ if (!SY) return; clearTimeout(timer); state('busy'); timer = setTimeout(syncNow, 400); }
+async function link(short, join){
+  try {
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('dosenest:' + short));
+    const code = btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    const doc = await call(code);
+    if (join && !(doc && Array.isArray(doc.items))) return state('off'), $('syMsg').textContent = 'Nothing found for that code. Check it and try again.';
+    SY = {short, code}; localStorage.setItem(SKEY, JSON.stringify(SY)); $('syKey').value = ''; showSync(); syncNow();
+  } catch(e) { $('syMsg').textContent = 'Couldn\u2019t reach the sync server.'; }
+}
+$('syncBtn').onclick = () => { showSync(); $('sync').showModal(); };
+$('syClose').onclick = () => $('sync').close();
+$('syNow').onclick = syncNow;
+$('syNew').onclick = () => link(Array.from(crypto.getRandomValues(new Uint8Array(8)), x => '0123456789ABCDEFGHJKMNPQRSTVWXYZ'[x & 31]).join(''), false);
+$('syJoin').onclick = () => { const k = $('syKey').value.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
+  if (k.length !== 8) return $('syMsg').textContent = 'A code looks like XXXX-XXXX.'; link(k, true); };
+$('syStop').onclick = () => { SY = null; localStorage.removeItem(SKEY); clearTimeout(timer); state('off'); showSync(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); syncNow(); } });
+addEventListener('online', syncNow);
+setInterval(() => { if (!document.hidden) syncNow(); }, 60000);
 render();
+syncNow();
 setInterval(showLast, 30000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('dosenest-sw.js', {scope:'./dosenest.html'}).catch(() => {});
 </script>
+<script src="menu.js?v=18" defer></script>
 </body>
 </html>
