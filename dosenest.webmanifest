@@ -5,8 +5,8 @@
  "start_url": "dosenest.html",
  "scope": "dosenest.html",
  "display": "standalone",
- "background_color": "#0f766e",
- "theme_color": "#0f766e",
+ "background_color": "#eef6f4",
+ "theme_color": "#eef6f4",
  "icons": [
   {
    "src": "dosenest-icon-capsule.png",

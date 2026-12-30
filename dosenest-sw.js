@@ -1,4 +1,4 @@
-const CACHE = 'dosenest-cache-v4';
+const CACHE = 'dosenest-cache-v5';
 const FILES = ['dosenest.html','dosenest.webmanifest','dosenest-icon-512.png','dosenest-icon-capsule.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 // Only ever delete DoseNest's own old caches: other apps share this site.
