@@ -51,7 +51,8 @@ main li .x{width:40px;min-height:40px;padding:0;font-size:22px;line-height:1;col
 :root{--menu-ink:var(--text);--menu-accent:var(--accent);--menu-glass:color-mix(in srgb,var(--card) 85%,transparent);--menu-line:var(--line);--menu-hover:var(--field)}
 header .wrap{padding-right:74px;min-height:48px}
 @media (display-mode:standalone){.menu{display:none!important}header .wrap{padding-right:16px}}
-dialog{border:0;color:var(--text);width:min(92vw,420px)}dialog::backdrop{background:rgba(0,0,0,.5)}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.ov .card{margin:auto;width:100%;max-width:420px}
 #syncBtn[data-s]:not([data-s=off])::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:#f5b74a}
 #syncBtn[data-s=ok]::before{background:#22c55e!important}#syncBtn[data-s=err]::before{background:#ef4444!important}
 .who{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.who h2{margin:0}
@@ -66,7 +67,8 @@ main li.open .del,main li .del:focus-visible{visibility:visible}
 .primary,.chips button,.seg button{min-height:40px}
 .primary,.chips button{font-size:15px;padding-top:6px;padding-bottom:6px}
 main li small{white-space:pre-line;font-size:13px}
-#syKey{text-align:center}
+#syKey{text-align:center;padding:0 18px;height:48px}
+#syKey::placeholder{text-align:center}
 </style>
 <script>
 // iOS ignores user-scalable=no, so pinches are stopped here.
@@ -80,7 +82,7 @@ main li small{white-space:pre-line;font-size:13px}
 </div></header>
 
 <main class="wrap" id="home">
- <section class="card"><div class="who"><h2>Who is it for?</h2><button type="button" class="head" id="nav">Edit names</button></div><div class="chips" id="chips"></div></section>
+ <section class="card"><div class="who"><h2>Who is it for?</h2><button type="button" class="head" id="nav">Edit</button></div><div class="chips" id="chips"></div></section>
  <div id="personArea" class="hidden">
   <form class="card" id="form">
    <h2 id="formTitle">Log a dose</h2>
@@ -108,16 +110,16 @@ main li small{white-space:pre-line;font-size:13px}
  <button type="button" class="primary" id="done">Done</button>
 </main>
 <div class="wrap foot"><button type="button" class="head" id="syncBtn" data-s="off">Sync</button><button type="button" class="head hidden" id="clear">Clear log</button></div>
-<dialog id="sync" class="card">
+<div id="sync" class="ov hidden"><div class="card" role="dialog" aria-modal="true" aria-label="Sync">
  <h2>Sync</h2>
- <div id="syOff"><input id="syKey" placeholder="Code from your other device" aria-label="Sync code" maxlength="14" autocapitalize="characters" autocomplete="off">
+ <div id="syOff"><input id="syKey" placeholder="XXXX-XXXX" aria-label="Sync code" maxlength="14" autocapitalize="characters" autocomplete="off">
   <button type="button" class="primary" id="syJoin">Connect this device</button>
   <button type="button" class="clear" id="syNew" style="color:inherit">First device: start syncing</button></div>
  <div id="syOn"><p id="syCode" style="font-size:28px;font-weight:700;text-align:center"></p><p class="note">Enter this code in Sync on your other devices.</p>
   <button type="button" class="primary" id="syNow">Sync now</button><button type="button" class="clear" id="syStop">Stop syncing on this device</button></div>
  <p class="note" id="syMsg" role="status"></p>
  <button type="button" class="clear" id="syClose" style="color:inherit">Close</button>
-</dialog>
+</div></div>
 <div id="toast" class="hidden" role="status"></div>
 
 <script>
@@ -127,7 +129,7 @@ const KEY = 'dosenest.v1';
 const DRUGS = [
  ['Paracetamol','paracetamol',4,4],['Ibuprofen','ibuprofen',6,3],['Co-codamol','paracetamol',4,4],
  ['Cold & flu remedy','paracetamol',4,4],['Aspirin','aspirin',4,4],
- ['Cetirizine','cetirizine',24,1,['age 2\u201311',12,2]],['Loratadine','loratadine',24,1],
+ ['Cetirizine','cetirizine',24,1],['Loratadine','loratadine',24,1],
  ['Chlorphenamine','piriton',4,6,['age 1\u20132',12,2]],['Gaviscon'],['Omeprazole','omeprazole',24,1],['Imodium'],
  ['Oral rehydration salts'],['Cough medicine'],['Throat lozenges'],['Amoxicillin'],['Salbutamol inhaler'],
  ['Vitamin D','vitamin d',24,1],['Multivitamin','multivitamin',24,1]
@@ -182,6 +184,12 @@ function swipe(e){
   e.onpointermove = ev => { if (x0 !== null) set(Math.max(-96, Math.min(0, start + ev.clientX - x0))); };
   e.onpointerup = e.onpointercancel = () => { if (x0 === null) return; x0 = null; e.style.transition = ''; set(x < -45 ? -96 : 0); };
 }
+const SPOON = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="vertical-align:-3px" fill="currentColor"><g transform="rotate(45 12 12)"><ellipse cx="12" cy="6" rx="4.6" ry="6"/><rect x="10.8" y="10.5" width="2.4" height="13" rx="1.2"/></g></svg>';
+function medicine(name){
+  const e = el('span'), icon = ICONS[name] || '💊';
+  if (icon === '🥄') e.innerHTML = SPOON; else e.textContent = icon;
+  e.append(' ' + name); return e;
+}
 function render(){
   $('chips').replaceChildren(...data.people.map(n => {
     const b = btn(n, () => { if (person !== n) resetForm(); person = n; render(); });
@@ -192,7 +200,7 @@ function render(){
     $('formTitle').textContent = 'Log a dose for ' + person;
     const list = logsFor(person);
     $('history').replaceChildren(...list.map(l => {
-      const li = el('li'), d = el('div'); d.append(el('strong', when(l.time)), el('span', (ICONS[l.drug] || '💊') + ' ' + l.drug));
+      const li = el('li'), d = el('div'); d.append(el('strong', when(l.time)), medicine(l.drug));
       d.lastChild.style.display = 'block';
       if (list.find(y => groupOf(y.drug) === groupOf(l.drug)) === l) { const t = nextText(l, list); if (t) d.append(el('small', t)); }
       const del = btn('Delete', () => { bury(l.id); data.logs = data.logs.filter(y => y !== l); save(); render(); });
@@ -246,7 +254,7 @@ function setMode(custom){
   if (custom) { const n = new Date(); $('date').value = n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());
     $('date').max = $('date').value; $('hour').value = pad(n.getHours()); $('min').value = pad(Math.floor(n.getMinutes()/5)*5); }
 }
-function resetForm(){ $('form').reset(); $('other').classList.add('hidden'); setMode(false); }
+function resetForm(){ disarm(); $('form').reset(); $('other').classList.add('hidden'); setMode(false); }
 
 for (let h = 0; h < 24; h++) $('hour').append(opt(pad(h), pad(h)));
 for (let m = 0; m < 60; m += 5) $('min').append(opt(pad(m), pad(m)));
@@ -255,7 +263,12 @@ $('drug').onchange = () => { $('other').classList.toggle('hidden', $('drug').val
 $('other').oninput = showLast;
 $('nowBtn').onclick = () => setMode(false);
 $('customBtn').onclick = () => setMode(true);
-$('clear').onclick = () => { if (confirm('Clear the whole log for ' + person + '? This can\'t be undone.')) { data.logs.forEach(l => { if (l.person === person) bury(l.id); }); data.logs = data.logs.filter(l => l.person !== person); save(); render(); } };
+let armed = null, armT;
+function disarm(){ armed = null; clearTimeout(armT); $('clear').textContent = 'Clear log'; }
+$('clear').onclick = () => {
+  if (armed !== person) { disarm(); armed = person; $('clear').textContent = 'Tap again to confirm'; armT = setTimeout(disarm, 4000); return; }
+  disarm(); data.logs.forEach(l => { if (l.person === person) bury(l.id); }); data.logs = data.logs.filter(l => l.person !== person); save(); render();
+};
 $('nav').onclick = () => show('names');
 $('done').onclick = () => show('home');
 
@@ -353,8 +366,9 @@ async function link(short, join){
     SY = {short, code}; localStorage.setItem(SKEY, JSON.stringify(SY)); $('syKey').value = ''; showSync(); syncNow();
   } catch(e) { $('syMsg').textContent = 'Couldn\u2019t reach the sync server.'; }
 }
-$('syncBtn').onclick = () => { showSync(); $('sync').showModal(); };
-$('syClose').onclick = () => $('sync').close();
+$('syncBtn').onclick = () => { showSync(); $('sync').classList.remove('hidden'); };
+$('syClose').onclick = () => $('sync').classList.add('hidden');
+$('sync').onclick = e => { if (e.target === $('sync')) $('syClose').onclick(); };
 $('syNow').onclick = syncNow;
 $('syKey').oninput = e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
   e.target.value = v.length > 4 || (v.length === 4 && !(e.inputType || '').startsWith('delete')) ? v.slice(0,4) + '-' + v.slice(4) : v; };
