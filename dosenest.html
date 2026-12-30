@@ -12,84 +12,82 @@
 <link rel="apple-touch-icon" href="dosenest-icon-capsule.png">
 <link rel="icon" type="image/png" href="dosenest-icon-capsule.png">
 <style>
-:root{--bg:#f2f5f4;--card:#fff;--text:#14201e;--muted:#5d6b68;--line:#d8e0de;--accent:#0f766e;--warn:#fff4d6;--warntext:#6b4a00}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1413;--card:#1a2221;--text:#eef4f3;--muted:#9fb0ac;--line:#2e3b39;--accent:#14857b;--warn:#3a2f10;--warntext:#ffe3a1}}
+:root{--bg:#eef6f4;--card:#fff;--text:#10231f;--muted:#5a706b;--line:#d5e6e2;--field:#f4f9f8;--accent:#0f766e;--pop:#ffd166;--warn:#fff1c9;--warntext:#664600}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1312;--card:#14201e;--text:#ecf6f4;--muted:#95ada8;--line:#263936;--field:#0f1a18;--accent:#14857b;--warn:#3a2f10;--warntext:#ffe3a1}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 -apple-system,system-ui,sans-serif;
- padding:env(safe-area-inset-top) 16px calc(90px + env(safe-area-inset-bottom))}
-h1{font-size:28px;margin:18px 0 12px}
-h2{font-size:18px;margin:0 0 10px}
-.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;max-width:600px;margin-inline:auto}
-h1{max-width:600px;margin-inline:auto}
-label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
-input,select,button{font:inherit;color:inherit;width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 12px}
-button{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-button.plain{background:transparent;color:var(--text);border-color:var(--line);font-weight:400}
-.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
-.seg button{background:transparent;color:var(--text);border-color:var(--line)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 -apple-system,system-ui,sans-serif;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(135deg,#0f766e,#14a394);color:#fff;border-radius:0 0 40px 40px;padding:calc(18px + env(safe-area-inset-top)) 0 46px}
+header .wrap{display:flex;align-items:center;gap:12px}
+h1{margin:0;font-size:28px;letter-spacing:-.5px;flex:1}
+/* two-tone capsule logo */
+.pill{width:46px;height:22px;border-radius:99px;background:linear-gradient(90deg,#fff 50%,var(--pop) 50%);transform:rotate(-40deg);flex:none}
+h2{font-size:17px;margin:0 0 12px}
+.card{background:var(--card);border-radius:28px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(10,60,52,.09)}
+main{margin-top:-28px;position:relative}
+input,select,button{font:inherit;color:inherit;min-height:48px;border-radius:99px;border:1px solid var(--line);background:var(--field);padding:8px 18px}
+input,select{width:100%;margin-bottom:10px;-webkit-appearance:none;appearance:none}
+select{padding-right:40px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23789' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 18px center}
+button{cursor:pointer;font-weight:600}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;width:100%}
+.head{background:rgba(255,255,255,.18);border-color:transparent;color:#fff;min-height:40px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button::before{content:'';display:inline-block;width:20px;height:10px;border-radius:99px;margin-right:8px;background:linear-gradient(90deg,var(--accent) 50%,var(--pop) 50%);transform:rotate(-40deg)}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips button[aria-pressed="true"]::before{background:linear-gradient(90deg,#fff 50%,var(--pop) 50%)}
+.seg{display:flex;background:var(--field);border:1px solid var(--line);border-radius:99px;padding:4px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:transparent;min-height:40px}
 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 .hidden{display:none!important}
-#last{background:var(--warn);color:var(--warntext);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px}
+#last{background:var(--warn);color:var(--warntext);border-radius:20px;padding:10px 16px;margin-bottom:10px;font-size:15px}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+li{display:flex;gap:12px;align-items:center;background:var(--field);border-radius:99px;padding:8px 10px 8px 18px;margin-bottom:8px}
 li div{flex:1;min-width:0;overflow-wrap:anywhere}
 li small{display:block;color:var(--muted)}
-li button{width:auto;min-height:36px;font-size:14px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-nav button{background:transparent;border:0;color:var(--muted)}
-nav button[aria-current="page"]{color:var(--text);box-shadow:inset 0 -3px var(--accent);border-radius:0}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));background:var(--text);color:var(--bg);padding:12px;border-radius:10px;text-align:center}
-p.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+li button{min-height:36px;padding:4px 14px;font-size:14px;font-weight:400;background:var(--card);flex:none}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:8px 12px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;background:var(--text);color:var(--bg);padding:14px;border-radius:99px;text-align:center}
 </style>
 </head>
 <body>
-<h1>DoseNest</h1>
+<header><div class="wrap">
+ <span class="pill" aria-hidden="true"></span>
+ <h1 id="title">DoseNest</h1>
+ <button type="button" class="head" id="nav">Edit names</button>
+</div></header>
 
-<main id="tab-log">
- <form class="card" id="form">
-  <label for="person">Who</label><select id="person" required></select>
-  <label for="drug">Medicine</label><select id="drug" required></select>
-  <div id="otherWrap" class="hidden"><label for="other">Medicine name</label><input id="other" maxlength="60"></div>
-  <label for="amount">Amount (optional)</label><input id="amount" maxlength="30" placeholder="e.g. 1 tablet, 5 ml">
-  <label>When</label>
-  <div class="row seg"><button type="button" id="nowBtn" aria-pressed="true">Now</button><button type="button" id="customBtn" aria-pressed="false">Custom time</button></div>
-  <div id="custom" class="hidden">
-   <label for="date">Date</label><input type="date" id="date">
-   <div class="row"><div><label for="hour">Hour</label><select id="hour"></select></div><div><label for="min">Minute</label><select id="min"></select></div></div>
-  </div>
-  <div id="last" class="hidden" aria-live="polite"></div>
-  <label></label><button type="submit">Log dose</button>
+<main class="wrap" id="home">
+ <section class="card"><h2>Who is it for?</h2><div class="chips" id="chips"></div></section>
+ <div id="personArea" class="hidden">
+  <form class="card" id="form">
+   <h2 id="formTitle">Log a dose</h2>
+   <select id="drug" aria-label="Medicine"></select>
+   <input id="other" class="hidden" maxlength="60" placeholder="Medicine name" aria-label="Medicine name">
+   <div class="seg"><button type="button" id="nowBtn" aria-pressed="true">Now</button><button type="button" id="customBtn" aria-pressed="false">Custom time</button></div>
+   <div id="custom" class="hidden">
+    <input type="date" id="date" aria-label="Date">
+    <div class="row"><select id="hour" aria-label="Hour"></select><select id="min" aria-label="Minute"></select></div>
+   </div>
+   <div id="last" class="hidden" aria-live="polite"></div>
+   <button type="submit" class="primary">Log dose</button>
+  </form>
+  <section class="card"><h2>History</h2><ul id="history"></ul></section>
   <p class="note">This is a record only. It doesn't check whether a dose is safe, so follow the label or your pharmacist.</p>
- </form>
+ </div>
 </main>
 
-<main id="tab-history" class="hidden">
- <div class="card"><label for="filter" style="margin-top:0">Show</label><select id="filter"></select><ul id="history"></ul></div>
-</main>
-
-<main id="tab-settings" class="hidden">
- <div class="card">
+<main class="wrap hidden" id="names">
+ <section class="card">
   <h2>Family members</h2>
-  <form class="row" id="addForm"><input id="newName" maxlength="30" placeholder="Name"><button style="flex:0 0 90px">Add</button></form>
-  <ul id="people" style="margin-top:10px"></ul>
- </div>
- <div class="card">
-  <h2>Backup</h2>
-  <div class="row"><button type="button" id="export">Save backup</button><button type="button" class="plain" id="importBtn">Restore</button></div>
-  <input type="file" id="importFile" accept=".json,application/json" class="hidden">
-  <p class="note">Your log is stored only on this device. Save a backup before removing the app or clearing Safari data.</p>
- </div>
+  <form id="addForm"><input id="newName" maxlength="30" placeholder="New name" aria-label="New name"><button class="primary">Add name</button></form>
+ </section>
+ <section class="card"><ul id="people"></ul></section>
 </main>
-
-<nav>
- <button data-tab="log" aria-current="page">Log</button>
- <button data-tab="history">History</button>
- <button data-tab="settings">Family &amp; settings</button>
-</nav>
 <div id="toast" class="hidden" role="status"></div>
 
 <script>
-// All names are prefixed "dosenest" so other apps on the same GitHub site are untouched.
+// All names are prefixed "dosenest" so other apps on the same site are untouched.
 const KEY = 'dosenest.v1';
 // [name, shared ingredient used for the "last dose" reminder]
 const DRUGS = [
@@ -101,55 +99,76 @@ const DRUGS = [
 ];
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,'0');
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 
 let data = {people:[], logs:[]};
-function valid(d){ return d && Array.isArray(d.people) && Array.isArray(d.logs)
-  && d.people.every(p => typeof p === 'string')
-  && d.logs.every(l => l && typeof l.person === 'string' && typeof l.drug === 'string' && Number.isFinite(l.time)); }
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (valid(s)) data = s; } catch(e) {}
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.people) && Array.isArray(s.logs)) data = s; } catch(e) {}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
   catch(e){ alert("Couldn't save. Check that Private Browsing is off."); return false; } }
 
+let person = data.people.length === 1 ? data.people[0] : '';
+let isCustom = false;
+
 function el(tag, text){ const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; }
+function btn(text, fn){ const b = el('button', text); b.type = 'button'; b.onclick = fn; return b; }
 function opt(value, text){ const o = el('option', text); o.value = value; return o; }
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), 2500); }
 const when = t => new Date(t).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function ago(t){ const m = Math.max(0, Math.floor((Date.now()-t)/60000)); if (m < 60) return m + ' min ago';
   const h = Math.floor(m/60); return h < 48 ? h + ' h ' + (m%60) + ' min ago' : Math.floor(h/24) + ' days ago'; }
-
-function fillPeople(){
-  const sel = $('person').value, f = $('filter').value;
-  $('person').replaceChildren(opt('', data.people.length ? 'Choose a person' : 'Add names under Family & settings'), ...data.people.map(n => opt(n,n)));
-  const everyone = [...new Set([...data.people, ...data.logs.map(l => l.person)])];
-  $('filter').replaceChildren(opt('', 'Everyone'), ...everyone.map(n => opt(n,n)));
-  $('person').value = data.people.includes(sel) ? sel : '';
-  $('filter').value = everyone.includes(f) ? f : '';
-  $('people').replaceChildren(...data.people.map(n => {
-    const li = el('li'), b = el('button','Remove'); b.className = 'plain'; li.append(el('div',n), b);
-    b.onclick = () => { if (confirm('Remove ' + n + '? Their past entries stay in History.')) { data.people = data.people.filter(x => x !== n); save(); fillPeople(); showLast(); } };
-    return li; }));
-}
-function renderHistory(){
-  const f = $('filter').value;
-  const list = data.logs.filter(l => !f || l.person === f).sort((a,b) => b.time - a.time);
-  $('history').replaceChildren(...list.map(l => {
-    const li = el('li'), d = el('div'), b = el('button','Delete'); b.className = 'plain';
-    d.append(el('strong', l.person + ': ' + l.drug), el('small', [when(l.time), l.amount].filter(Boolean).join(' · ')));
-    b.onclick = () => { if (confirm('Delete this entry?')) { data.logs = data.logs.filter(x => x !== l); save(); renderHistory(); showLast(); } };
-    li.append(d,b); return li; }));
-  if (!list.length) $('history').append(el('li','Nothing logged yet.'));
-}
+const taken = n => data.people.some(p => p.toLowerCase() === n.toLowerCase());
+const logsFor = p => data.logs.filter(l => l.person === p).sort((a,b) => b.time - a.time);
 const drugName = () => $('drug').value === '__other' ? $('other').value.trim() : $('drug').value;
 const groupOf = name => (DRUGS.find(d => d[0] === name) || [])[1] || name.toLowerCase();
-function showLast(){
-  const p = $('person').value, d = drugName(), box = $('last');
-  const prev = p && d ? data.logs.filter(l => l.person === p && groupOf(l.drug) === groupOf(d)).sort((a,b) => b.time - a.time)[0] : null;
-  box.classList.toggle('hidden', !prev);
-  if (prev) box.textContent = 'Last logged for ' + p + ': ' + prev.drug + (prev.amount ? ', ' + prev.amount : '') + ', ' + ago(prev.time) + ' (' + when(prev.time) + ').';
-}
 
-let isCustom = false;
+function render(){
+  $('chips').replaceChildren(...data.people.map(n => {
+    const b = btn(n, () => { if (person !== n) resetForm(); person = n; render(); });
+    b.setAttribute('aria-pressed', n === person); return b; }));
+  if (!data.people.length) $('chips').append(btn('Add your first name', () => show('names')));
+  $('personArea').classList.toggle('hidden', !person);
+  if (person) {
+    $('formTitle').textContent = 'Log a dose for ' + person;
+    const list = logsFor(person);
+    $('history').replaceChildren(...list.map(l => {
+      const li = el('li'), d = el('div'); d.append(el('strong', l.drug), el('small', when(l.time)));
+      li.append(d, btn('Delete', () => { if (confirm('Delete this entry?')) { data.logs = data.logs.filter(x => x !== l); save(); render(); } }));
+      return li; }));
+    if (!list.length) $('history').append(el('li','Nothing logged yet.'));
+  }
+  $('people').replaceChildren(...data.people.map(n => {
+    const li = el('li'); li.append(el('div', n), btn('Rename', () => rename(n)), btn('Remove', () => remove(n))); return li; }));
+  if (!data.people.length) $('people').append(el('li','No names yet.'));
+  showLast();
+}
+function showLast(){
+  const d = drugName(), box = $('last');
+  const prev = person && d ? logsFor(person).find(l => groupOf(l.drug) === groupOf(d)) : null;
+  box.classList.toggle('hidden', !prev);
+  if (prev) box.textContent = 'Last logged: ' + prev.drug + ', ' + ago(prev.time) + '.';
+}
+function rename(old){
+  const n = (prompt('New name for ' + old, old) || '').trim().slice(0,30);
+  if (!n || n === old) return;
+  if (n.toLowerCase() !== old.toLowerCase() && taken(n)) return toast('That name is already added');
+  data.people = data.people.map(p => p === old ? n : p);
+  data.logs.forEach(l => { if (l.person === old) l.person = n; });
+  if (person === old) person = n;
+  save(); render();
+}
+function remove(n){
+  if (!confirm('Remove ' + n + ' and all of their history?')) return;
+  data.people = data.people.filter(p => p !== n);
+  data.logs = data.logs.filter(l => l.person !== n);
+  if (person === n) person = '';
+  save(); render();
+}
+function show(page){
+  const names = page === 'names';
+  $('names').classList.toggle('hidden', !names); $('home').classList.toggle('hidden', names);
+  $('title').textContent = names ? 'Names' : 'DoseNest';
+  $('nav').textContent = names ? 'Done' : 'Edit names';
+  render(); scrollTo(0,0);
+}
 function setMode(custom){
   isCustom = custom;
   $('custom').classList.toggle('hidden', !custom);
@@ -157,60 +176,39 @@ function setMode(custom){
   if (custom) { const n = new Date(); $('date').value = n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());
     $('date').max = $('date').value; $('hour').value = pad(n.getHours()); $('min').value = pad(Math.floor(n.getMinutes()/5)*5); }
 }
-$('nowBtn').onclick = () => setMode(false);
-$('customBtn').onclick = () => setMode(true);
+function resetForm(){ $('form').reset(); $('other').classList.add('hidden'); setMode(false); }
+
 for (let h = 0; h < 24; h++) $('hour').append(opt(pad(h), pad(h)));
 for (let m = 0; m < 60; m += 5) $('min').append(opt(pad(m), pad(m)));
 $('drug').append(opt('','Choose a medicine'), ...DRUGS.map(d => opt(d[0], d[0])), opt('__other','Other (type it)'));
-$('drug').onchange = () => { $('otherWrap').classList.toggle('hidden', $('drug').value !== '__other'); showLast(); };
-$('person').onchange = $('other').oninput = showLast;
-$('filter').onchange = renderHistory;
+$('drug').onchange = () => { $('other').classList.toggle('hidden', $('drug').value !== '__other'); showLast(); };
+$('other').oninput = showLast;
+$('nowBtn').onclick = () => setMode(false);
+$('customBtn').onclick = () => setMode(true);
+$('nav').onclick = () => show($('names').classList.contains('hidden') ? 'names' : 'home');
 
 $('form').onsubmit = e => {
   e.preventDefault();
-  const person = $('person').value, drug = drugName();
-  if (!person || !drug) return toast('Choose a person and a medicine');
+  const drug = drugName();
+  if (!drug) return toast('Choose a medicine');
   let time = Date.now();
   if (isCustom) {
     time = new Date($('date').value + 'T' + $('hour').value + ':' + $('min').value).getTime();
     if (!Number.isFinite(time)) return toast('Choose a date');
-    if (time > Date.now()) return toast("That time is in the future");
+    if (time > Date.now()) return toast('That time is in the future');
   }
-  data.logs.push({id:uid(), person, drug, amount:$('amount').value.trim(), time});
+  data.logs.push({id:Date.now().toString(36) + Math.random().toString(36).slice(2,7), person, drug, time});
   if (!save()) { data.logs.pop(); return; }
-  $('form').reset(); $('otherWrap').classList.add('hidden'); setMode(false); showLast();
-  toast('Logged ' + drug.split(' (')[0] + ' for ' + person);
+  resetForm(); render();
+  toast('Logged for ' + person);
 };
 $('addForm').onsubmit = e => {
   e.preventDefault(); const n = $('newName').value.trim(); if (!n) return;
-  if (data.people.some(p => p.toLowerCase() === n.toLowerCase())) return toast('That name is already added');
-  data.people.push(n); save(); $('newName').value = ''; fillPeople();
+  if (taken(n)) return toast('That name is already added');
+  data.people.push(n); save(); $('newName').value = ''; render();
 };
 
-$('export').onclick = async () => {
-  const name = 'dosenest-backup-' + new Date().toISOString().slice(0,10) + '.json';
-  const file = new File([JSON.stringify(data)], name, {type:'application/json'});
-  if (navigator.canShare && navigator.canShare({files:[file]})) { try { await navigator.share({files:[file]}); } catch(e) {} return; }
-  const a = el('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); URL.revokeObjectURL(a.href);
-};
-$('importBtn').onclick = () => $('importFile').click();
-$('importFile').onchange = async () => {
-  const f = $('importFile').files[0]; if (!f) return;
-  try { const d = JSON.parse(await f.text()); if (!valid(d)) throw 0;
-    if (confirm('Replace everything on this device with the backup?')) { data = d; save(); fillPeople(); toast('Backup restored'); }
-  } catch(e) { alert("That isn't a DoseNest backup file."); }
-  $('importFile').value = '';
-};
-
-for (const b of document.querySelectorAll('nav button')) b.onclick = () => {
-  for (const x of document.querySelectorAll('nav button')) x.removeAttribute('aria-current');
-  b.setAttribute('aria-current','page');
-  for (const t of ['log','history','settings']) $('tab-'+t).classList.toggle('hidden', t !== b.dataset.tab);
-  if (b.dataset.tab === 'history') renderHistory();
-  showLast(); scrollTo(0,0);
-};
-
-fillPeople();
+render();
 setInterval(showLast, 30000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('dosenest-sw.js', {scope:'./dosenest.html'}).catch(() => {});
 </script>
