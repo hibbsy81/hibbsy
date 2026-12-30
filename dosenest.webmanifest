@@ -1,0 +1,22 @@
+{
+ "id": "dosenest.html",
+ "name": "DoseNest",
+ "short_name": "DoseNest",
+ "start_url": "dosenest.html",
+ "scope": "dosenest.html",
+ "display": "standalone",
+ "background_color": "#0f766e",
+ "theme_color": "#0f766e",
+ "icons": [
+  {
+   "src": "dosenest-icon-capsule.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "dosenest-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

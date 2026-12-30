@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DoseNest</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DoseNest">
+<link rel="manifest" href="dosenest.webmanifest">
+<meta name="theme-color" content="#0f766e">
+<link rel="apple-touch-icon" href="dosenest-icon-capsule.png">
+<link rel="icon" type="image/png" href="dosenest-icon-capsule.png">
+<style>
+:root{--bg:#f2f5f4;--card:#fff;--text:#14201e;--muted:#5d6b68;--line:#d8e0de;--accent:#0f766e;--warn:#fff4d6;--warntext:#6b4a00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1413;--card:#1a2221;--text:#eef4f3;--muted:#9fb0ac;--line:#2e3b39;--accent:#14857b;--warn:#3a2f10;--warntext:#ffe3a1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 -apple-system,system-ui,sans-serif;
+ padding:env(safe-area-inset-top) 16px calc(90px + env(safe-area-inset-bottom))}
+h1{font-size:28px;margin:18px 0 12px}
+h2{font-size:18px;margin:0 0 10px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;max-width:600px;margin-inline:auto}
+h1{max-width:600px;margin-inline:auto}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+input,select,button{font:inherit;color:inherit;width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 12px}
+button{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.plain{background:transparent;color:var(--text);border-color:var(--line);font-weight:400}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.seg button{background:transparent;color:var(--text);border-color:var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.hidden{display:none!important}
+#last{background:var(--warn);color:var(--warntext);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+li div{flex:1;min-width:0;overflow-wrap:anywhere}
+li small{display:block;color:var(--muted)}
+li button{width:auto;min-height:36px;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav button{background:transparent;border:0;color:var(--muted)}
+nav button[aria-current="page"]{color:var(--text);box-shadow:inset 0 -3px var(--accent);border-radius:0}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));background:var(--text);color:var(--bg);padding:12px;border-radius:10px;text-align:center}
+p.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+</style>
+</head>
+<body>
+<h1>DoseNest</h1>
+
+<main id="tab-log">
+ <form class="card" id="form">
+  <label for="person">Who</label><select id="person" required></select>
+  <label for="drug">Medicine</label><select id="drug" required></select>
+  <div id="otherWrap" class="hidden"><label for="other">Medicine name</label><input id="other" maxlength="60"></div>
+  <label for="amount">Amount (optional)</label><input id="amount" maxlength="30" placeholder="e.g. 1 tablet, 5 ml">
+  <label>When</label>
+  <div class="row seg"><button type="button" id="nowBtn" aria-pressed="true">Now</button><button type="button" id="customBtn" aria-pressed="false">Custom time</button></div>
+  <div id="custom" class="hidden">
+   <label for="date">Date</label><input type="date" id="date">
+   <div class="row"><div><label for="hour">Hour</label><select id="hour"></select></div><div><label for="min">Minute</label><select id="min"></select></div></div>
+  </div>
+  <div id="last" class="hidden" aria-live="polite"></div>
+  <label></label><button type="submit">Log dose</button>
+  <p class="note">This is a record only. It doesn't check whether a dose is safe, so follow the label or your pharmacist.</p>
+ </form>
+</main>
+
+<main id="tab-history" class="hidden">
+ <div class="card"><label for="filter" style="margin-top:0">Show</label><select id="filter"></select><ul id="history"></ul></div>
+</main>
+
+<main id="tab-settings" class="hidden">
+ <div class="card">
+  <h2>Family members</h2>
+  <form class="row" id="addForm"><input id="newName" maxlength="30" placeholder="Name"><button style="flex:0 0 90px">Add</button></form>
+  <ul id="people" style="margin-top:10px"></ul>
+ </div>
+ <div class="card">
+  <h2>Backup</h2>
+  <div class="row"><button type="button" id="export">Save backup</button><button type="button" class="plain" id="importBtn">Restore</button></div>
+  <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+  <p class="note">Your log is stored only on this device. Save a backup before removing the app or clearing Safari data.</p>
+ </div>
+</main>
+
+<nav>
+ <button data-tab="log" aria-current="page">Log</button>
+ <button data-tab="history">History</button>
+ <button data-tab="settings">Family &amp; settings</button>
+</nav>
+<div id="toast" class="hidden" role="status"></div>
+
+<script>
+// All names are prefixed "dosenest" so other apps on the same GitHub site are untouched.
+const KEY = 'dosenest.v1';
+// [name, shared ingredient used for the "last dose" reminder]
+const DRUGS = [
+ ['Paracetamol (incl. Calpol, Panadol)','paracetamol'],['Ibuprofen (incl. Nurofen, Calprofen)','ibuprofen'],
+ ['Co-codamol (contains paracetamol)','paracetamol'],['Cold & flu remedy (check for paracetamol)','paracetamol'],
+ ['Aspirin (not for under-16s)'],['Cetirizine'],['Loratadine'],['Chlorphenamine (Piriton)'],['Antacid (e.g. Gaviscon)'],['Omeprazole'],
+ ['Loperamide (Imodium)'],['Oral rehydration salts'],['Cough medicine'],['Throat lozenges'],
+ ['Amoxicillin'],['Salbutamol inhaler'],['Vitamin D'],['Multivitamin']
+];
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+let data = {people:[], logs:[]};
+function valid(d){ return d && Array.isArray(d.people) && Array.isArray(d.logs)
+  && d.people.every(p => typeof p === 'string')
+  && d.logs.every(l => l && typeof l.person === 'string' && typeof l.drug === 'string' && Number.isFinite(l.time)); }
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (valid(s)) data = s; } catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
+  catch(e){ alert("Couldn't save. Check that Private Browsing is off."); return false; } }
+
+function el(tag, text){ const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; }
+function opt(value, text){ const o = el('option', text); o.value = value; return o; }
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), 2500); }
+const when = t => new Date(t).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function ago(t){ const m = Math.max(0, Math.floor((Date.now()-t)/60000)); if (m < 60) return m + ' min ago';
+  const h = Math.floor(m/60); return h < 48 ? h + ' h ' + (m%60) + ' min ago' : Math.floor(h/24) + ' days ago'; }
+
+function fillPeople(){
+  const sel = $('person').value, f = $('filter').value;
+  $('person').replaceChildren(opt('', data.people.length ? 'Choose a person' : 'Add names under Family & settings'), ...data.people.map(n => opt(n,n)));
+  const everyone = [...new Set([...data.people, ...data.logs.map(l => l.person)])];
+  $('filter').replaceChildren(opt('', 'Everyone'), ...everyone.map(n => opt(n,n)));
+  $('person').value = data.people.includes(sel) ? sel : '';
+  $('filter').value = everyone.includes(f) ? f : '';
+  $('people').replaceChildren(...data.people.map(n => {
+    const li = el('li'), b = el('button','Remove'); b.className = 'plain'; li.append(el('div',n), b);
+    b.onclick = () => { if (confirm('Remove ' + n + '? Their past entries stay in History.')) { data.people = data.people.filter(x => x !== n); save(); fillPeople(); showLast(); } };
+    return li; }));
+}
+function renderHistory(){
+  const f = $('filter').value;
+  const list = data.logs.filter(l => !f || l.person === f).sort((a,b) => b.time - a.time);
+  $('history').replaceChildren(...list.map(l => {
+    const li = el('li'), d = el('div'), b = el('button','Delete'); b.className = 'plain';
+    d.append(el('strong', l.person + ': ' + l.drug), el('small', [when(l.time), l.amount].filter(Boolean).join(' · ')));
+    b.onclick = () => { if (confirm('Delete this entry?')) { data.logs = data.logs.filter(x => x !== l); save(); renderHistory(); showLast(); } };
+    li.append(d,b); return li; }));
+  if (!list.length) $('history').append(el('li','Nothing logged yet.'));
+}
+const drugName = () => $('drug').value === '__other' ? $('other').value.trim() : $('drug').value;
+const groupOf = name => (DRUGS.find(d => d[0] === name) || [])[1] || name.toLowerCase();
+function showLast(){
+  const p = $('person').value, d = drugName(), box = $('last');
+  const prev = p && d ? data.logs.filter(l => l.person === p && groupOf(l.drug) === groupOf(d)).sort((a,b) => b.time - a.time)[0] : null;
+  box.classList.toggle('hidden', !prev);
+  if (prev) box.textContent = 'Last logged for ' + p + ': ' + prev.drug + (prev.amount ? ', ' + prev.amount : '') + ', ' + ago(prev.time) + ' (' + when(prev.time) + ').';
+}
+
+let isCustom = false;
+function setMode(custom){
+  isCustom = custom;
+  $('custom').classList.toggle('hidden', !custom);
+  $('nowBtn').setAttribute('aria-pressed', !custom); $('customBtn').setAttribute('aria-pressed', custom);
+  if (custom) { const n = new Date(); $('date').value = n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());
+    $('date').max = $('date').value; $('hour').value = pad(n.getHours()); $('min').value = pad(Math.floor(n.getMinutes()/5)*5); }
+}
+$('nowBtn').onclick = () => setMode(false);
+$('customBtn').onclick = () => setMode(true);
+for (let h = 0; h < 24; h++) $('hour').append(opt(pad(h), pad(h)));
+for (let m = 0; m < 60; m += 5) $('min').append(opt(pad(m), pad(m)));
+$('drug').append(opt('','Choose a medicine'), ...DRUGS.map(d => opt(d[0], d[0])), opt('__other','Other (type it)'));
+$('drug').onchange = () => { $('otherWrap').classList.toggle('hidden', $('drug').value !== '__other'); showLast(); };
+$('person').onchange = $('other').oninput = showLast;
+$('filter').onchange = renderHistory;
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const person = $('person').value, drug = drugName();
+  if (!person || !drug) return toast('Choose a person and a medicine');
+  let time = Date.now();
+  if (isCustom) {
+    time = new Date($('date').value + 'T' + $('hour').value + ':' + $('min').value).getTime();
+    if (!Number.isFinite(time)) return toast('Choose a date');
+    if (time > Date.now()) return toast("That time is in the future");
+  }
+  data.logs.push({id:uid(), person, drug, amount:$('amount').value.trim(), time});
+  if (!save()) { data.logs.pop(); return; }
+  $('form').reset(); $('otherWrap').classList.add('hidden'); setMode(false); showLast();
+  toast('Logged ' + drug.split(' (')[0] + ' for ' + person);
+};
+$('addForm').onsubmit = e => {
+  e.preventDefault(); const n = $('newName').value.trim(); if (!n) return;
+  if (data.people.some(p => p.toLowerCase() === n.toLowerCase())) return toast('That name is already added');
+  data.people.push(n); save(); $('newName').value = ''; fillPeople();
+};
+
+$('export').onclick = async () => {
+  const name = 'dosenest-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  const file = new File([JSON.stringify(data)], name, {type:'application/json'});
+  if (navigator.canShare && navigator.canShare({files:[file]})) { try { await navigator.share({files:[file]}); } catch(e) {} return; }
+  const a = el('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); URL.revokeObjectURL(a.href);
+};
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = async () => {
+  const f = $('importFile').files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!valid(d)) throw 0;
+    if (confirm('Replace everything on this device with the backup?')) { data = d; save(); fillPeople(); toast('Backup restored'); }
+  } catch(e) { alert("That isn't a DoseNest backup file."); }
+  $('importFile').value = '';
+};
+
+for (const b of document.querySelectorAll('nav button')) b.onclick = () => {
+  for (const x of document.querySelectorAll('nav button')) x.removeAttribute('aria-current');
+  b.setAttribute('aria-current','page');
+  for (const t of ['log','history','settings']) $('tab-'+t).classList.toggle('hidden', t !== b.dataset.tab);
+  if (b.dataset.tab === 'history') renderHistory();
+  showLast(); scrollTo(0,0);
+};
+
+fillPeople();
+setInterval(showLast, 30000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('dosenest-sw.js', {scope:'./dosenest.html'}).catch(() => {});
+</script>
+</body>
+</html>
