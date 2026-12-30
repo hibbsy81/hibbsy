@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>DoseNest</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -40,11 +40,11 @@ button{cursor:pointer;font-weight:600}
 .hidden{display:none!important}
 #last{background:var(--warn);color:var(--warntext);border-radius:20px;padding:10px 16px;margin-bottom:10px;font-size:15px}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;gap:8px;align-items:center;background:var(--field);border-radius:22px;padding:8px 8px 8px 16px;margin-bottom:8px}
-li div{flex:1;min-width:0;overflow-wrap:anywhere}
-li small{display:block;color:var(--muted)}
-li button{min-height:36px;padding:4px 14px;font-size:14px;font-weight:400;background:var(--card);flex:none}
-li .x{width:40px;min-height:40px;padding:0;font-size:22px;line-height:1;color:var(--muted);background:transparent;border:0}
+main li{display:flex;gap:8px;align-items:center;background:var(--field);border-radius:22px;padding:8px 8px 8px 16px;margin-bottom:8px}
+main li div{flex:1;min-width:0;overflow-wrap:anywhere}
+main li small{display:block;color:var(--muted)}
+main li button{min-height:36px;padding:4px 14px;font-size:14px;font-weight:400;background:var(--card);flex:none}
+main li .x{width:40px;min-height:40px;padding:0;font-size:22px;line-height:1;color:var(--muted);background:transparent;border:0}
 .clear{width:100%;margin-top:6px;color:#c0362c;background:transparent}
 .note{font-size:13px;color:var(--muted);text-align:center;margin:8px 12px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;background:color-mix(in srgb,var(--text) 55%,transparent);color:var(--bg);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:10px;border-radius:99px;text-align:center;pointer-events:none}
@@ -56,11 +56,20 @@ dialog{border:0;color:var(--text);width:min(92vw,420px)}dialog::backdrop{backgro
 #syncBtn[data-s=ok]::before{background:#22c55e!important}#syncBtn[data-s=err]::before{background:#ef4444!important}
 .who{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.who h2{margin:0}
 .foot{display:flex;justify-content:center;gap:8px}
-li.row-s{position:relative;overflow:hidden;padding:0;display:block;background:transparent}
-li .swipe{position:relative;background:var(--field);border-radius:22px;padding:10px 16px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-li .del{position:absolute;right:0;top:0;bottom:0;width:88px;border-radius:22px;background:#c0362c;border:0;color:#fff;font-weight:600;visibility:hidden}
-li.open .del,li .del:focus-visible{visibility:visible}
+main li.row-s{position:relative;overflow:hidden;padding:0;display:block;background:transparent}
+main li .swipe{position:relative;background:var(--field);border-radius:22px;padding:10px 16px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+main li .del{position:absolute;right:0;top:0;bottom:0;width:88px;border-radius:22px;background:#c0362c;border:0;color:#fff;font-weight:600;visibility:hidden}
+main li.open .del,main li .del:focus-visible{visibility:visible}
+/* the site menu keeps its own sizes; no pinch or double-tap zoom */
+.menu-toggle{min-height:0}
+*{touch-action:pan-x pan-y}
 </style>
+<script>
+// iOS ignores user-scalable=no, so pinches are stopped here. Any script error is shown on screen.
+['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
+addEventListener('error', e => { if (!e.message) return; const d = document.createElement('p'); d.textContent = 'Error: ' + e.message + ' (line ' + e.lineno + ')';
+  d.style.cssText = 'margin:0;padding:60px 16px 12px;background:#c0362c;color:#fff'; (document.body || document.documentElement).prepend(d); });
+</script>
 </head>
 <body>
 <header><div class="wrap">
