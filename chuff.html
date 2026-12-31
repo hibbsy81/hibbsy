@@ -324,9 +324,9 @@ body.reordering,body.reordering *{-webkit-user-select:none;user-select:none;curs
 .when{font-size:13px;color:var(--muted)}
 .units{display:flex;gap:10px;margin-top:12px}
 .u{min-width:88px;padding:8px 14px;text-align:center;background:rgba(255,255,255,.045);border-radius:12px}
-.u b{display:block;font-size:26px;line-height:1.15;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--accent)}
+.u b{display:block;font-size:26px;line-height:30px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--accent)}
 .u span{display:block;font-size:12px;line-height:1.3;color:var(--muted)}
-.u.tm b{font-size:22px;line-height:1.5}
+.u.tm b{font-size:22px}
 .msg{margin-top:14px;font-size:17px;font-weight:650;color:#fbbf24}
 .past .name,.past .msg{color:var(--muted)}
 .empty{padding:44px 0;text-align:center;color:var(--muted)}
@@ -425,7 +425,7 @@ var id=o.it.id,m=unitMode[id]||0;if(m>2)m=0;var a=' data-u="'+id+'" role="button
 function box(v,l,live){return'<div class="u"'+a+'><b'+(live?' data-live="'+live+'"':'')+'>'+v+'</b><span>'+l+'</span></div>'}
 if(m===1){var w=Math.floor(d/7),r=d%7,h='';if(w>0)h+=box(w,w===1?'week':'weeks');if(r>0||w===0)h+=box(r,r===1?'day':'days');return'<div class="units">'+h+'</div>'}
 if(m===2){var hr=Math.max(0,Math.floor(ms/36e5));return'<div class="units">'+box(hr.toLocaleString(),hr===1?'hour':'hours',id+'|h')+'</div>'}
-if(d===1)return'<div class="units"><div class="u tm"'+a+'><b>Tomorrow</b></div></div>';
+if(d===1)return'<div class="units"><div class="u tm"'+a+'><b>Tomorrow</b><span>1 day</span></div></div>';
 return'<div class="units">'+box(d,'days')+'</div>'}
 function cycleUnits(id){unitMode[id]=(((unitMode[id]||0)%3)+1)%3;try{localStorage.setItem('countdowns.units',JSON.stringify(unitMode))}catch(e){}render()}
 function build(now){var today=new Date(now).toDateString();return items.map(function(it,i){var t=ts(it);return{it:it,i:i,t:t,cat:isYP(it)?0:(t>now?1:(new Date(t).toDateString()===today?0:2))}})}
