@@ -69,10 +69,14 @@ main li.open .del,main li .del:focus-visible{visibility:visible}
 main li small{white-space:pre-line;font-size:13px}
 #syKey{text-align:center;padding:0 18px;height:48px}
 #syKey::placeholder{text-align:center}
-#clear.arm{border:2px solid #e5484d}
+#clear.arm{border-color:#e5484d;box-shadow:inset 0 0 0 1px #e5484d}
+.foot button{width:132px;padding-left:8px;padding-right:8px}
+.seg button{font-size:15px}
 main li .grip{touch-action:none;font-size:22px;min-width:36px;padding:0;border:0;background:transparent;cursor:grab}
 main li.drag{outline:2px solid var(--accent)}
 #people li{padding-left:6px}
+#last.bad{background:#c0362c;color:#fff;font-weight:600}
+.primary.arm{background:#c0362c;border-color:#c0362c}
 </style>
 <script>
 // iOS ignores user-scalable=no, so pinches are stopped here.
@@ -148,10 +152,11 @@ const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,'0');
 
 const round5 = t => Math.round(t/3e5)*3e5;
+const up5 = t => Math.ceil(t/3e5)*3e5;
 let data = {people:[], logs:[]};
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.people) && Array.isArray(s.logs)) data = s; } catch(e) {}
 data.tomb = data.tomb || {}; data.pu = data.pu || {};
-data.logs.forEach(l => { l.drug = OLD[l.drug] || l.drug; l.time = round5(l.time); });
+data.logs.forEach(l => { l.drug = OLD[l.drug] || l.drug; l.time = up5(l.time); });
 const bury = id => { data.tomb[id] = Date.now(); };
 const pid = n => 'zzp' + hash(n.toLowerCase());
 function save(quiet){ try { localStorage.setItem(KEY, JSON.stringify(data)); if (!quiet) scheduleSync(); return true; }
@@ -170,17 +175,45 @@ function ago(t){ const m = Math.max(0, Math.round((Date.now()-t)/3e5)*5); if (!m
 const taken = n => data.people.some(p => p.toLowerCase() === n.toLowerCase());
 const logsFor = p => data.logs.filter(l => l.person === p).sort((a,b) => b.time - a.time);
 const drugName = () => $('drug').value === '__other' ? $('other').value.trim() : $('drug').value;
-const ruleOf = name => DRUGS.find(d => d[0] === name) || [];
-const groupOf = name => ruleOf(name)[1] || name.toLowerCase();
-// Earliest next dose: the minimum gap after this one, and no more than the maximum in any 24 hours.
-function nextText(l, list){
-  const [, group, gap, max, child] = ruleOf(l.drug);
-  if (!group) return '';
-  const times = list.filter(x => groupOf(x.drug) === group && x.time <= l.time).map(x => x.time);
-  const next = (g, m) => when(Math.max(l.time + g*36e5, times.length >= m ? times[m-1] + 864e5 : 0));
-  return 'Next no earlier than ' + next(gap, max) + (child ? '\n(' + child[0] + ': ' + next(child[1], child[2]) + ')' : '');
+// Brand names typed under "Other". A product with two ingredients matches both.
+const BRANDS = [[/paracetamol|calpol|panadol|lemsip|beechams|night ?nurse|day ?nurse|codamol|solpadeine|nuromol/i,'Paracetamol'],
+ [/ibuprofen|nurofen|calprofen|nuromol/i,'Ibuprofen'],[/aspirin|disprin/i,'Aspirin'],[/piriton|chlorphen/i,'Chlorphenamine'],
+ [/cetirizine|piriteze|zirtek/i,'Cetirizine'],[/loratadine|clarityn/i,'Loratadine']];
+function rulesOf(name){
+  const listed = DRUGS.find(d => d[0] === name);
+  const found = listed ? [listed] : BRANDS.filter(b => b[0].test(name)).map(b => DRUGS.find(d => d[0] === b[1]));
+  return found.length ? found : [[name]];
 }
-
+const groupsOf = name => rulesOf(name).map(r => r[1] || r[0].toLowerCase());
+const inGroup = (l, g) => groupsOf(l.drug).includes(g);
+// Earliest next dose: the minimum gap after the last one, and no more than the maximum in any 24 hours.
+function nextText(l, list){
+  let next = 0, child = 0, band = '';
+  rulesOf(l.drug).forEach(([, group, gap, max, c]) => {
+    if (!group || list.find(x => inGroup(x, group)) !== l) return;   // only the newest dose of each type
+    const times = list.filter(x => inGroup(x, group)).map(x => x.time);
+    const at = (h, m) => Math.max(l.time + h*36e5, times.length >= m ? times[m-1] + 864e5 : 0);
+    next = Math.max(next, at(gap, max));
+    if (c) { band = c[0]; child = at(c[1], c[2]); }
+  });
+  return next ? 'Next no earlier than ' + when(next) + (band ? '\n(' + band + ': ' + when(child) + ')' : '') : '';
+}
+// Is a dose at time t too soon? Returns the warning to show, or ''.
+function tooSoon(name, t){
+  let from = 0, clash = false;
+  rulesOf(name).forEach(([, group, gap, max]) => {
+    if (!group) return;
+    const times = logsFor(person).filter(x => inGroup(x, group)).map(x => x.time);
+    const before = times.filter(x => x <= t);
+    if (before.length) from = Math.max(from, before[0] + gap*36e5, before.length >= max ? before[max-1] + 864e5 : 0);
+    const all = [...times, t].sort((a,b) => a - b);   // also catches a back-dated dose close to a later one
+    if (times.some(x => x > t && x - t < gap*36e5) || all.some((a,i) => i + max < all.length && all[i+max] - a < 864e5 && t >= a && t <= all[i+max])) clash = true;
+  });
+  if (from > t) return 'Too soon: next no earlier than ' + when(from) + '.';
+  return clash ? 'Too close to a later dose already logged.' : '';
+}
+let pending = '';
+function calm(){ pending = ''; const b = $('form').querySelector('[type=submit]'); b.textContent = 'Log dose'; b.classList.remove('arm'); $('last').classList.remove('bad'); }
 function swipe(e){
   let x0 = null, start = 0, x = 0;
   const set = v => { x = v; e.style.transform = v ? 'translateX(' + v + 'px)' : ''; e.parentNode.classList.toggle('open', v < 0); };
@@ -227,7 +260,7 @@ function render(){
     $('history').replaceChildren(...list.map(l => {
       const li = el('li'), d = el('div'); d.append(el('strong', when(l.time)), medicine(l.drug));
       d.lastChild.style.display = 'block';
-      if (list.find(y => groupOf(y.drug) === groupOf(l.drug)) === l) { const t = nextText(l, list); if (t) d.append(el('small', t)); }
+      { const t = nextText(l, list); if (t) d.append(el('small', t)); }
       const del = btn('Delete', () => { bury(l.id); data.logs = data.logs.filter(y => y !== l); save(); render(); });
       del.className = 'del'; d.className = 'swipe'; li.className = 'row-s'; li.append(del, d); swipe(d);
       return li; }));
@@ -241,9 +274,10 @@ function render(){
   showLast();
 }
 function showLast(){
+  if (pending) return;
   const d = drugName(), box = $('last');
   $('hint').textContent = HINTS[d] || '';
-  const prev = person && d ? logsFor(person).find(l => groupOf(l.drug) === groupOf(d)) : null;
+  const prev = person && d ? logsFor(person).find(l => groupsOf(d).some(g => inGroup(l, g))) : null;
   box.classList.toggle('hidden', !prev);
   if (prev) box.textContent = 'Last logged: ' + prev.drug + ', ' + ago(prev.time) + '. ' + nextText(prev, logsFor(person));
 }
@@ -279,7 +313,7 @@ function setMode(custom){
   if (custom) { const n = new Date(); $('date').value = n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());
     $('date').max = $('date').value; $('hour').value = pad(n.getHours()); $('min').value = pad(Math.floor(n.getMinutes()/5)*5); }
 }
-function resetForm(){ disarm(); $('form').reset(); $('other').classList.add('hidden'); setMode(false); }
+function resetForm(){ disarm(); calm(); $('form').reset(); $('other').classList.add('hidden'); setMode(false); }
 
 for (let h = 0; h < 24; h++) $('hour').append(opt(pad(h), pad(h)));
 for (let m = 0; m < 60; m += 5) $('min').append(opt(pad(m), pad(m)));
@@ -307,7 +341,14 @@ $('form').onsubmit = e => {
     if (!Number.isFinite(time)) return toast('Choose a date');
     if (time > Date.now()) return toast('That time is in the future');
   }
-  data.logs.push({id:Date.now().toString(36) + Math.random().toString(36).slice(2,7), person, drug, time:round5(time), u:Date.now()});
+  const warn = tooSoon(drug, up5(time)), key = [person, drug, isCustom ? up5(time) : 'now'].join('|');
+  if (warn && pending !== key) {
+    pending = key;
+    const b = $('form').querySelector('[type=submit]'); b.textContent = 'Confirm'; b.classList.add('arm');
+    $('last').textContent = warn; $('last').classList.remove('hidden'); $('last').classList.add('bad');
+    return;
+  }
+  data.logs.push({id:Date.now().toString(36) + Math.random().toString(36).slice(2,7), person, drug, time:up5(time), u:Date.now()});
   if (!save()) { data.logs.pop(); return; }
   resetForm(); render();
   toast('Logged for ' + person);
@@ -409,6 +450,8 @@ $('syStop').onclick = () => { SY = null; localStorage.removeItem(SKEY); clearTim
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); syncNow(); } });
 addEventListener('online', syncNow);
 setInterval(() => { if (!document.hidden) syncNow(); }, 60000);
+['change','input'].forEach(t => $('form').addEventListener(t, () => { if (pending) { calm(); showLast(); } }, true));
+['nowBtn','customBtn'].forEach(id => $(id).addEventListener('click', () => { calm(); showLast(); }));
 render();
 syncNow();
 setInterval(showLast, 30000);
