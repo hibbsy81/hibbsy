@@ -1,49 +1,49 @@
 {
- "updated": "31 Dec 2026, 23:40",
- "updated_iso": "2026-12-31T23:40:58.412840+00:00",
+ "updated": "1 Jan 2027, 15:03",
+ "updated_iso": "2027-01-01T15:03:13.382630+00:00",
  "health": {
   "mc": {
-   "last_ok_iso": "2026-12-31T23:40:58.412840+00:00",
+   "last_ok_iso": "2027-01-01T15:03:13.382630+00:00",
    "from": "man-city-on-tv.html",
    "count": 13
   },
   "mw": {
-   "last_ok_iso": "2026-12-31T23:40:58.412840+00:00",
+   "last_ok_iso": "2027-01-01T15:03:13.382630+00:00",
    "from": "man-city-women-on-tv.html",
    "count": 6
   },
   "aw": {
-   "last_ok_iso": "2026-12-31T23:40:58.412840+00:00",
+   "last_ok_iso": "2027-01-01T15:03:13.382630+00:00",
    "from": "arsenal-women-on-tv.html",
    "count": 6
   },
   "mu": {
-   "last_ok_iso": "2026-12-31T23:40:58.412840+00:00",
+   "last_ok_iso": "2027-01-01T15:03:13.382630+00:00",
    "from": "man-utd-women-on-tv.html",
    "count": 4
   },
   "cw": {
-   "last_ok_iso": "2026-12-31T23:40:58.412840+00:00",
+   "last_ok_iso": "2027-01-01T15:03:13.382630+00:00",
    "from": "chelsea-women-on-tv.html",
    "count": 4
   },
   "li": {
-   "last_ok_iso": "2026-12-31T23:40:58.412840+00:00",
+   "last_ok_iso": "2027-01-01T15:03:13.382630+00:00",
    "from": "england-women-on-tv.html",
    "count": 9
   },
   "en": {
-   "last_ok_iso": "2026-12-31T23:40:58.412840+00:00",
+   "last_ok_iso": "2027-01-01T15:03:13.382630+00:00",
    "from": "england-on-tv.html",
    "count": 2
   },
   "f1": {
-   "last_ok_iso": "2026-12-31T23:40:58.412840+00:00",
+   "last_ok_iso": "2027-01-01T15:03:13.382630+00:00",
    "from": "api.jolpi.ca",
    "count": 24
   },
   "calendars": {
-   "last_ok_iso": "2026-12-31T23:40:58.412840+00:00",
+   "last_ok_iso": "2027-01-01T15:03:13.382630+00:00",
    "from": "fixtur.es",
    "count": 49
   }
