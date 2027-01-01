@@ -188,7 +188,10 @@ function setExtra(k,v){
  if(before<3000&&totalMins()>=3000){unlock("half");cheer("Half-time! Second half starts now.")}
 }
 $("xDate").value=now.getFullYear()===2027?"2027-"+pad(now.getMonth()+1)+"-"+pad(now.getDate()):"2027-01-01";
-$("xDate").onchange=showExtra;
+let picked=false;
+$("xDate").onchange=()=>{picked=true;showExtra()};
+// Move on to the new day if the app has been left open past midnight
+document.addEventListener("visibilitychange",()=>{const t=new Date();if(!document.hidden&&!picked&&t.getFullYear()===2027){$("xDate").value="2027-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());showExtra()}});
 $("xAdd").onclick=()=>{
  const k=xKey(),n=Math.round(Number($("xMins").value));
  if(!k)return showExtra();
@@ -203,13 +206,14 @@ const FULL=18*60*1000;
 let timer=load("fb27t",{end:0,left:FULL}),audio=null;
 function beep(){
  if(!audio)return;
+ audio.resume();
  [0,.35,.7].forEach(at=>{const o=audio.createOscillator();o.frequency.value=880;o.connect(audio.destination);o.start(audio.currentTime+at);o.stop(audio.currentTime+at+.2)});
 }
 function draw(){
  let left=timer.end?timer.end-Date.now():timer.left;
  if(timer.end&&left<=0){
   const done=new Date(timer.end);
-  timer={end:0,left:FULL};save("fb27t",timer);left=FULL;beep();
+  timer={end:0,left:FULL};save("fb27t",timer);left=FULL;beep();lock?.release();
   if(done.getFullYear()===2027){setTick(done.getMonth(),done.getDate(),true);$("msg").textContent="18 minutes done. Day ticked!"}
   else $("msg").textContent="18 minutes done!";
  }
@@ -217,8 +221,11 @@ function draw(){
  $("clock").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
  $("start").textContent=timer.end?"Pause":left<FULL?"Carry on":"Start training";
 }
+// Sound is only allowed after a tap, including after the app has been reopened mid-session
+const wake=()=>{try{audio=audio||new AudioContext();audio.resume()}catch(e){}};
+document.addEventListener("click",wake,true);
 $("start").onclick=()=>{
- try{audio=audio||new AudioContext();audio.resume()}catch(e){}
+ wake();
  timer=timer.end?{end:0,left:timer.end-Date.now()}:{end:Date.now()+timer.left,left:timer.left};
  save("fb27t",timer);draw();
  if(timer.end)stayAwake();else lock?.release();
@@ -280,10 +287,11 @@ async function syncNow(){
   const doc=await call(s.code);
   if(SY!==s)return;
   let missing=merge(doc)||!doc?.items;
-  if(missing){$("syncBtn").dataset.s="busy";await call(s.code,JSON.stringify(snapshot()));if(checked)missing=false;else{const back=await call(s.code);missing=merge(back)||!back?.items}}
+  if(missing){if(SY!==s)return;$("syncBtn").dataset.s="busy";await call(s.code,JSON.stringify(snapshot()));if(checked)missing=false;else{const back=await call(s.code);missing=merge(back)||!back?.items}}
   if(!missing)checked=true;
+  if(SY!==s)return;
   say(missing?"The server did not keep all your ticks. They are still on this device.":"Up to date at "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+".",missing?"err":"ok");
- }catch(e){say("Couldn’t sync. Changes are kept on this device.","err")}
+ }catch(e){if(SY===s)say("Couldn’t sync. Changes are kept on this device.","err")}
  finally{busy=false;if(again){again=false;scheduleSync()}}
 }
 function scheduleSync(){if(!SY)return;clearTimeout(later);later=setTimeout(syncNow,100)}

@@ -12,6 +12,7 @@ self.addEventListener("fetch",e=>{
   const cache=await caches.open(CACHE),saved=await cache.match(key);
   const fresh=fetch(e.request).then(r=>{if(r.ok||r.type==="opaque")cache.put(key,r.clone());return r});
   if(!saved)return fresh;
+  e.waitUntil(fresh.catch(()=>{}));
   // A weak signal should not leave the app hanging
   return Promise.race([fresh.then(r=>r.ok||r.type==="opaque"?r:saved),new Promise(done=>setTimeout(()=>done(saved),3000))]).catch(()=>saved);
  })());
