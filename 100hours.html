@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="100 Hours">
 <link rel="apple-touch-icon" href="100hours-icon.png">
@@ -43,10 +43,20 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .year button{padding:8px;text-align:left}
 .year .bar{height:7px;margin:4px 0 0}
 :root[data-kit="gold"]:root{--bg:#1c1503;--card:#2b2106;--ink:#fff6d6;--muted:#d9c584;--line:#5c4a12;--pitch:#f5c518;--on:#1c1503;--flag:#ffd83d;color-scheme:dark}
+html,body{touch-action:pan-x pan-y}
+#clock{margin-bottom:28px}
+#syncBtn{justify-self:end;margin-bottom:-6px}
+#syncBtn::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;background:#8a8f99}
+#syncBtn[data-s=busy]::before{background:#f59e0b}
+#syncBtn[data-s=ok]::before{background:#22c55e}
+#syncBtn[data-s=err]::before{background:#ef4444}
+#syScreen{position:fixed;inset:0;z-index:24;overflow:auto;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 32px}
+#syScreen>div{max-width:560px;margin:0 auto;display:grid;gap:16px}
 </style>
 </head>
 <body>
 <main>
+<button id="syncBtn" data-s="off">Sync</button>
 <h1>100 Hours of Football 2027</h1>
 <section aria-label="Progress">
  <div class="big" id="total"></div>
@@ -67,6 +77,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
  <p class="muted" id="monthCount" style="margin-top:10px"></p>
 </section>
 <section aria-label="Whole year"><h2>The whole year</h2><div class="year" id="year"></div></section>
+
+</main>
+<div id="syScreen" hidden><div><button id="syClose" style="justify-self:start">‹ Back</button>
 <section aria-label="Sync">
  <h2>Sync</h2>
  <div id="syOff">
@@ -81,7 +94,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
  </div>
  <p class="muted" id="syMsg" aria-live="polite" style="margin-top:8px"></p>
 </section>
-</main>
+</div></div>
 <script>
 const $=id=>document.getElementById(id);
 const NAMES="January February March April May June July August September October November December".split(" ");
@@ -163,7 +176,7 @@ render();draw();
 
 // Sync: the same Cloudflare Worker as DoseNest; a separate "100hours:" code keeps the data apart.
 const SYNC_URL="https://chuff-sync.mike-69f.workers.dev/sync",SKEY="100hours.sync";
-let SY=load(SKEY,null),busy=false,again=false,later;
+let SY=load(SKEY,null),busy=false,again=false,later,checked=false;
 // The server keeps only Chuff Chart's fields, so each day is one item: id "d3-15", name "1" ticked or "0" unticked.
 function snapshot(){
  const items=Object.entries(marks).sort().map(([k,x])=>({id:"d"+k,name:String(x.v),date:new Date(Date.UTC(2027,...k.split("-").map(Number))).toISOString().slice(0,10),repeat:false,pinned:false,u:x.u}));
@@ -188,23 +201,29 @@ async function call(code,body){
   return body?null:(await r.json()).doc;
  }finally{clearTimeout(t)}
 }
-const say=m=>$("syMsg").textContent=m;
+const say=(m,light)=>{$("syMsg").textContent=m;if(light){$("syncBtn").dataset.s=light;$("syncBtn").setAttribute("aria-label","Sync: "+({off:"not set up",busy:"syncing",ok:"up to date",err:"not working"})[light])}};
+$("syncBtn").onclick=()=>{$("syScreen").hidden=false};
+$("syClose").onclick=()=>{$("syScreen").hidden=true};
+// Type the code and the hyphen appears by itself
+$("syKey").oninput=e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
+ e.target.value=v.length>4||(v.length===4&&!(e.inputType||"").startsWith("delete"))?v.slice(0,4)+"-"+v.slice(4):v};
 function showSync(){$("syOff").hidden=!!SY;$("syOn").hidden=!SY;$("syCode").textContent=SY?SY.short.slice(0,4)+"-"+SY.short.slice(4):""}
 async function syncNow(){
  if(!SY)return;
  if(busy){again=true;return}
- busy=true;say("Syncing…");
+ busy=true;say("Syncing…",checked?undefined:"busy");
  const s=SY;
  try{
   const doc=await call(s.code);
   if(SY!==s)return;
   let missing=merge(doc);
-  if(missing){await call(s.code,JSON.stringify(snapshot()));missing=merge(await call(s.code))}
-  say(missing?"The server did not keep all your ticks. They are still on this device.":"Up to date at "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+".");
- }catch(e){say("Couldn’t sync. Changes are kept on this device.")}
+  if(missing){$("syncBtn").dataset.s="busy";await call(s.code,JSON.stringify(snapshot()));if(checked)missing=false;else missing=merge(await call(s.code))}
+  if(!missing)checked=true;
+  say(missing?"The server did not keep all your ticks. They are still on this device.":"Up to date at "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+".",missing?"err":"ok");
+ }catch(e){say("Couldn’t sync. Changes are kept on this device.","err")}
  finally{busy=false;if(again){again=false;scheduleSync()}}
 }
-function scheduleSync(){if(!SY)return;clearTimeout(later);later=setTimeout(syncNow,400)}
+function scheduleSync(){if(!SY)return;clearTimeout(later);later=setTimeout(syncNow,100)}
 async function link(short,join){
  try{
   const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("100hours:"+short));
@@ -216,11 +235,11 @@ async function link(short,join){
 }
 $("syNew").onclick=()=>link(Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>"0123456789ABCDEFGHJKMNPQRSTVWXYZ"[x&31]).join(""),false);
 $("syJoin").onclick=()=>{const k=$("syKey").value.toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/O/g,"0").replace(/[IL]/g,"1");if(k.length!==8)return say("A code looks like XXXX-XXXX.");link(k,true)};
-$("syNow").onclick=syncNow;
-$("syStop").onclick=()=>{SY=null;try{localStorage.removeItem(SKEY)}catch(e){}clearTimeout(later);say("");showSync()};
+$("syNow").onclick=()=>{checked=false;syncNow()};
+$("syStop").onclick=()=>{SY=null;try{localStorage.removeItem(SKEY)}catch(e){}clearTimeout(later);checked=false;say("","off");showSync()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){render();syncNow()}});
 addEventListener("online",syncNow);
-setInterval(()=>{if(!document.hidden)syncNow()},60000);
+setInterval(()=>{if(!document.hidden)syncNow()},10000);
 showSync();syncNow();
 
 
@@ -237,7 +256,7 @@ title.onclick=()=>{
  layer.style.cssText="position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20";
  const goal=document.createElement("div");
  goal.textContent="GOLDEN GOAL!";goal.setAttribute("role","status");
- goal.style.cssText="position:absolute;top:40%;left:0;right:0;text-align:center;font:700 3.2rem var(--display);color:var(--flag);text-shadow:0 2px 0 var(--ink)";
+ goal.style.cssText="position:absolute;z-index:1;top:38%;left:16px;right:16px;padding:20px;border-radius:14px;background:var(--card);border:4px solid var(--flag);text-align:center;font:700 2.8rem var(--display);color:var(--ink)";
  layer.append(goal);
  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
  for(let i=0;i<(calm?0:30);i++){
