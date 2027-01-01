@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="100 Hours">
+<title>100 Hours of Football 2027</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+/* layout: scoreboard, timer, month checklist, year overview */
+:root{--bg:#eef4ee;--card:#fff;--ink:#10261a;--muted:#4f6657;--line:#c9d9cc;--pitch:#14703c;--on:#fff;--flag:#ffd23f;--display:"Barlow Condensed",sans-serif;--body:"Barlow",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1810;--card:#15261b;--ink:#eaf5ec;--muted:#9db5a4;--line:#2c4434;--pitch:#3fbf72;--on:#06150c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1810;--card:#15261b;--ink:#eaf5ec;--muted:#9db5a4;--line:#2c4434;--pitch:#3fbf72;--on:#06150c;color-scheme:dark}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg)}
+body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:560px;margin:0 auto;padding-block:20px 32px;display:grid;gap:16px}
+h1,h2{font-family:var(--display);margin:0;line-height:1.1}
+h1{font-size:2.2rem}h2{font-size:1.5rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.big{font:700 2rem var(--display);font-variant-numeric:tabular-nums}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--pitch);width:0}
+.muted{color:var(--muted);margin:0;font-size:.95rem}
+#clock{font:700 clamp(5rem,28vw,8rem)/1 var(--display);text-align:center;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+button{font:600 1rem var(--body);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 16px;cursor:pointer}
+button.main{background:var(--pitch);border-color:var(--pitch);color:var(--on)}
+button:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+.nav{justify-content:space-between;flex-wrap:nowrap;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.grid span{font-size:.8rem;color:var(--muted)}
+.grid button{padding:0;aspect-ratio:1;font-variant-numeric:tabular-nums}
+.grid button[aria-pressed="true"]{background:var(--pitch);border-color:var(--pitch);color:var(--on)}
+.grid button.today{border:3px solid var(--flag)}
+.year{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.year button{padding:8px;text-align:left}
+.year .bar{height:7px;margin:4px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>100 Hours of Football 2027</h1>
+<section aria-label="Progress">
+ <div class="big" id="total"></div>
+ <div class="bar"><i id="totalBar"></i></div>
+ <p class="muted" id="pace"></p>
+</section>
+<section aria-label="Timer">
+ <div id="clock" role="timer">18:00</div>
+ <div class="row">
+  <button class="main" id="start">Start training</button>
+  <button id="reset">Reset</button>
+ </div>
+ <p class="muted" id="msg" aria-live="polite" style="text-align:center;margin-top:8px">Today gets ticked when the timer reaches zero.</p>
+</section>
+<section aria-label="Month checklist">
+ <div class="row nav"><button id="prev" aria-label="Previous month">‹</button><h2 id="month"></h2><button id="next" aria-label="Next month">›</button></div>
+ <div class="grid" id="days"></div>
+ <p class="muted" id="monthCount" style="margin-top:10px"></p>
+</section>
+<section aria-label="Whole year"><h2>The whole year</h2><div class="year" id="year"></div></section>
+<p class="muted">Ticks are saved on this device, in this browser.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const NAMES="January February March April May June July August September October November December".split(" ");
+const LEN=m=>new Date(2027,m+1,0).getDate();
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let ticks=load("fb27",{}),lock=null;
+const now=new Date();
+let month=now.getFullYear()===2027?now.getMonth():0;
+const key=(m,d)=>m+"-"+d;
+const count=m=>{let n=0;for(let d=1;d<=LEN(m);d++)if(ticks[key(m,d)])n++;return n};
+
+function setTick(m,d,v){
+ const k=key(m,d);
+ if(v)ticks[k]=true;else delete ticks[k];
+ save("fb27",ticks);render();
+}
+function render(){
+ let total=0;for(let m=0;m<12;m++)total+=count(m);
+ const mins=total*18;
+ $("total").textContent=Math.floor(mins/60)+"h "+(mins%60)+"m of 100h";
+ $("totalBar").style.width=Math.min(100,mins/60)+"%";
+ $("pace").textContent=mins>=6000?"You did it. 100 hours!":total+(total===1?" day":" days")+" ticked. "+(334-total)+" more to reach 100 hours.";
+ $("month").textContent=NAMES[month]+" 2027";
+ const g=$("days");g.textContent="";
+ for(const w of ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]){const s=document.createElement("span");s.textContent=w;g.append(s)}
+ for(let i=(new Date(2027,month,1).getDay()+6)%7;i>0;i--)g.append(document.createElement("i"));
+ const t=new Date();
+ for(let d=1;d<=LEN(month);d++){
+  const b=document.createElement("button"),on=!!ticks[key(month,d)];
+  b.textContent=on?"✓":d;
+  b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",d+" "+NAMES[month]);
+  if(t.getFullYear()===2027&&t.getMonth()===month&&t.getDate()===d)b.className="today";
+  const m=month;b.onclick=()=>setTick(m,d,!on);
+  g.append(b);
+ }
+ $("monthCount").textContent=count(month)+" of "+LEN(month)+" days ticked. Tap a day to tick or untick it.";
+ const y=$("year");y.textContent="";
+ NAMES.forEach((n,m)=>{
+  const b=document.createElement("button");
+  b.innerHTML=n.slice(0,3)+" "+count(m)+"/"+LEN(m)+'<div class="bar"><i style="width:'+count(m)/LEN(m)*100+'%"></i></div>';
+  b.onclick=()=>{month=m;render();$("month").scrollIntoView({block:"center"})};
+  y.append(b);
+ });
+}
+$("prev").onclick=()=>{month=(month+11)%12;render()};
+$("next").onclick=()=>{month=(month+1)%12;render()};
+
+const FULL=18*60*1000;
+let timer=load("fb27t",{end:0,left:FULL}),audio=null;
+function beep(){
+ if(!audio)return;
+ [0,.35,.7].forEach(at=>{const o=audio.createOscillator();o.frequency.value=880;o.connect(audio.destination);o.start(audio.currentTime+at);o.stop(audio.currentTime+at+.2)});
+}
+function draw(){
+ let left=timer.end?timer.end-Date.now():timer.left;
+ if(timer.end&&left<=0){
+  const done=new Date(timer.end);
+  timer={end:0,left:FULL};save("fb27t",timer);left=FULL;beep();
+  if(done.getFullYear()===2027){setTick(done.getMonth(),done.getDate(),true);$("msg").textContent="18 minutes done. Day ticked!"}
+  else $("msg").textContent="18 minutes done!";
+ }
+ const s=Math.ceil(left/1000);
+ $("clock").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+ $("start").textContent=timer.end?"Pause":left<FULL?"Carry on":"Start training";
+}
+$("start").onclick=()=>{
+ try{audio=audio||new AudioContext();audio.resume()}catch(e){}
+ timer=timer.end?{end:0,left:timer.end-Date.now()}:{end:Date.now()+timer.left,left:timer.left};
+ save("fb27t",timer);draw();
+ if(timer.end)navigator.wakeLock?.request("screen").then(l=>lock=l).catch(()=>{});else lock?.release();
+};
+$("reset").onclick=()=>{timer={end:0,left:FULL};save("fb27t",timer);draw()};
+setInterval(draw,250);
+render();draw();
+
+</script>
+</body>
+</html>
