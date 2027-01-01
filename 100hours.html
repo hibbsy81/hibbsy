@@ -61,6 +61,8 @@ html,body{touch-action:pan-x pan-y}
  <div class="big" id="total"></div>
  <div class="bar"><i id="totalBar"></i></div>
  <p class="muted" id="pace"></p>
+ <p id="track" style="margin:8px 0 0;font-weight:600"></p>
+ <p id="streak" style="margin:4px 0 0;font-weight:600"></p>
 </section>
 <section aria-label="Timer">
  <div id="clock" role="timer">18:00</div>
@@ -75,9 +77,16 @@ html,body{touch-action:pan-x pan-y}
  <div class="grid" id="days"></div>
  <p class="muted" id="monthCount" style="margin-top:10px"></p>
 </section>
+<section aria-label="Extra time">
+ <h2>Matches and extra training</h2>
+ <p class="muted">Add minutes on top of your daily 18.</p>
+ <div class="row" style="margin:10px 0"><input type="date" id="xDate" aria-label="Date" min="2027-01-01" max="2027-12-31"><input type="number" id="xMins" aria-label="Minutes" placeholder="Minutes" inputmode="numeric" min="1" max="600" style="width:6.5em"><button class="main" id="xAdd">Add</button></div>
+ <p class="muted" id="xInfo" aria-live="polite" style="text-align:center"></p>
+ <div class="row"><button id="xClear" hidden>Remove extra time for this day</button></div>
+</section>
 <section aria-label="Whole year"><h2>The whole year</h2><div class="year" id="year"></div></section>
 
-<button id="syncBtn" data-s="off">Sync</button>
+<div class="row"><button id="syncBtn" data-s="off">Sync</button><button id="cabBtn">🏆 Trophy cabinet</button></div>
 </main>
 <div id="syScreen" hidden><div><button id="syClose" style="justify-self:start">‹ Back</button>
 <section aria-label="Sync">
@@ -101,26 +110,49 @@ const NAMES="January February March April May June July August September October
 const LEN=m=>new Date(2027,m+1,0).getDate();
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let ticks=load("fb27",{}),lock=null,marks=load("fb27m",{});
+let ticks=load("fb27",{}),lock=null,marks=load("fb27m",{}),extra=load("fb27x",{}),found=load("fb27found",{});
 for(const k in ticks)marks[k]??={v:1,u:1};
 const now=new Date();
 let month=now.getFullYear()===2027?now.getMonth():0;
 const key=(m,d)=>m+"-"+d;
 const count=m=>{let n=0;for(let d=1;d<=LEN(m);d++)if(ticks[key(m,d)])n++;return n};
 
+const unlock=id=>{if(!found[id]){found[id]=true;save("fb27found",found)}};
+const dayNo=(m,d)=>Math.round((Date.UTC(2027,m,d)-Date.UTC(2027,0,1))/864e5)+1;
+const xMin=k=>extra[k]?.v||0;
+const totalMins=()=>Object.keys(ticks).length*18+Object.values(extra).reduce((a,x)=>a+x.v,0);
 function setTick(m,d,v){
  const k=key(m,d);
- const fresh=v&&!ticks[k];
+ const fresh=v&&!ticks[k],before=totalMins();
  if(v)ticks[k]=true;else delete ticks[k];
  marks[k]={v:v?1:0,u:Date.now()};
- save("fb27",ticks);save("fb27m",marks);render();scheduleSync();if(fresh)reward(m,d);
+ save("fb27",ticks);save("fb27m",marks);render();scheduleSync();if(fresh)reward(m,d,before);
+}
+// On track for 100 hours by 31 December, and the current run of training days
+function progress(mins){
+ const t=new Date(),y=t.getFullYear();
+ const today=y<2027?0:y>2027?365:dayNo(t.getMonth(),t.getDate());
+ const need=d=>6000*d/365;
+ let msg="On track for 100 hours.";
+ if(mins>=6000)msg="Target reached!";
+ else if(today){
+  const ahead=Math.floor((mins-need(today))/18),behind=Math.ceil((need(today-1)-mins)/18);
+  if(ahead>0)msg=ahead+(ahead===1?" day":" days")+" ahead of schedule.";
+  else if(behind>0)msg=behind+(behind===1?" day":" days")+" behind. You can catch up with extra training.";
+ }
+ $("track").textContent=msg;
+ const on=new Set([...Object.keys(ticks),...Object.keys(extra).filter(k=>xMin(k))].map(k=>dayNo(...k.split("-").map(Number))));
+ let d=on.has(today)?today:today-1,run=0;
+ while(on.has(d)){run++;d--}
+ $("streak").textContent="🔥 Streak: "+run+(run===1?" day":" days");
 }
 function render(){
  let total=0;for(let m=0;m<12;m++)total+=count(m);
- const mins=total*18;
+ const mins=totalMins();
  $("total").textContent=Math.floor(mins/60)+"h "+(mins%60)+"m of 100h";
  $("totalBar").style.width=Math.min(100,mins/60)+"%";
- $("pace").textContent=mins>=6000?"You did it. 100 hours!":total+(total===1?" day":" days")+" ticked. "+(334-total)+" more to reach 100 hours.";
+ $("pace").textContent=mins>=6000?"You did it. 100 hours!":total+(total===1?" day":" days")+" ticked. "+Math.ceil((6000-mins)/18)+" more 18-minute sessions to reach 100 hours.";
+ progress(mins);
  $("month").textContent=NAMES[month]+" 2027";
  const g=$("days");g.textContent="";
  for(const w of ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]){const s=document.createElement("span");s.textContent=w;g.append(s)}
@@ -128,8 +160,8 @@ function render(){
  const t=new Date();
  for(let d=1;d<=LEN(month);d++){
   const b=document.createElement("button"),on=!!ticks[key(month,d)];
-  b.textContent=on?"✓":d;
-  b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",d+" "+NAMES[month]);
+  b.textContent=(on?"✓":d)+(xMin(key(month,d))?"+":"");
+  b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",d+" "+NAMES[month]);if(xMin(key(month,d)))b.title=xMin(key(month,d))+" extra minutes";
   if(t.getFullYear()===2027&&t.getMonth()===month&&t.getDate()===d)b.className="today";
   const m=month;b.onclick=()=>setTick(m,d,!on);
   g.append(b);
@@ -143,6 +175,27 @@ function render(){
   y.append(b);
  });
 }
+const pad=n=>String(n).padStart(2,"0");
+const xKey=()=>{const [y,m,d]=$("xDate").value.split("-").map(Number);return y===2027?key(m-1,d):null};
+function showExtra(){
+ const k=xKey(),n=k?xMin(k):0;
+ $("xInfo").textContent=!k?"Pick a date in 2027.":n?n+" extra minutes logged on this day.":"";
+ $("xClear").hidden=!n;
+}
+function setExtra(k,v){
+ const before=totalMins();
+ extra[k]={v,u:Date.now()};save("fb27x",extra);render();showExtra();scheduleSync();
+ if(before<3000&&totalMins()>=3000){unlock("half");cheer("Half-time! Second half starts now.")}
+}
+$("xDate").value=now.getFullYear()===2027?"2027-"+pad(now.getMonth()+1)+"-"+pad(now.getDate()):"2027-01-01";
+$("xDate").onchange=showExtra;
+$("xAdd").onclick=()=>{
+ const k=xKey(),n=Math.round(Number($("xMins").value));
+ if(!k)return showExtra();
+ if(!(n>=1&&n<=600))return void($("xInfo").textContent="Type a number of minutes from 1 to 600.");
+ $("xMins").value="";setExtra(k,Math.min(1440,xMin(k)+n));
+};
+$("xClear").onclick=()=>setExtra(xKey(),0);
 $("prev").onclick=()=>{month=(month+11)%12;render()};
 $("next").onclick=()=>{month=(month+1)%12;render()};
 
@@ -168,11 +221,12 @@ $("start").onclick=()=>{
  try{audio=audio||new AudioContext();audio.resume()}catch(e){}
  timer=timer.end?{end:0,left:timer.end-Date.now()}:{end:Date.now()+timer.left,left:timer.left};
  save("fb27t",timer);draw();
- if(timer.end)navigator.wakeLock?.request("screen").then(l=>lock=l).catch(()=>{});else lock?.release();
+ if(timer.end)stayAwake();else lock?.release();
 };
-$("reset").onclick=()=>{timer={end:0,left:FULL};save("fb27t",timer);draw()};
-setInterval(draw,250);
-render();draw();
+function stayAwake(){navigator.wakeLock?.request("screen").then(l=>lock=l).catch(()=>{})}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&timer.end)stayAwake()});
+$("reset").onclick=()=>{lock?.release();timer={end:0,left:FULL};save("fb27t",timer);draw()};
+render();showExtra();
 
 // Sync: the same Cloudflare Worker as DoseNest; a separate "100hours:" code keeps the data apart.
 const SYNC_URL="https://chuff-sync.mike-69f.workers.dev/sync",SKEY="100hours.sync";
@@ -180,18 +234,27 @@ let SY=load(SKEY,null),busy=false,again=false,later,checked=false;
 // The server keeps only Chuff Chart's fields, so each day is one item: id "d3-15", name "1" ticked or "0" unticked.
 function snapshot(){
  const items=Object.entries(marks).sort().map(([k,x])=>({id:"d"+k,name:String(x.v),date:new Date(Date.UTC(2027,...k.split("-").map(Number))).toISOString().slice(0,10),repeat:false,pinned:false,u:x.u}));
+ for(const [k,x] of Object.entries(extra).sort())items.push({id:"x"+k,name:String(x.v),date:new Date(Date.UTC(2027,...k.split("-").map(Number))).toISOString().slice(0,10),repeat:false,pinned:false,u:x.u});
  return {items,tomb:[],order:items.map(i=>i.id),orderU:0};
 }
 // Takes the newer version of each day. Returns true if the server is missing something held here.
 function merge(doc){
- const theirs={};
+ const theirs={};let changed=false;
  for(const i of doc?.items||[]){
+  if(i.id[0]==="x"){
+   const k=i.id.slice(1),x={v:Number(i.name)||0,u:i.u||0};
+   theirs["x"+k]=x;
+   if(!extra[k]||x.u>extra[k].u){extra[k]=x;changed=true}
+   continue;
+  }
+  if(i.id[0]!=="d")continue;
   const k=i.id.slice(1),x={v:i.name==="1"?1:0,u:i.u||0};
   theirs[k]=x;
-  if(!marks[k]||x.u>marks[k].u){marks[k]=x;if(x.v)ticks[k]=true;else delete ticks[k]}
+  if(!marks[k]||x.u>marks[k].u){marks[k]=x;changed=true;if(x.v)ticks[k]=true;else delete ticks[k]}
  }
- save("fb27",ticks);save("fb27m",marks);render();
- return Object.keys(marks).some(k=>theirs[k]?.u!==marks[k].u||theirs[k].v!==marks[k].v);
+ if(changed){save("fb27",ticks);save("fb27m",marks);save("fb27x",extra);render();showExtra()}
+ const mine=[...Object.entries(marks),...Object.entries(extra).map(([k,x])=>["x"+k,x])];
+ return mine.some(([k,x])=>theirs[k]?.u!==x.u||theirs[k].v!==x.v);
 }
 async function call(code,body){
  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
@@ -251,7 +314,7 @@ title.style.cssText="user-select:none;-webkit-user-select:none;touch-action:mani
 title.onclick=()=>{
  clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,1500);
  if(++taps<5)return;
- taps=0;
+ taps=0;unlock("goal");
  const layer=document.createElement("div");
  layer.style.cssText="position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20";
  const goal=document.createElement("div");
@@ -290,14 +353,18 @@ const trophy=l=>{
  const t=el("div","position:absolute;top:14%;left:0;right:0;text-align:center;font-size:120px","🏆");l.append(t);
  t.animate([{transform:"scale(0)"},{transform:"scale(1.2)"},{transform:"scale(1)"}],{duration:900});
 };
-function reward(m,d){
+function reward(m,d,before){
  const day=(mm,dd)=>Math.round(Date.UTC(2027,mm,dd)/864e5);
  const on=new Set(Object.keys(ticks).map(k=>day(...k.split("-").map(Number))));
  let run=1;const n=day(m,d);
  for(let i=n-1;on.has(i);i--)run++;
  for(let i=n+1;on.has(i);i++)run++;
+ const half=before<3000&&totalMins()>=3000;
+ if(count(m)===LEN(m))unlock("month");
+ if(half)unlock("half");
+ if(run===3)unlock("hat");
  if(count(m)===LEN(m))cheer("Perfect month! Every day of "+NAMES[m]+".",trophy);
- else if(Object.keys(ticks).length===167)cheer("Half-time! Second half starts now.");
+ else if(half)cheer("Half-time! Second half starts now.");
  else if(run===3)cheer("Hat-trick! Three days in a row.",hatTrick);
 }
 
@@ -307,12 +374,12 @@ kit(load("fb27kit",false));
 let hold;
 const clock=$("clock");
 clock.style.cssText="user-select:none;-webkit-user-select:none;-webkit-touch-callout:none";
-clock.onpointerdown=()=>{clearTimeout(hold);hold=setTimeout(()=>{const g=!document.documentElement.dataset.kit;kit(g);save("fb27kit",g);cheer(g?"Gold away kit unlocked!":"Back to the home kit.")},900)};
+clock.onpointerdown=()=>{clearTimeout(hold);hold=setTimeout(()=>{const g=!document.documentElement.dataset.kit;kit(g);save("fb27kit",g);unlock("kit");cheer(g?"Gold away kit unlocked!":"Back to the home kit.")},900)};
 clock.onpointerup=clock.onpointerleave=clock.onpointercancel=()=>clearTimeout(hold);
 clock.oncontextmenu=e=>e.preventDefault();
 
 // Early bird
-$("start").addEventListener("click",()=>{if(timer.end&&new Date().getHours()<8)cheer("🌅 Early bird! Training before 8am.")});
+$("start").addEventListener("click",()=>{if(timer.end&&new Date().getHours()<8)unlock("early"),cheer("🌅 Early bird! Training before 8am.")});
 
 // Full-screen box for the two games
 function game(name){
@@ -326,6 +393,7 @@ function game(name){
 
 // Keepy-uppy: the hidden ball at the bottom of the page
 function keepy(){
+ unlock("keepy");
  const {box,score}=game("Keepy-uppy");
  const b=el("button","position:absolute;width:80px;height:80px;padding:0;border:0;background:none;font-size:68px;line-height:1;touch-action:none","⚽");
  b.setAttribute("aria-label","Kick the ball");box.append(b);
@@ -353,6 +421,7 @@ document.querySelector("main").append(hidden);
 
 // Penalty shootout: ten taps on the progress bar
 function penalties(){
+ unlock("pens");
  const {box,score}=game("Penalty shootout");
  const goal=el("div","width:100%;max-width:360px;display:grid;grid-template-columns:repeat(3,1fr);border:8px solid var(--ink);border-bottom:0;height:150px;align-items:end;justify-items:center;font-size:48px");
  const spots=[0,1,2].map(()=>{const s=el("span","min-height:60px");goal.append(s);return s});
@@ -377,6 +446,30 @@ let barTaps=0,barTimer;
 const bar=$("totalBar").parentElement;
 bar.style.cssText="touch-action:manipulation;cursor:pointer";
 bar.onclick=()=>{clearTimeout(barTimer);barTimer=setTimeout(()=>barTaps=0,1500);if(++barTaps===10){barTaps=0;penalties()}};
+
+// Trophy cabinet
+const TROPHIES=[["goal","Golden goal","⚽"],["hat","Hat-trick","🎩"],["month","Perfect month","🏆"],["half","Half-time","⏱️"],["kit","Gold away kit","👕"],["keepy","Keepy-uppy","🦶"],["early","Early bird","🌅"],["pens","Penalty shootout","🧤"]];
+$("cabBtn").onclick=()=>{
+ // Count anything already earned from your ticks
+ const days=new Set(Object.keys(ticks).map(k=>dayNo(...k.split("-").map(Number))));
+ if([...days].some(d=>days.has(d+1)&&days.has(d+2)))unlock("hat");
+ if(NAMES.some((n,m)=>count(m)===LEN(m)))unlock("month");
+ if(totalMins()>=3000)unlock("half");
+ const {box,score}=game("Trophy cabinet");box.style.overflow="auto";
+ score.textContent=TROPHIES.filter(t=>found[t[0]]).length+" of "+TROPHIES.length+" found";
+ const list=el("div","display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:420px;text-align:center");
+ for(const [id,name,icon] of TROPHIES){
+  const c=el("div","padding:12px;border-radius:12px;background:var(--card);border:2px solid var("+(found[id]?"--flag":"--line")+")");
+  c.append(el("div","font-size:40px",found[id]?icon:"🔒"),el("div","font-weight:600",found[id]?name:"???"));list.append(c);
+ }
+ box.append(list);
+};
+
+// Open without a signal
+if("serviceWorker" in navigator)navigator.serviceWorker.register("100hours-sw.js",{scope:"./100hours.html"}).catch(()=>{});
+
+// Start the timer last, as finishing it uses the code above.
+draw();setInterval(draw,250);
 </script>
 </body>
 </html>
