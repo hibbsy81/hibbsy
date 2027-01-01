@@ -425,9 +425,9 @@ var id=o.it.id,m=unitMode[id]||0;if(m>2)m=0;var a=' data-u="'+id+'" role="button
 function box(v,l,live){return'<div class="u"'+a+'><b'+(live?' data-live="'+live+'"':'')+'>'+v+'</b><span>'+l+'</span></div>'}
 if(m===1){var w=Math.floor(d/7),r=d%7,h='';if(w>0)h+=box(w,w===1?'week':'weeks');if(r>0||w===0)h+=box(r,r===1?'day':'days');return'<div class="units">'+h+'</div>'}
 if(m===2){var hr=Math.max(0,Math.floor(ms/36e5));return'<div class="units">'+box(hr.toLocaleString(),hr===1?'hour':'hours',id+'|h')+'</div>'}
-if(d===1)return'<div class="units"><div class="u tm"'+a+'><b>Tomorrow</b><span>1 day</span></div></div>';
+if(d===1)return'<div class="units"><div class="u tm"'+a+'><b>Tomorrow</b><span aria-hidden="true">&nbsp;</span></div></div>';
 return'<div class="units">'+box(d,'days')+'</div>'}
-function cycleUnits(id){unitMode[id]=(((unitMode[id]||0)%3)+1)%3;try{localStorage.setItem('countdowns.units',JSON.stringify(unitMode))}catch(e){}render()}
+function cycleUnits(id){var it=items.filter(function(i){return i.id===id})[0],dl=it?Math.round((ts(it)-new Date().setHours(0,0,0,0))/864e5):99,nm=(((unitMode[id]||0)%3)+1)%3;if(nm===1&&dl<7)nm=2;unitMode[id]=nm;try{localStorage.setItem('countdowns.units',JSON.stringify(unitMode))}catch(e){}render()}
 function build(now){var today=new Date(now).toDateString();return items.map(function(it,i){var t=ts(it);return{it:it,i:i,t:t,cat:isYP(it)?0:(t>now?1:(new Date(t).toDateString()===today?0:2))}})}
 function pinCmp(a,b){return (a.it.pinned?0:1)-(b.it.pinned?0:1)}
 function dateCmp(a,b){var c=pinCmp(a,b);if(c)return c;if(a.cat!==b.cat)return a.cat-b.cat;return a.cat===2?b.t-a.t:a.t-b.t}
