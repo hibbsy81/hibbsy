@@ -5,30 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="100 Hours">
+<link rel="apple-touch-icon" href="100hours-icon.png">
+<link rel="icon" href="100hours-icon.png">
 <title>100 Hours of Football 2027</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* layout: scoreboard, timer, month checklist, year overview */
-:root{--bg:#eef4ee;--card:#fff;--ink:#10261a;--muted:#4f6657;--line:#c9d9cc;--pitch:#14703c;--on:#fff;--flag:#ffd23f;--display:"Barlow Condensed",sans-serif;--body:"Barlow",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1810;--card:#15261b;--ink:#eaf5ec;--muted:#9db5a4;--line:#2c4434;--pitch:#3fbf72;--on:#06150c;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0c1810;--card:#15261b;--ink:#eaf5ec;--muted:#9db5a4;--line:#2c4434;--pitch:#3fbf72;--on:#06150c;color-scheme:dark}
+:root{--bg:#eef3ff;--card:#fff;--ink:#0d1b45;--muted:#4c5a82;--line:#c7d3f2;--pitch:#1d4ed8;--on:#fff;--flag:#f97316;--display:"Barlow Condensed",sans-serif;--body:"Barlow",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1230;--card:#131e45;--ink:#eef2ff;--muted:#a4b1d8;--line:#2b3a6e;--pitch:#6b93ff;--on:#071030;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1230;--card:#131e45;--ink:#eef2ff;--muted:#a4b1d8;--line:#2b3a6e;--pitch:#6b93ff;--on:#071030;color-scheme:dark}
 *{box-sizing:border-box}
 html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg)}
 body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 main{max-width:560px;margin:0 auto;padding-block:20px 32px;display:grid;gap:16px}
 h1,h2{font-family:var(--display);margin:0;line-height:1.1}
-h1{font-size:2.2rem}h2{font-size:1.5rem}
+h1{font-size:2.2rem;color:var(--pitch)}h2{font-size:1.5rem}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
 .big{font:700 2rem var(--display);font-variant-numeric:tabular-nums}
 .bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:8px 0}
-.bar i{display:block;height:100%;background:var(--pitch);width:0}
+.bar i{display:block;height:100%;background:var(--flag);width:0}
 .muted{color:var(--muted);margin:0;font-size:.95rem}
 #clock{font:700 clamp(5rem,28vw,8rem)/1 var(--display);text-align:center;font-variant-numeric:tabular-nums}
 .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 button{font:600 1rem var(--body);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 16px;cursor:pointer}
-button.main{background:var(--pitch);border-color:var(--pitch);color:var(--on)}
-button:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+button.main{background:var(--flag);border-color:var(--flag);color:#0d1b45}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .nav{justify-content:space-between;flex-wrap:nowrap;margin-bottom:10px}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
 .grid span{font-size:.8rem;color:var(--muted)}
