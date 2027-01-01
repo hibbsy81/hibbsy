@@ -42,6 +42,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .year{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .year button{padding:8px;text-align:left}
 .year .bar{height:7px;margin:4px 0 0}
+:root[data-kit="gold"]:root{--bg:#1c1503;--card:#2b2106;--ink:#fff6d6;--muted:#d9c584;--line:#5c4a12;--pitch:#f5c518;--on:#1c1503;--flag:#ffd83d;color-scheme:dark}
 </style>
 </head>
 <body>
@@ -96,9 +97,10 @@ const count=m=>{let n=0;for(let d=1;d<=LEN(m);d++)if(ticks[key(m,d)])n++;return 
 
 function setTick(m,d,v){
  const k=key(m,d);
+ const fresh=v&&!ticks[k];
  if(v)ticks[k]=true;else delete ticks[k];
  marks[k]={v:v?1:0,u:Date.now()};
- save("fb27",ticks);save("fb27m",marks);render();scheduleSync();
+ save("fb27",ticks);save("fb27m",marks);render();scheduleSync();if(fresh)reward(m,d);
 }
 function render(){
  let total=0;for(let m=0;m<12;m++)total+=count(m);
@@ -246,6 +248,116 @@ title.onclick=()=>{
  }
  document.body.append(layer);setTimeout(()=>layer.remove(),4000);
 };
+
+// More Easter eggs
+const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function el(tag,css,text){const e=document.createElement(tag);e.style.cssText=css||"";if(text)e.textContent=text;return e}
+function cheer(text,fly){
+ document.querySelector("#cheer")?.remove();
+ const l=el("div","position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:30");l.id="cheer";
+ const msg=el("div","position:absolute;top:38%;left:16px;right:16px;padding:16px;border-radius:14px;background:var(--card);border:3px solid var(--flag);text-align:center;font:700 2rem var(--display)",text);
+ msg.setAttribute("role","status");l.append(msg);document.body.append(l);
+ if(fly&&!still())fly(l);
+ setTimeout(()=>l.remove(),3500);
+}
+const hatTrick=l=>{
+ l.append(el("div","position:absolute;top:12%;left:50%;transform:translateX(-50%);font-size:110px","🥅"));
+ for(let i=0;i<3;i++){
+  const b=el("span","position:absolute;left:"+(15+i*30)+"%;top:100%;font-size:40px","⚽");l.append(b);
+  b.animate([{transform:"translate(0,0)"},{transform:"translate("+(innerWidth*(.45-(.15+i*.3)))+"px,"+(-innerHeight*.82)+"px) rotate(720deg) scale(.6)"}],{duration:1000,delay:i*350,fill:"forwards"});
+ }
+};
+const trophy=l=>{
+ const t=el("div","position:absolute;top:14%;left:0;right:0;text-align:center;font-size:120px","🏆");l.append(t);
+ t.animate([{transform:"scale(0)"},{transform:"scale(1.2)"},{transform:"scale(1)"}],{duration:900});
+};
+function reward(m,d){
+ const day=(mm,dd)=>Math.round(Date.UTC(2027,mm,dd)/864e5);
+ const on=new Set(Object.keys(ticks).map(k=>day(...k.split("-").map(Number))));
+ let run=1;const n=day(m,d);
+ for(let i=n-1;on.has(i);i--)run++;
+ for(let i=n+1;on.has(i);i++)run++;
+ if(count(m)===LEN(m))cheer("Perfect month! Every day of "+NAMES[m]+".",trophy);
+ else if(Object.keys(ticks).length===167)cheer("Half-time! Second half starts now.");
+ else if(run===3)cheer("Hat-trick! Three days in a row.",hatTrick);
+}
+
+// Gold away kit: hold down the timer
+const kit=g=>g?document.documentElement.dataset.kit="gold":delete document.documentElement.dataset.kit;
+kit(load("fb27kit",false));
+let hold;
+const clock=$("clock");
+clock.style.cssText="user-select:none;-webkit-user-select:none;-webkit-touch-callout:none";
+clock.onpointerdown=()=>{clearTimeout(hold);hold=setTimeout(()=>{const g=!document.documentElement.dataset.kit;kit(g);save("fb27kit",g);cheer(g?"Gold away kit unlocked!":"Back to the home kit.")},900)};
+clock.onpointerup=clock.onpointerleave=clock.onpointercancel=()=>clearTimeout(hold);
+clock.oncontextmenu=e=>e.preventDefault();
+
+// Early bird
+$("start").addEventListener("click",()=>{if(timer.end&&new Date().getHours()<8)cheer("🌅 Early bird! Training before 8am.")});
+
+// Full-screen box for the two games
+function game(name){
+ const box=el("div","position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 24px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none");
+ box.setAttribute("role","dialog");box.setAttribute("aria-label",name);
+ const close=el("button","align-self:flex-end;z-index:2","Close");close.onclick=()=>box.remove();
+ const h=el("h2","",name),score=el("div","font:700 1.6rem var(--display);text-align:center");
+ box.append(close,h,score);document.body.append(box);
+ return {box,score};
+}
+
+// Keepy-uppy: the hidden ball at the bottom of the page
+function keepy(){
+ const {box,score}=game("Keepy-uppy");
+ const b=el("button","position:absolute;width:80px;height:80px;padding:0;border:0;background:none;font-size:68px;line-height:1;touch-action:none","⚽");
+ b.setAttribute("aria-label","Kick the ball");box.append(b);
+ let x=innerWidth/2-40,y=innerHeight/2,vx=0,vy=0,n=0,live=false,last=0,best=load("fb27keepy",0);
+ const show=t=>score.textContent=(t||"")+"Kicks: "+n+"  Best: "+best;
+ show("Tap the ball. ");
+ b.onpointerdown=e=>{e.preventDefault();live=true;vy=-720;vx=(Math.random()-.5)*360;n++;if(n>best){best=n;save("fb27keepy",best)}show()};
+ function step(t){
+  if(!box.isConnected)return;
+  const s=Math.min((t-last)/1000,.03)||0;last=t;
+  if(live){
+   vy+=1300*s;x+=vx*s;y+=vy*s;
+   if(x<0||x>innerWidth-80){vx=-vx;x=Math.max(0,Math.min(x,innerWidth-80))}
+   if(y<130){y=130;vy=Math.abs(vy)*.3}
+   if(y>innerHeight){live=false;show("Dropped it! Tap to try again. ");n=0;x=innerWidth/2-40;y=innerHeight/2}
+  }
+  b.style.left=x+"px";b.style.top=y+"px";
+  requestAnimationFrame(step);
+ }
+ requestAnimationFrame(step);
+}
+const hidden=el("button","border:0;background:none;opacity:.25;justify-self:center;font-size:18px","⚽");
+hidden.setAttribute("aria-label","Hidden ball");hidden.onclick=keepy;
+document.querySelector("main").append(hidden);
+
+// Penalty shootout: ten taps on the progress bar
+function penalties(){
+ const {box,score}=game("Penalty shootout");
+ const goal=el("div","width:100%;max-width:360px;display:grid;grid-template-columns:repeat(3,1fr);border:8px solid var(--ink);border-bottom:0;height:150px;align-items:end;justify-items:center;font-size:48px");
+ const spots=[0,1,2].map(()=>{const s=el("span","min-height:60px");goal.append(s);return s});
+ const row=el("div");row.className="row";
+ let shots=0,goals=0;
+ score.textContent="Five shots. Pick your side.";
+ ["Left","Middle","Right"].forEach((name,i)=>{
+  const btn=el("button","",name);btn.className="main";
+  btn.onclick=()=>{
+   if(shots===5){shots=goals=0}
+   const dive=Math.floor(Math.random()*3);
+   spots.forEach(s=>s.textContent="");
+   spots[dive].textContent="🧤";spots[i].textContent+="⚽";
+   shots++;if(dive!==i)goals++;
+   score.textContent=(dive===i?"Saved! ":"Goal! ")+goals+" from "+shots+(shots===5?". Tap a side to play again.":"");
+  };
+  row.append(btn);
+ });
+ box.append(goal,row);
+}
+let barTaps=0,barTimer;
+const bar=$("totalBar").parentElement;
+bar.style.cssText="touch-action:manipulation;cursor:pointer";
+bar.onclick=()=>{clearTimeout(barTimer);barTimer=setTimeout(()=>barTaps=0,1500);if(++barTaps===10){barTaps=0;penalties()}};
 </script>
 </body>
 </html>
