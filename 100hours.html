@@ -216,8 +216,8 @@ async function syncNow(){
  try{
   const doc=await call(s.code);
   if(SY!==s)return;
-  let missing=merge(doc);
-  if(missing){$("syncBtn").dataset.s="busy";await call(s.code,JSON.stringify(snapshot()));if(checked)missing=false;else missing=merge(await call(s.code))}
+  let missing=merge(doc)||!doc?.items;
+  if(missing){$("syncBtn").dataset.s="busy";await call(s.code,JSON.stringify(snapshot()));if(checked)missing=false;else{const back=await call(s.code);missing=merge(back)||!back?.items}}
   if(!missing)checked=true;
   say(missing?"The server did not keep all your ticks. They are still on this device.":"Up to date at "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+".",missing?"err":"ok");
  }catch(e){say("Couldn’t sync. Changes are kept on this device.","err")}
